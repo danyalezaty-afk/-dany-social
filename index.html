@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dany Social</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, sans-serif;
+      background: #101827;
+      color: white;
+    }
+    header {
+      background: #18263b;
+      padding: 18px;
+      text-align: center;
+      border-bottom: 1px solid #30435e;
+    }
+    header h1 { color: #38d9a9; margin: 0; }
+    main { max-width: 650px; margin: 25px auto; padding: 15px; }
+    .card {
+      background: #1c2b41;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 18px;
+    }
+    h2 { color: #38d9a9; }
+    input, textarea {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border: 1px solid #40536d;
+      border-radius: 9px;
+      background: #101827;
+      color: white;
+      font-size: 15px;
+    }
+    button {
+      background: #38d9a9;
+      color: #102033;
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .post {
+      background: #263952;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+    .muted { color: #a9bad0; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dany Social</h1>
+    <p>با دوستانت ارتباط برقرار کن</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>خوش آمدی!</h2>
+      <p>شبکه اجتماعی Dany Social؛ جایی برای ارتباط، دوستی و اشتراک‌گذاری.</p>
+    </section>
+
+    <section class="card">
+      <h2>نوشتن پست جدید</h2>
+      <textarea id="postText" rows="4" placeholder="چه چیزی در ذهن داری؟"></textarea>
+      <button onclick="addPost()">انتشار پست</button>
+      <p class="muted">این نسخه فعلاً آزمایشی است؛ پست‌ها فقط در همین مرورگر نمایش داده می‌شوند.</p>
+    </section>
+
+    <section class="card">
+      <h2>آخرین پست‌ها</h2>
+      <div id="posts">
+        <p class="muted">هنوز پستی منتشر نشده است.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function addPost() {
+      const input = document.getElementById("postText");
+      const text = input.value.trim();
+      if (!text) {
+        alert("لطفاً متن پست را بنویس.");
+        return;
+      }
+
+      const posts = document.getElementById("posts");
+      if (posts.querySelector(".muted")) posts.innerHTML = "";
+
+      const post = document.createElement("div");
+      post.className = "post";
+      post.textContent = text;
+      posts.prepend(post);
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
