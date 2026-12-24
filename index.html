@@ -5,15 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dany Social</title>
 <style>
-body{margin:0;background:#101827;color:white;font-family:Tahoma;text-align:center}
-header{background:#18263b;padding:22px}
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Tahoma,Arial}
+header{background:#18263b;padding:18px;text-align:center}
 h1,h2{color:#38d9a9}
-main{max-width:500px;margin:25px auto;padding:15px}
-.card{background:#1c2b41;padding:20px;border-radius:14px;margin-bottom:18px}
-input,button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:8px;box-sizing:border-box}
-input{background:#101827;color:white;border:1px solid #40536d}
-button{background:#38d9a9;font-weight:bold}
-#message{color:#ffd479}
+main{max-width:650px;margin:20px auto;padding:12px}
+.card{background:#1c2b41;padding:18px;border-radius:14px;margin-bottom:15px}
+input,textarea,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font:inherit}
+input,textarea{background:#101827;color:white;border:1px solid #40536d}
+textarea{min-height:100px;resize:vertical}
+button{background:#38d9a9;color:#101827;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button{flex:1;min-width:90px}
+.post{background:#263951;padding:14px;border-radius:10px;margin:12px 0;text-align:right;overflow-wrap:anywhere}
+.small{color:#b9c8d9;font-size:12px}
+#message{color:#ffd479;overflow-wrap:anywhere}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -21,49 +28,151 @@ button{background:#38d9a9;font-weight:bold}
 <h1>Dany Social</h1>
 <p>شبکه اجتماعی دوستان</p>
 </header>
+
 <main>
-<div class="card">
+<section id="auth" class="card">
 <h2>ورود و ثبت‌نام</h2>
 <input id="email" type="email" placeholder="ایمیل">
 <input id="password" type="password" placeholder="رمز عبور">
-<button onclick="signup()">ساخت حساب</button>
-<button onclick="login()">ورود</button>
-<button onclick="logout()">خروج</button>
+<button onclick="signup()">ساخت حساب جدید</button>
+<button onclick="login()">ورود به حساب</button>
 <p id="message"></p>
-<p id="account"></p>
-</div>
-<div class="card">
-<h2>به Dany Social خوش آمدید</h2>
-<p>امکانات شبکه اجتماعی در حال تکمیل است.</p>
-</div>
+</section>
+
+<section id="app" class="hidden">
+<nav class="card">
+<button onclick="showPage('home')">خانه</button>
+<button onclick="showPage('profile')">پروفایل</button>
+<button onclick="logout()">خروج</button>
+</nav>
+
+<section id="home" class="card">
+<h2>خانه Dany Social</h2>
+<p>به شبکه اجتماعی خوش آمدید!</p>
+<textarea id="postText" placeholder="چه چیزی می‌خواهید به اشتراک بگذارید؟"></textarea>
+<button onclick="publishPost()">انتشار پست</button>
+<h2>آخرین پست‌ها</h2>
+<button onclick="loadPosts()">تازه‌سازی پست‌ها</button>
+<div id="feed">در حال بارگذاری...</div>
+</section>
+
+<section id="profile" class="card hidden">
+<h2>پروفایل من</h2>
+<p id="profileEmail"></p>
+<p>حساب کاربری شما فعال است.</p>
+</section>
+</section>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient(
 "https://clnnvujgthwuprbisrpn.supabase.co",
 "sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW"
 );
-const msg=document.getElementById("message");
+
+let currentUser=null;
+const $=id=>document.getElementById(id);
+function message(t){$("message").textContent=t;}
+
 async function signup(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
+const email=$("email").value.trim();
+const password=$("password").value;
+if(!email||!password){message("ایمیل و رمز عبور را وارد کنید.");return;}
 const {data,error}=await db.auth.signUp({email,password});
-msg.textContent=error?error.message:"حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.";
+if(error){message(error.message);return;}
+message("حساب ساخته شد. اگر تأیید ایمیل فعال است، ایمیل خود را بررسی کنید.");
+if(data.session)startApp(data.user);
 }
+
 async function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
+const email=$("email").value.trim();
+const password=$("password").value;
+if(!email||!password){message("ایمیل و رمز عبور را وارد کنید.");return;}
 const {data,error}=await db.auth.signInWithPassword({email,password});
-msg.textContent=error?error.message:"ورود موفق بود.";
-if(data.user)document.getElementById("account").textContent="کاربر: "+data.user.email;
+if(error){message(error.message);return;}
+startApp(data.user);
 }
+
+function startApp(user){
+currentUser=user;
+$("auth").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("profileEmail").textContent="ایمیل: "+user.email;
+showPage("home");
+loadPosts();
+}
+
+function showPage(page){
+$("home").classList.toggle("hidden",page!=="home");
+$("profile").classList.toggle("hidden",page!=="profile");
+if(page==="home")loadPosts();
+}
+
 async function logout(){
 const {error}=await db.auth.signOut();
-msg.textContent=error?error.message:"خروج انجام شد.";
-document.getElementById("account").textContent="";
+if(error){alert(error.message);return;}
+currentUser=null;
+$("app").classList.add("hidden");
+$("auth").classList.remove("hidden");
+message("از حساب خارج شدید.");
 }
-db.auth.getSession().then(({data})=>{
-if(data.session)document.getElementById("account").textContent="کاربر: "+data.session.user.email;
+
+async function publishPost(){
+if(!currentUser)return;
+const content=$("postText").value.trim();
+if(!content){alert("متن پست را بنویسید.");return;}
+const {error}=await db.from("posts").insert({
+user_id:currentUser.id,
+content:content
+});
+if(error){alert("خطای انتشار: "+error.message);return;}
+$("postText").value="";
+alert("پست منتشر شد.");
+loadPosts();
+}
+
+async function loadPosts(){
+const feed=$("feed");
+feed.textContent="در حال دریافت پست‌ها...";
+const {data,error}=await db.from("posts")
+.select("*").order("created_at",{ascending:false}).limit(50);
+if(error){
+feed.textContent="خطای دریافت پست‌ها: "+error.message;
+return;
+}
+feed.replaceChildren();
+if(!data||data.length===0){
+feed.textContent="هنوز پستی منتشر نشده است.";
+return;
+}
+data.forEach(post=>{
+const item=document.createElement("div");
+item.className="post";
+const body=document.createElement("p");
+body.textContent=post.content??post.body??post.text??"";
+const date=document.createElement("div");
+date.className="small";
+date.textContent=post.created_at?
+new Date(post.created_at).toLocaleString():"";
+item.append(body,date);
+feed.append(item);
+});
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+if(session?.user){
+startApp(session.user);
+}else if(event==="SIGNED_OUT"){
+currentUser=null;
+$("app").classList.add("hidden");
+$("auth").classList.remove("hidden");
+}
+});
+
+db.auth.getSession().then(({data,error})=>{
+if(error){message(error.message);return;}
+if(data.session)startApp(data.session.user);
 });
 </script>
 </body>
