@@ -80,7 +80,25 @@ const $=id=>document.getElementById(id);
 
 function authMessage(t){$("authMessage").textContent=t;}
 
-async function signup(){
+async function signup(){async function resetPassword(){
+  const email=$("email").value.trim();
+
+  if(!email){
+    authMessage("ابتدا ایمیل حساب خود را وارد کنید.");
+    return;
+  }
+
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin
+  });
+
+  if(error){
+    authMessage(error.message);
+    return;
+  }
+
+  authMessage("لینک بازیابی رمز به ایمیل شما ارسال شد.");
+}
 const email=$("email").value.trim();
 const password=$("password").value;
 if(!email||password.length<6){
