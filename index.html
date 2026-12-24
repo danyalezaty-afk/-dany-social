@@ -6,20 +6,20 @@
 <title>Dany Social</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Tahoma,Arial}
+body{margin:0;background:#101827;color:#fff;font-family:Tahoma,Arial}
 header{background:#18263b;padding:18px;text-align:center}
 h1,h2{color:#38d9a9}
 main{max-width:650px;margin:20px auto;padding:12px}
 .card{background:#1c2b41;padding:18px;border-radius:14px;margin-bottom:15px}
 input,textarea,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font:inherit}
 input,textarea{background:#101827;color:white;border:1px solid #40536d}
-textarea{min-height:100px;resize:vertical}
+textarea{min-height:90px;resize:vertical}
 button{background:#38d9a9;color:#101827;font-weight:bold;cursor:pointer}
 nav{display:flex;gap:7px;flex-wrap:wrap}
 nav button{flex:1;min-width:90px}
-.post{background:#263951;padding:14px;border-radius:10px;margin:12px 0;text-align:right;overflow-wrap:anywhere}
+.post{background:#263951;padding:14px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
 .small{color:#b9c8d9;font-size:12px}
-#message{color:#ffd479;overflow-wrap:anywhere}
+.message{color:#ffd479;overflow-wrap:anywhere}
 .hidden{display:none}
 </style>
 </head>
@@ -36,7 +36,7 @@ nav button{flex:1;min-width:90px}
 <input id="password" type="password" placeholder="رمز عبور">
 <button onclick="signup()">ساخت حساب جدید</button>
 <button onclick="login()">ورود به حساب</button>
-<p id="message"></p>
+<p id="authMessage" class="message"></p>
 </section>
 
 <section id="app" class="hidden">
@@ -53,13 +53,17 @@ nav button{flex:1;min-width:90px}
 <button onclick="publishPost()">انتشار پست</button>
 <h2>آخرین پست‌ها</h2>
 <button onclick="loadPosts()">تازه‌سازی پست‌ها</button>
-<div id="feed">در حال بارگذاری...</div>
+<div id="feed"></div>
 </section>
 
 <section id="profile" class="card hidden">
 <h2>پروفایل من</h2>
-<p id="profileEmail"></p>
-<p>حساب کاربری شما فعال است.</p>
+<p id="profileEmail" class="small"></p>
+<input id="displayName" maxlength="60" placeholder="نام نمایشی">
+<input id="username" maxlength="30" placeholder="نام کاربری انگلیسی">
+<textarea id="bio" maxlength="300" placeholder="درباره من"></textarea>
+<button onclick="saveProfile()">ذخیره پروفایل</button>
+<p id="profileMessage" class="message"></p>
 </section>
 </section>
 </main>
@@ -73,97 +77,182 @@ const db=window.supabase.createClient(
 
 let currentUser=null;
 const $=id=>document.getElementById(id);
-function message(t){$("message").textContent=t;}
+
+function authMessage(t){$("authMessage").textContent=t;}
 
 async function signup(){
 const email=$("email").value.trim();
 const password=$("password").value;
-if(!email||!password){message("ایمیل و رمز عبور را وارد کنید.");return;}
+if(!email||password.length<6){
+authMessage("ایمیل معتبر و رمز حداقل ۶ حرف وارد کنید.");
+return;
+}
 const {data,error}=await db.auth.signUp({email,password});
-if(error){message(error.message);return;}
-message("حساب ساخته شد. اگر تأیید ایمیل فعال است، ایمیل خود را بررسی کنید.");
-if(data.session)startApp(data.user);
+if(error){authMessage(error.message);return;}
+if(data.session){
+await startApp(data.user);
+}else{
+authMessage("حساب ساخته شد. ایمیل خود را برای تأیید بررسی کنید.");
+}
 }
 
 async function login(){
 const email=$("email").value.trim();
 const password=$("password").value;
-if(!email||!password){message("ایمیل و رمز عبور را وارد کنید.");return;}
 const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){message(error.message);return;}
-startApp(data.user);
+if(error){authMessage(error.message);return;}
+await startApp(data.user);
 }
 
-function startApp(user){
+async function startApp(user){
 currentUser=user;
 $("auth").classList.add("hidden");
 $("app").classList.remove("hidden");
-$("profileEmail").textContent="ایمیل: "+user.email;
+$("profileEmail").textContent="ایمیل: "+(user.email||"");
+await loadProfile();
 showPage("home");
-loadPosts();
+await loadPosts();
+}
+
+async function loadProfile(){
+if(!currentUser)return;
+$("profileMessage").textContent="در حال دریافت پروفایل...";
+const {data,error}=await db.from("profiles")
+.select("id,username,display_name,bio")
+.eq("id",currentUser.id)
+.maybeSingle();
+
+if(error){
+$("profileMessage").textContent="خطای دریافت پروفایل: "+error.message;
+return;
+}
+
+$("displayName").value=data?.display_name||"";
+$("username").value=data?.username||"";
+$("bio").value=data?.bio||"";
+$("profileMessage").textContent=data?
+"پروفایل بارگذاری شد.":
+"پروفایل هنوز تکمیل نشده است.";
+}
+
+async function saveProfile(){
+if(!currentUser)return;
+
+const display_name=$("displayName").value.trim();
+const username=$("username").value.trim().toLowerCase();
+const bio=$("bio").value.trim();
+
+if(!display_name||!username){
+$("profileMessage").textContent="نام نمایشی و نام کاربری الزامی است.";
+return;
+}
+
+if(!/^[a-z0-9_]{3,30}$/.test(username)){
+$("profileMessage").textContent="نام کاربری باید ۳ تا ۳۰ حرف انگلیسی، عدد یا زیرخط باشد.";
+return;
+}
+
+$("profileMessage").textContent="در حال ذخیره...";
+
+const {error}=await db.from("profiles").upsert({
+id:currentUser.id,
+username:username,
+display_name:display_name,
+bio:bio,
+updated_at:new Date().toISOString()
+},{onConflict:"id"});
+
+if(error){
+$("profileMessage").textContent="خطای ذخیره: "+error.message;
+return;
+}
+
+$("profileMessage").textContent="پروفایل با موفقیت ذخیره شد.";
 }
 
 function showPage(page){
 $("home").classList.toggle("hidden",page!=="home");
 $("profile").classList.toggle("hidden",page!=="profile");
 if(page==="home")loadPosts();
-}
-
-async function logout(){
-const {error}=await db.auth.signOut();
-if(error){alert(error.message);return;}
-currentUser=null;
-$("app").classList.add("hidden");
-$("auth").classList.remove("hidden");
-message("از حساب خارج شدید.");
+if(page==="profile")loadProfile();
 }
 
 async function publishPost(){
 if(!currentUser)return;
+
 const content=$("postText").value.trim();
-if(!content){alert("متن پست را بنویسید.");return;}
+if(!content){
+alert("متن پست را بنویسید.");
+return;
+}
+
 const {error}=await db.from("posts").insert({
 user_id:currentUser.id,
 content:content
 });
-if(error){alert("خطای انتشار: "+error.message);return;}
+
+if(error){
+alert("خطای انتشار: "+error.message);
+return;
+}
+
 $("postText").value="";
 alert("پست منتشر شد.");
-loadPosts();
+await loadPosts();
 }
 
 async function loadPosts(){
 const feed=$("feed");
 feed.textContent="در حال دریافت پست‌ها...";
+
 const {data,error}=await db.from("posts")
-.select("*").order("created_at",{ascending:false}).limit(50);
+.select("*")
+.order("created_at",{ascending:false})
+.limit(50);
+
 if(error){
 feed.textContent="خطای دریافت پست‌ها: "+error.message;
 return;
 }
+
 feed.replaceChildren();
+
 if(!data||data.length===0){
 feed.textContent="هنوز پستی منتشر نشده است.";
 return;
 }
+
 data.forEach(post=>{
 const item=document.createElement("div");
 item.className="post";
+
 const body=document.createElement("p");
-body.textContent=post.content??post.body??post.text??"";
+body.textContent=post.content||"";
+
 const date=document.createElement("div");
 date.className="small";
 date.textContent=post.created_at?
 new Date(post.created_at).toLocaleString():"";
+
 item.append(body,date);
 feed.append(item);
 });
 }
 
+async function logout(){
+const {error}=await db.auth.signOut();
+if(error){
+alert(error.message);
+return;
+}
+currentUser=null;
+$("app").classList.add("hidden");
+$("auth").classList.remove("hidden");
+authMessage("از حساب خارج شدید.");
+}
+
 db.auth.onAuthStateChange((event,session)=>{
-if(session?.user){
-startApp(session.user);
-}else if(event==="SIGNED_OUT"){
+if(event==="SIGNED_OUT"){
 currentUser=null;
 $("app").classList.add("hidden");
 $("auth").classList.remove("hidden");
@@ -171,7 +260,10 @@ $("auth").classList.remove("hidden");
 });
 
 db.auth.getSession().then(({data,error})=>{
-if(error){message(error.message);return;}
+if(error){
+authMessage(error.message);
+return;
+}
 if(data.session)startApp(data.session.user);
 });
 </script>
