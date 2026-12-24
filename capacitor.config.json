@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.danysocial.app",
+  "appName": "Dany Social",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
