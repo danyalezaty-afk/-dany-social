@@ -1,4 +1,4 @@
-name: Build Dany Social Android APK
+name: Dany Social Android APK
 
 on:
   workflow_dispatch:
@@ -12,60 +12,50 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: "21"
 
-      - name: Install Android SDK
+      - name: Setup Android
         uses: android-actions/setup-android@v3
 
-      - name: Install Dependencies
-        run: |
-          npm install
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
 
-      - name: Prepare Web App
+      - name: Prepare web
         run: |
           mkdir -p www
           cp index.html www/index.html
 
-      - name: Configure Capacitor
-        run: |
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.danysocial.app",
-            "appName": "Dany Social",
-            "webDir": "www"
-          }
-          EOF
+      - name: Add Android
+        run: npx cap add android
 
-      - name: Prepare Android
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
-          npx cap sync android
+      - name: Sync
+        run: npx cap sync android
 
       - name: Build APK
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Dany-Social-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
