@@ -506,9 +506,11 @@ async function refreshExchangeAccount(){if(!exchangeUser)return;const box=$("fxE
 async function submitExchangeLicense(){if(!exchangeUser)return say("fxExchangeApplicationMessage","ابتدا وارد حساب معاملاتی مستقل شوید.","error");const license_type=$("fxLicenseType").value,license_number=$("fxTraderLicenseNumber").value.trim(),full_name=$("fxTraderFullName").value.trim(),phone=$("fxTraderPhone").value.trim(),staff_reference=$("fxTraderStaffReference").value.trim()||null,license_document_url=$("fxTraderLicenseDocument").value.trim()||null;if(!license_number||!full_name||!phone||(license_type==="company"&&!staff_reference))return say("fxExchangeApplicationMessage","نام کامل، شماره تماس، شماره جواز و برای جواز شرکت کد کارمندی الزامی است.","error");const r=await exchangeDb.rpc("submit_exchange_trader_application",{p_license_type:license_type,p_license_number:license_number,p_full_name:full_name,p_phone:phone,p_staff_reference:staff_reference,p_license_document_url:license_document_url});if(r.error)return say("fxExchangeApplicationMessage","ثبت درخواست انجام نشد: "+r.error.message,"error");say("fxExchangeApplicationMessage","درخواست ثبت شد. تا بررسی و تأیید جواز، بازار معاملات قفل می‌ماند.","success");await refreshExchangeAccount();}
 exchangeDb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user){exchangeUser=session.user;setTimeout(()=>refreshExchangeAccount(),0);}if(event==="SIGNED_OUT"){exchangeUser=null;exchangeTraderAccount=null;$("fxPrivateTerminal")?.classList.add("hidden");}});
 async function loadExchangeOffers(){
- const box=$("exchangeOffersList");if(!box)return;box.textContent="در حال جستجوی پیشنهادها…";
+ const box=$("exchangeOffersList");if(!box)return;
+ if(!exchangeUser||!exchangeTraderAccount||exchangeTraderAccount.status!=="approved"){box.textContent="برای مشاهده پیشنهادها باید با حساب معاملاتی مستقل وارد شوید و جواز شما تأیید شده باشد.";return;}
+ box.textContent="در حال جستجوی پیشنهادها…";
  try{
-  let q=db.from("exchange_offers").select("id,company_id,created_by,province,side,base_currency,quote_currency,amount,rate,note,created_at,expires_at,exchange_companies!inner(legal_name,license_number,status)").eq("status","published").eq("exchange_companies.status","verified").order("created_at",{ascending:false}).limit(100);
+  let q=exchangeDb.from("exchange_offers").select("id,company_id,union_license_id,created_by,province,side,base_currency,quote_currency,amount,rate,note,created_at,expires_at,exchange_companies(legal_name,license_number,status),exchange_union_licenses(union_name,license_number,status)").eq("status","published").order("created_at",{ascending:false}).limit(100);
   const province=$("fxSearchProvince").value.trim(),currency=$("fxSearchCurrency").value,amount=Number($("fxSearchAmount").value),rate=Number($("fxSearchRate").value);
   if(province)q=q.ilike("province","%"+province+"%");
   if(currency)q=q.or("base_currency.eq."+currency+",quote_currency.eq."+currency);
@@ -516,10 +518,10 @@ async function loadExchangeOffers(){
   if($("fxSearchRate").value.trim()&&Number.isFinite(rate)&&rate>0)q=q.gte("rate",rate);
   const r=await q;if(r.error)throw r.error;box.innerHTML="";
   for(const offer of r.data||[]){
-   const c=offer.exchange_companies||{},card=document.createElement("article");card.className="post";
+   const c=offer.exchange_companies||offer.exchange_union_licenses||{},card=document.createElement("article");card.className="post";
    const title=document.createElement("h4");title.textContent=(offer.side==="buy"?"درخواست خرید ":"پیشنهاد فروش ")+offer.base_currency+" / "+offer.quote_currency;card.append(title);
-   const verified=document.createElement("p");verified.className="success";verified.textContent="✓ صرافی دارای جواز تأییدشده";card.append(verified);
-   const company=document.createElement("p");company.textContent=(c.legal_name||"شرکت صرافی")+" · جواز: "+(c.license_number||"ثبت‌شده")+" · ولایت: "+offer.province;card.append(company);
+   const verified=document.createElement("p");verified.className="success";verified.textContent="✓ جواز تأییدشده";card.append(verified);
+   const company=document.createElement("p");company.textContent=(c.legal_name||c.union_name||"صرافی عضو اتحادیه")+" · جواز: "+(c.license_number||"ثبت‌شده")+" · ولایت: "+offer.province;card.append(company);
    const terms=document.createElement("b");terms.textContent=Number(offer.amount).toLocaleString("en-US")+" "+offer.base_currency+" · نرخ: "+Number(offer.rate).toLocaleString("en-US")+" "+offer.quote_currency;card.append(terms);
    if(offer.note){const note=document.createElement("p");note.textContent=offer.note;card.append(note);}
    const date=document.createElement("p");date.className="muted";date.textContent="تاریخ نشر: "+new Date(offer.created_at).toLocaleString("fa-AF");card.append(date);box.append(card);
@@ -563,39 +565,23 @@ async function adminSetExchangeCompanyStatus(id,status){
  catch(e){alert("تغییر وضعیت انجام نشد: "+(e.message||String(e)));}
 }
 async function loadExchangeMemberships(){
- if(!user)return;const mine=$("fxMyMemberships"),companySelect=$("fxOfferCompany"),review=$("fxEmployeeReviewList");
- const adminResult=await db.rpc("is_dany_admin");const isAdmin=!adminResult.error&&adminResult.data===true;const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",!isAdmin);if(isAdmin)loadAdminExchangeCompanies();}
- if(mine)mine.textContent="در حال بررسی حساب معاملاتی…";
+ if(!exchangeUser)return;const review=$("fxEmployeeReviewList");if(!review)return;review.textContent="در حال دریافت درخواست‌های کارمندان…";
  try{
-  const r=await db.from("exchange_company_members").select("company_id,member_role,status,exchange_companies(legal_name,license_number,status)").eq("user_id",user.id);
-  if(r.error)throw r.error;
-  const hasApprovedCompany=(r.data||[]).some(m=>m.status==="approved"&&m.exchange_companies?.status==="verified");
-  const hasAccess=isAdmin||hasApprovedCompany;
-  $("fxPrivateTerminal")?.classList.toggle("hidden",!hasAccess);
-  $("fxAccountGate")?.classList.toggle("hidden",hasAccess);
-  if(hasAccess)await loadExchangeOffers();
-  if(mine&&!hasAccess&&!((r.data||[]).length))mine.textContent="هنوز حساب معاملاتی تأییدشده‌ای ندارید. فرم درخواست عضویت را تکمیل کنید.";
-  if(companySelect){companySelect.innerHTML='<option value="">شرکت تأییدشده من</option>';for(const m of r.data||[]){if(m.status==="approved"&&m.exchange_companies?.status==="verified"){const o=document.createElement("option");o.value=m.company_id;o.textContent=m.exchange_companies.legal_name+" · "+m.member_role;companySelect.append(o);}}}
-  if(mine){mine.innerHTML="";for(const m of r.data||[]){const p=document.createElement("p");p.textContent=(m.exchange_companies?.legal_name||"شرکت")+" — "+({pending:"در انتظار تأیید",approved:"تأییدشده",rejected:"ردشده",suspended:"تعلیق‌شده"}[m.status]||m.status);mine.append(p);}if(!(r.data||[]).length)mine.textContent="هنوز عضویت تأییدشده‌ای ندارید.";}
-  if(review){
-   review.innerHTML="";const managerCompanies=(r.data||[]).filter(m=>m.member_role==="manager"&&m.status==="approved").map(m=>m.company_id);
-   if(!managerCompanies.length){review.textContent="حساب شما مدیر تأییدشده شرکت نیست؛ درخواست‌ها در اینجا نمایش داده نمی‌شوند.";return;}
-   const req=await db.from("exchange_employee_requests").select("id,company_id,user_id,staff_reference,created_at,exchange_companies(legal_name)").in("company_id",managerCompanies).eq("status","pending").order("created_at",{ascending:true});
-   if(req.error)throw req.error;
-   for(const item of req.data||[]){const card=document.createElement("article");card.className="post";const p=document.createElement("p");p.textContent=(item.exchange_companies?.legal_name||"شرکت")+" · شناسه کارمندی: "+item.staff_reference+" · شناسه حساب: "+item.user_id;card.append(p);const yes=document.createElement("button");yes.textContent="تأیید کارمند";yes.onclick=()=>reviewExchangeEmployeeRequest(item.id,"approved");const no=document.createElement("button");no.className="alt";no.textContent="رد درخواست";no.onclick=()=>reviewExchangeEmployeeRequest(item.id,"rejected");card.append(yes,no);review.append(card);}
-   if(!(req.data||[]).length)review.textContent="درخواست در انتظار بررسی وجود ندارد.";
-  }
- }catch(e){if(mine)mine.textContent="دریافت عضویت‌ها ناموفق بود: "+(e.message||String(e));if(review)review.textContent="دریافت درخواست‌ها ناموفق بود: "+(e.message||String(e));}
+  const r=await exchangeDb.from("exchange_trader_accounts").select("id,auth_user_id,full_name,phone,staff_reference,license_type,status,company_id,union_license_id,exchange_companies(legal_name),exchange_union_licenses(union_name)").eq("status","pending").order("created_at",{ascending:true});
+  if(r.error)throw r.error;review.innerHTML="";
+  for(const item of r.data||[]){const card=document.createElement("article");card.className="post";const p=document.createElement("p");const source=item.exchange_companies?.legal_name||item.exchange_union_licenses?.union_name||"مرجع جواز";p.textContent=item.full_name+" · "+item.phone+" · "+source+" · شناسه کارمند: "+(item.staff_reference||"—");card.append(p);const yes=document.createElement("button");yes.textContent="تأیید حساب";yes.onclick=()=>reviewExchangeEmployeeRequest(item.id,"approved");const no=document.createElement("button");no.className="alt";no.textContent="رد درخواست";no.onclick=()=>reviewExchangeEmployeeRequest(item.id,"rejected");card.append(yes,no);review.append(card);}
+  if(!(r.data||[]).length)review.textContent="درخواست در انتظار بررسی وجود ندارد یا شما مدیر تأییدشده نیستید.";
+ }catch(e){review.textContent="دریافت درخواست‌ها ناموفق بود: "+(e.message||String(e));}
 }
 async function reviewExchangeEmployeeRequest(id,status){
- try{const r=await db.from("exchange_employee_requests").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(r.error)throw r.error;await loadExchangeMemberships();alert(status==="approved"?"کارمند تأیید شد و دسترسی معاملاتی فعال گردید.":"درخواست کارمند رد شد.");}
- catch(e){alert("ثبت نتیجه بررسی ناموفق بود: "+(e.message||String(e)));}
+ try{const r=await exchangeDb.rpc("review_exchange_trader_application",{p_account_id:id,p_status:status});if(r.error)throw r.error;await loadExchangeMemberships();say("fxExchangeAccountStatus",status==="approved"?"حساب معاملاتی تأیید شد.":"درخواست حساب رد شد.","success");}
+ catch(e){alert("بررسی درخواست انجام نشد: "+(e.message||String(e)));}
 }
 async function publishExchangeOffer(){
- const company_id=$("fxOfferCompany").value,province=$("fxOfferProvince").value.trim(),base_currency=$("fxOfferBase").value,quote_currency=$("fxOfferQuote").value,amount=Number($("fxOfferAmount").value),rate=Number($("fxOfferRate").value),side=$("fxOfferSide").value,note=$("fxOfferNote").value.trim();
- if(!company_id)return say("fxOfferMessage","عضویت تأییدشده شرکت برای حساب شما پیدا نشد.","error");
+ if(!exchangeUser||!exchangeTraderAccount||exchangeTraderAccount.status!=="approved")return say("fxOfferMessage","حساب معاملاتی مستقل شما هنوز تأیید نشده است.","error");
+ const province=$("fxOfferProvince").value.trim(),base_currency=$("fxOfferBase").value,quote_currency=$("fxOfferQuote").value,amount=Number($("fxOfferAmount").value),rate=Number($("fxOfferRate").value),side=$("fxOfferSide").value,note=$("fxOfferNote").value.trim();
  if(province.length<2||base_currency===quote_currency||!Number.isFinite(amount)||amount<=0||!Number.isFinite(rate)||rate<=0)return say("fxOfferMessage","ولایت، دو ارز متفاوت، مبلغ و نرخ معتبر وارد کنید.","error");
- try{const r=await db.from("exchange_offers").insert({company_id,created_by:user.id,province,side,base_currency,quote_currency,amount,rate,note:note||null,status:"published"});if(r.error)throw r.error;
+ try{const r=await exchangeDb.from("exchange_offers").insert({company_id:exchangeTraderAccount.company_id,union_license_id:exchangeTraderAccount.union_license_id,created_by:exchangeUser.id,province,side,base_currency,quote_currency,amount,rate,note:note||null,status:"published"});if(r.error)throw r.error;
   ["fxOfferProvince","fxOfferAmount","fxOfferRate","fxOfferNote"].forEach(id=>$(id).value="");say("fxOfferMessage","پیشنهاد با موفقیت منتشر شد.","success");await loadExchangeOffers();
  }catch(e){say("fxOfferMessage","انتشار پیشنهاد ناموفق بود: "+(e.message||String(e)),"error");}
 }
