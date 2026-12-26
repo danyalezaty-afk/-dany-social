@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827"><title>Dany Social</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';this.onerror=function(){const m=document.getElementById('authMsg');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا فیلترشکن را بررسی و صفحه را تازه‌سازی کنید.';m.className='error';}}"></script>
+<script>
+window.addEventListener('error',function(e){const m=document.getElementById('authMsg');if(m&&e.message){m.textContent='خطای اجرای برنامه: '+e.message;m.className='error';}});
+window.addEventListener('unhandledrejection',function(e){const m=document.getElementById('authMsg');if(m){const reason=e.reason;m.textContent='خطای ارتباط: '+(reason&&reason.message?reason.message:String(reason||'نامشخص'));m.className='error';}});
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101827;color:#f5f7ff;font:16px Arial,sans-serif}
 main{max-width:760px;margin:auto;padding:14px}section,.post{background:#1b2940;border:1px solid #35445e;border-radius:14px;padding:14px;margin:12px 0}
