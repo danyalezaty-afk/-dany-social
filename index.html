@@ -50,6 +50,13 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 
 /* Clearer amount label */
 .fx-amount-label{font-size:16px!important;font-weight:800;color:#f1f6ff!important;letter-spacing:.1px}
+#exchangeMarket .fx-calculator{background:radial-gradient(circle at 90% 0%,#294d78 0,#1a2c47 45%,#101b2d 100%);border:1px solid #6684ad}
+#exchangeMarket section{border-color:#344b6d}
+#exchangeMarket input,#exchangeMarket select,#exchangeMarket textarea{background:#101b2d;border:1px solid #405675;color:#fff;border-radius:12px}
+#exchangeMarket button{min-height:44px}
+#fxPrivateTerminal .post{background:linear-gradient(145deg,#213958,#17263d);border-color:#4a6387}
+#fxPrivateTerminal h3{font-size:clamp(20px,4vw,27px)}
+
 </style></head>
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
@@ -71,7 +78,15 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <section><h3>مرکز مستقل نرخ اسعار</h3><p class="muted">نرخ‌ها بر اساس اطلاعات ثبت‌شده در سامانه نمایش داده می‌شوند. تعداد ارزها محدود به چهار مورد نیست.</p><button class="alt" onclick="refreshExchangeRates()">به‌روزرسانی نرخ‌ها</button><p id="exchangeRatesStatus" class="muted">برای دریافت آخرین اطلاعات، دکمه را بزنید.</p><div id="exchangeRatesList">در حال بارگذاری…</div></section>
 <section><div class="fx-calculator"><div class="fx-heading"><div><h3 style="margin:0">ماشین‌حساب اسعار</h3><p class="muted" style="margin:6px 0 0">تبدیل سریع ارز با نرخ‌های ثبت‌شده</p></div><span class="fx-tag">محاسبه زنده</span></div><div class="fx-fields"><div class="fx-field"><label for="tradeAmount" class="fx-amount-label">مبلغ</label><input id="tradeAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="۱۰۰" oninput="calculateExchange()"><select id="tradeFrom" aria-label="ارز مبدأ" onchange="calculateExchange()"><option value="AFN">AFN — افغانی</option></select></div><button type="button" class="fx-swap" title="تعویض ارزها" aria-label="تعویض ارزها" onclick="swapExchangeCurrencies()">⇄</button><div class="fx-field"><label for="tradeTo">تبدیل به</label><div id="tradeToPreview" style="font-size:20px;font-weight:700;color:#dce8ff;padding:9px 5px;min-height:39px">—</div><select id="tradeTo" aria-label="ارز مقصد" onchange="calculateExchange()"><option value="USD">USD — دالر</option></select></div></div><div class="fx-result"><div class="fx-result-label">مبلغ قابل تبدیل</div><div id="tradeResult" class="fx-result-value">مقدار را وارد کنید</div><div id="tradeRateInfo" class="fx-result-sub">نرخ تبدیل پس از بارگذاری اسعار نمایش داده می‌شود.</div></div><div class="fx-actions"><button type="button" class="alt" onclick="clearExchangeCalculator()">پاک‌کردن</button><button type="button" onclick="calculateExchange()">محاسبه</button></div><p class="fx-note">نتیجه تخمینی و بر اساس نرخ ثبت‌شده است؛ کارمزد، تفاوت نرخ خرید و فروش و نرخ توافقی صرافی در آن محاسبه نشده است.</p></div></section>
 <section><h3>قابل توسعه در آینده</h3><p class="muted">در نسخه‌های بعدی می‌توانیم دسته‌های مستقل نرخ طلا (عیار، گرام و مثقال)، گاز (نوع و واحد) و سایر کالاها و معاملات (واحد، نرخ خرید و فروش، منبع و تاریخچه) را اضافه کنیم. این موارد فعلاً فعال نیستند.</p></section></div><div id="exchangeMarket" class="hidden">
-<section><h3>معاملات مستقل اسعار</h3><p class="muted">همه کاربران می‌توانند پیشنهادهای منتشرشده صرافی‌های دارای جواز تأییدشده را ببینند و جستجو کنند. نمایش پیشنهاد به معنی تضمین معامله نیست.</p>
+<section class="fx-calculator"><div class="fx-heading"><div><span class="fx-tag">DANY · EXCHANGE DESK</span><h2>اتاق معاملات مستقل صرافی‌ها</h2><p class="muted">محیط اختصاصی و محافظت‌شده برای صرافی‌های دارای جواز تأییدشده</p></div><span class="fx-tag">🔒 ورود محدود</span></div><div id="fxAccountGate"><h3>حساب معاملاتی صرافی</h3><p class="muted">برای ساخت حساب معاملاتی، ابتدا با حساب Dany Social وارد شوید، سپس شماره جواز و شناسه کارمندی خود را ثبت کنید. مدیر شرکت عضویت شما را بررسی می‌کند. فقط پس از تأیید مدیر و تأیید جواز شرکت، اتاق معاملات باز می‌شود. رمز جداگانه‌ای در این بخش ساخته نمی‌شود؛ دسترسی به هویت امن حساب Dany شما متصل است.</p><div id="fxMyMemberships" class="muted">وضعیت حساب معاملاتی پس از ورود بررسی می‌شود.</div></div></section>
+<section><h3>ثبت‌نام حساب معاملاتی / درخواست عضویت</h3><p class="muted">این فرم برای کارمندان صرافی است. شماره جواز به‌تنهایی دسترسی ایجاد نمی‌کند.</p>
+<section><h3>درخواست عضویت کارمند صرافی</h3><p class="muted">ثبت درخواست به‌تنهایی دسترسی معاملاتی نمی‌دهد. مدیر شرکت باید کارمندبودن شما را تأیید کند. شماره جواز به‌تنهایی حساب معاملاتی ایجاد نمی‌کند.</p>
+<input id="fxJoinLicense" placeholder="شماره جواز شرکت صرافی">
+<input id="fxStaffReference" maxlength="100" placeholder="کد کارمندی یا شناسه داخلی شرکت">
+<button onclick="requestExchangeEmployeeMembership()">ارسال درخواست بررسی</button><p id="fxJoinMessage" class="muted"></p>
+</section>
+<div id="fxPrivateTerminal" class="hidden">
+<section class="fx-calculator"><div class="fx-heading"><div><span class="fx-tag">PRIVATE TRADING TERMINAL</span><h3>بازار پیشنهادهای صرافی‌به‌صرافی</h3></div><span class="fx-tag">✓ اعضای تأییدشده</span></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">
 <input id="fxSearchProvince" placeholder="ولایت">
 <select id="fxSearchCurrency"><option value="">همه ارزها</option><option>AFN</option><option>USD</option><option>EUR</option><option>PKR</option><option>IRR</option><option>INR</option><option>AED</option><option>CNY</option><option>TRY</option></select>
@@ -79,12 +94,7 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <input id="fxSearchRate" type="number" min="0" step="any" placeholder="حداقل نرخ">
 </div>
 <button onclick="loadExchangeOffers()">جستجوی پیشنهادها</button><button class="alt" onclick="clearExchangeOfferFilters()">پاک‌کردن فیلترها</button>
-<div id="exchangeOffersList" class="muted">برای دیدن پیشنهادها، جستجو را بزنید.</div></section>
-<section><h3>درخواست عضویت کارمند صرافی</h3><p class="muted">ثبت درخواست به‌تنهایی دسترسی معاملاتی نمی‌دهد. مدیر شرکت باید کارمندبودن شما را تأیید کند. شماره جواز به‌تنهایی حساب معاملاتی ایجاد نمی‌کند.</p>
-<input id="fxJoinLicense" placeholder="شماره جواز شرکت صرافی">
-<input id="fxStaffReference" maxlength="100" placeholder="کد کارمندی یا شناسه داخلی شرکت">
-<button onclick="requestExchangeEmployeeMembership()">ارسال درخواست بررسی</button><p id="fxJoinMessage" class="muted"></p>
-<div id="fxMyMemberships" class="muted"></div></section>
+<div id="exchangeOffersList" class="muted">پیشنهادها فقط برای اعضای تأییدشده نمایش داده می‌شود.</div></section>
 <section><h3>انتشار پیشنهاد خرید یا فروش</h3><p class="muted">فقط کارمند تأییدشده یک شرکت صرافی دارای جواز می‌تواند پیشنهاد منتشر کند.</p>
 <select id="fxOfferCompany"><option value="">شرکت تأییدشده من</option></select>
 <select id="fxOfferSide"><option value="buy">خرید ارز</option><option value="sell">فروش ارز</option></select>
@@ -105,7 +115,7 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <input id="fxAdminLicenseDocument" maxlength="500" placeholder="پیوند سند جواز (اختیاری)">
 <button onclick="adminCreateExchangeCompany()">ثبت شرکت و تعیین مدیر</button><p id="fxAdminCompanyMessage" class="muted"></p>
 <h3>بررسی جواز شرکت‌ها</h3><div id="fxAdminCompanyList" class="muted">در حال بارگذاری شرکت‌ها…</div></section><section><h3>درخواست‌های کارمندان برای مدیر شرکت</h3><div id="fxEmployeeReviewList" class="muted">در صورت داشتن دسترسی مدیر شرکت، درخواست‌های در انتظار اینجا نمایش داده می‌شوند.</div><button class="alt" onclick="loadExchangeMemberships()">به‌روزرسانی دسترسی‌ها</button></section>
-</div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden"><section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section><section id="chatPanel" class="hidden"><button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3><div><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div><div id="chatMessages"></div><textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea><button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button><p id="messageStatus" class="muted"></p></section><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></div></main>
+</div></div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden"><section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section><section id="chatPanel" class="hidden"><button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3><div><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div><div id="chatMessages"></div><textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea><button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button><p id="messageStatus" class="muted"></p></section><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></div></main>
 <script>
 const db=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co","sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW");
 const $=id=>document.getElementById(id);let user=null,profile=null;
@@ -531,11 +541,17 @@ async function adminSetExchangeCompanyStatus(id,status){
 }
 async function loadExchangeMemberships(){
  if(!user)return;const mine=$("fxMyMemberships"),companySelect=$("fxOfferCompany"),review=$("fxEmployeeReviewList");
- const adminResult=await db.rpc("is_dany_admin");const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",adminResult.error||adminResult.data!==true);if(!adminResult.error&&adminResult.data===true)loadAdminExchangeCompanies();}
- if(mine)mine.textContent="در حال بررسی عضویت‌ها…";
+ const adminResult=await db.rpc("is_dany_admin");const isAdmin=!adminResult.error&&adminResult.data===true;const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",!isAdmin);if(isAdmin)loadAdminExchangeCompanies();}
+ if(mine)mine.textContent="در حال بررسی حساب معاملاتی…";
  try{
   const r=await db.from("exchange_company_members").select("company_id,member_role,status,exchange_companies(legal_name,license_number,status)").eq("user_id",user.id);
   if(r.error)throw r.error;
+  const hasApprovedCompany=(r.data||[]).some(m=>m.status==="approved"&&m.exchange_companies?.status==="verified");
+  const hasAccess=isAdmin||hasApprovedCompany;
+  $("fxPrivateTerminal")?.classList.toggle("hidden",!hasAccess);
+  $("fxAccountGate")?.classList.toggle("hidden",hasAccess);
+  if(hasAccess)await loadExchangeOffers();
+  if(mine&&!hasAccess&&!((r.data||[]).length))mine.textContent="هنوز حساب معاملاتی تأییدشده‌ای ندارید. فرم درخواست عضویت را تکمیل کنید.";
   if(companySelect){companySelect.innerHTML='<option value="">شرکت تأییدشده من</option>';for(const m of r.data||[]){if(m.status==="approved"&&m.exchange_companies?.status==="verified"){const o=document.createElement("option");o.value=m.company_id;o.textContent=m.exchange_companies.legal_name+" · "+m.member_role;companySelect.append(o);}}}
   if(mine){mine.innerHTML="";for(const m of r.data||[]){const p=document.createElement("p");p.textContent=(m.exchange_companies?.legal_name||"شرکت")+" — "+({pending:"در انتظار تأیید",approved:"تأییدشده",rejected:"ردشده",suspended:"تعلیق‌شده"}[m.status]||m.status);mine.append(p);}if(!(r.data||[]).length)mine.textContent="هنوز عضویت تأییدشده‌ای ندارید.";}
   if(review){
