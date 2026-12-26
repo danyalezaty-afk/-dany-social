@@ -9,18 +9,20 @@ const reply = (body: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-function firstKey(value: string | undefined): string | undefined {
-  if (!value) return undefined;
-  try {
-    const parsed = JSON.parse(value);
-    if (typeof parsed === "string") return parsed;
-    if (parsed && typeof parsed === "object") {
-      return parsed.default ?? Object.values(parsed)[0] as string | undefined;
-    }
-  } catch {
-    return value;
-  }
-  return undefined;
+function cellText(value: string): string {
+  return value
+    .replace(/<br\s*\/?\s*>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function numberFromCell(value: string): number {
+  return Number(value.replace(/,/g, "").replace(/[^0-9.\-]/g, ""));
 }
 
 Deno.serve(async (req: Request) => {
@@ -32,10 +34,22 @@ Deno.serve(async (req: Request) => {
     if (!authorization?.startsWith("Bearer ")) return reply({ error: "Sign in required" }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const publicKey = firstKey(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"))
-      ?? Deno.env.get("SUPABASE_ANON_KEY");
-    const secretKey = firstKey(Deno.env.get("SUPABASE_SECRET_KEYS"))
-      ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    let publicKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const publicKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+    if (publicKeysRaw) {
+      try {
+        const parsed = JSON.parse(publicKeysRaw);
+        publicKey = typeof parsed === "string" ? parsed : (parsed.default ?? Object.values(parsed)[0] as string);
+      } catch { /* use legacy anon key */ }
+    }
+    let secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+    if (secretKeysRaw) {
+      try {
+        const parsed = JSON.parse(secretKeysRaw);
+        secretKey = typeof parsed === "string" ? parsed : (parsed.default ?? Object.values(parsed)[0] as string);
+      } catch { /* use legacy service role key */ }
+    }
     if (!supabaseUrl || !publicKey || !secretKey) {
       console.error("Supabase function environment is incomplete");
       return reply({ error: "Server configuration is incomplete" }, 503);
@@ -61,43 +75,56 @@ Deno.serve(async (req: Request) => {
       ? Date.parse(latestRows[0].updated_at)
       : 0;
     if (latestTime && Date.now() - latestTime < 18 * 60 * 60 * 1000) {
-      return reply({ ok: true, skipped: true, message: "Stored rates are still recent" });
+      return reply({ ok: true, skipped: true, message: "Stored Sarai Shahzada rates are still recent" });
     }
 
-    const providerResponse = await fetch(
-      "https://open-rates.currencyfreaks.com/rates?base=USD",
-      { signal: AbortSignal.timeout(15000) },
+    const sourceResponse = await fetch(
+      "https://www.oxusaf.org/public-services/exchange-rates",
+      { signal: AbortSignal.timeout(15000), headers: { "User-Agent": "DanySocial/1.0 exchange-rate reader" } },
     );
-    if (!providerResponse.ok) {
-      console.error("Exchange-rate provider returned", providerResponse.status);
-      return reply({ error: "Exchange-rate provider is temporarily unavailable" }, 502);
+    if (!sourceResponse.ok) {
+      console.error("OXUS/Sarafi.af page returned", sourceResponse.status);
+      return reply({ error: "Sarafi.af source is temporarily unavailable" }, 502);
+    }
+    const html = await sourceResponse.text();
+    const tableMatches = [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)];
+    if (tableMatches.length < 2) {
+      console.error("Could not locate Sarai Shahzada rate table");
+      return reply({ error: "Could not read the Sarai Shahzada table" }, 502);
     }
 
-    const payload = await providerResponse.json();
-    const rates = payload?.rates;
-    const providerDate = typeof payload?.date === "string" ? payload.date : "date unavailable";
-    const usdToAfn = Number(rates?.AFN);
-    const usdToEur = Number(rates?.EUR);
-    const usdToPkr = Number(rates?.PKR);
-    const usdToIrr = Number(rates?.IRR);
-    if (
-      payload?.base !== "USD" ||
-      ![usdToAfn, usdToEur, usdToPkr, usdToIrr].every(
-        (value) => Number.isFinite(value) && value > 0,
-      )
-    ) {
-      console.error("Provider response did not contain all required currencies");
-      return reply({ error: "Provider did not return all four required currencies" }, 502);
+    // OXUS page order: Da Afghanistan Bank, Sarai Shahzada, Khorasan Market.
+    const tableHtml = tableMatches[1][1];
+    const parsedRates: Record<string, number> = {};
+    for (const rowMatch of tableHtml.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const cells = [...rowMatch[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+        .map((cell) => cellText(cell[1]));
+      if (cells.length < 3) continue;
+      const currencyMatch = cells[0].match(/\b(USD|EUR|PKR|IRR)\b/i);
+      if (!currencyMatch) continue;
+      const code = currencyMatch[1].toUpperCase();
+      const buy = numberFromCell(cells[1]);
+      const sell = numberFromCell(cells[2]);
+      if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) continue;
+      const divisor = /per\s*1,?000/i.test(cells[0]) ? 1000 : 1;
+      parsedRates[code] = ((buy + sell) / 2) / divisor;
     }
 
-    const source = `CurrencyFreaks Open Rates API · daily reference · ${providerDate}`;
+    const required = ["USD", "EUR", "PKR", "IRR"];
+    if (!required.every((code) => Number.isFinite(parsedRates[code]) && parsedRates[code] > 0)) {
+      console.error("Sarai Shahzada page did not contain all four valid rates", Object.keys(parsedRates));
+      return reply({ error: "Sarafi.af did not provide all four required rates" }, 502);
+    }
+
+    const source = "Sarafi.af · Sarai Shahzada · buy/sell midpoint";
     const now = new Date().toISOString();
-    const rows = [
-      { base_currency: "USD", quote_currency: "AFN", rate: usdToAfn },
-      { base_currency: "EUR", quote_currency: "AFN", rate: usdToAfn / usdToEur },
-      { base_currency: "PKR", quote_currency: "AFN", rate: usdToAfn / usdToPkr },
-      { base_currency: "IRR", quote_currency: "AFN", rate: usdToAfn / usdToIrr },
-    ].map((row) => ({ ...row, source, updated_at: now }));
+    const rows = required.map((code) => ({
+      base_currency: code,
+      quote_currency: "AFN",
+      rate: parsedRates[code],
+      source,
+      updated_at: now,
+    }));
 
     const upsertUrl = new URL(`${supabaseUrl}/rest/v1/exchange_rates`);
     upsertUrl.searchParams.set("on_conflict", "base_currency,quote_currency");
@@ -107,20 +134,14 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify(rows),
     });
     if (!saveResponse.ok) {
-      console.error("Could not save exchange rates", await saveResponse.text());
+      console.error("Could not save Sarai Shahzada rates", await saveResponse.text());
       return reply({ error: "Could not save refreshed rates" }, 502);
     }
-
     const saved = await saveResponse.json();
     if (!Array.isArray(saved) || saved.length !== 4) {
       return reply({ error: "The database did not confirm all four rates" }, 502);
     }
-    return reply({
-      ok: true,
-      refreshed: 4,
-      provider: "CurrencyFreaks Open Rates API",
-      provider_date: providerDate,
-    });
+    return reply({ ok: true, refreshed: 4, source, rates: parsedRates });
   } catch (error) {
     console.error("refresh-exchange-rates failed", error);
     return reply({ error: "Unable to refresh exchange rates right now" }, 500);
