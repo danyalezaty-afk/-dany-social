@@ -97,7 +97,14 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <input id="fxOfferRate" type="number" min="0.00000001" step="any" placeholder="نرخ هر واحد ارز اصلی به ارز مقابل">
 <textarea id="fxOfferNote" maxlength="500" placeholder="توضیحات اختیاری، شرایط و ساعات مراجعه"></textarea>
 <button onclick="publishExchangeOffer()">انتشار پیشنهاد</button><p id="fxOfferMessage" class="muted"></p></section>
-<section><h3>درخواست‌های کارمندان برای مدیر شرکت</h3><div id="fxEmployeeReviewList" class="muted">در صورت داشتن دسترسی مدیر شرکت، درخواست‌های در انتظار اینجا نمایش داده می‌شوند.</div><button class="alt" onclick="loadExchangeMemberships()">به‌روزرسانی دسترسی‌ها</button></section>
+<section id="fxAdminCompanyPanel" class="hidden"><h3>ثبت شرکت و تعیین مدیر اولیه</h3><p class="muted">فقط مدیر کل Dany Social می‌تواند شرکت جدید ثبت کند و مدیر اولیه را تعیین کند. شرکت ابتدا در حالت «در انتظار بررسی جواز» قرار می‌گیرد؛ پس از بررسی اسناد، مدیر کل آن را تأیید می‌کند.</p>
+<input id="fxAdminCompanyName" maxlength="160" placeholder="نام رسمی شرکت صرافی">
+<input id="fxAdminCompanyLicense" maxlength="100" placeholder="شماره جواز صرافی">
+<input id="fxAdminCompanyProvince" maxlength="80" placeholder="ولایت">
+<input id="fxAdminManagerUserId" placeholder="شناسه UUID حساب مدیر شرکت">
+<input id="fxAdminLicenseDocument" maxlength="500" placeholder="پیوند سند جواز (اختیاری)">
+<button onclick="adminCreateExchangeCompany()">ثبت شرکت و تعیین مدیر</button><p id="fxAdminCompanyMessage" class="muted"></p>
+<h3>بررسی جواز شرکت‌ها</h3><div id="fxAdminCompanyList" class="muted">در حال بارگذاری شرکت‌ها…</div></section><section><h3>درخواست‌های کارمندان برای مدیر شرکت</h3><div id="fxEmployeeReviewList" class="muted">در صورت داشتن دسترسی مدیر شرکت، درخواست‌های در انتظار اینجا نمایش داده می‌شوند.</div><button class="alt" onclick="loadExchangeMemberships()">به‌روزرسانی دسترسی‌ها</button></section>
 </div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden"><section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section><section id="chatPanel" class="hidden"><button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3><div><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div><div id="chatMessages"></div><textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea><button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button><p id="messageStatus" class="muted"></p></section><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></div></main>
 <script>
 const db=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co","sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW");
@@ -500,8 +507,31 @@ async function requestExchangeEmployeeMembership(){
   say("fxJoinMessage","درخواست برای "+c.data.legal_name+" ثبت شد. تا تأیید مدیر شرکت امکان انتشار پیشنهاد ندارید.","success");
  }catch(e){say("fxJoinMessage","ثبت درخواست ناموفق بود: "+(e.message||String(e)),"error");}
 }
+async function adminCreateExchangeCompany(){
+ const legal_name=$("fxAdminCompanyName").value.trim(),license_number=$("fxAdminCompanyLicense").value.trim(),province=$("fxAdminCompanyProvince").value.trim(),manager=$("fxAdminManagerUserId").value.trim(),license_document_url=$("fxAdminLicenseDocument").value.trim()||null;
+ if(!legal_name||!license_number||!province||!manager)return say("fxAdminCompanyMessage","نام شرکت، جواز، ولایت و شناسه مدیر الزامی است.","error");
+ try{const r=await db.rpc("admin_create_exchange_company",{p_legal_name:legal_name,p_license_number:license_number,p_province:province,p_manager_user_id:manager,p_license_document_url:license_document_url});if(r.error)throw r.error;
+  ["fxAdminCompanyName","fxAdminCompanyLicense","fxAdminCompanyProvince","fxAdminManagerUserId","fxAdminLicenseDocument"].forEach(id=>$(id).value="");
+  say("fxAdminCompanyMessage","شرکت ثبت شد و مدیر اولیه تعیین گردید. وضعیت جواز: در انتظار بررسی.","success");await loadAdminExchangeCompanies();
+ }catch(e){say("fxAdminCompanyMessage","ثبت شرکت ناموفق بود: "+(e.message||String(e)),"error");}
+}
+async function loadAdminExchangeCompanies(){
+ const box=$("fxAdminCompanyList");if(!box)return;
+ try{const r=await db.from("exchange_companies").select("id,legal_name,license_number,province,status,created_at").order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;box.innerHTML="";
+  for(const c of r.data||[]){const card=document.createElement("article");card.className="post";const p=document.createElement("p");p.textContent=c.legal_name+" · جواز "+c.license_number+" · "+c.province+" · وضعیت: "+c.status;card.append(p);
+   if(c.status!=="verified"){const b=document.createElement("button");b.textContent="تأیید جواز";b.onclick=()=>adminSetExchangeCompanyStatus(c.id,"verified");card.append(b);}
+   if(c.status!=="suspended"){const b=document.createElement("button");b.className="alt";b.textContent="تعلیق شرکت";b.onclick=()=>adminSetExchangeCompanyStatus(c.id,"suspended");card.append(b);}
+   box.append(card);
+  }if(!(r.data||[]).length)box.textContent="شرکتی ثبت نشده است.";
+ }catch(e){box.textContent="بارگذاری شرکت‌ها ناموفق بود: "+(e.message||String(e));}
+}
+async function adminSetExchangeCompanyStatus(id,status){
+ try{const r=await db.rpc("admin_set_exchange_company_status",{p_company_id:id,p_status:status});if(r.error)throw r.error;await loadAdminExchangeCompanies();await loadExchangeOffers();alert(status==="verified"?"جواز شرکت تأیید شد.":"شرکت تعلیق شد.");}
+ catch(e){alert("تغییر وضعیت انجام نشد: "+(e.message||String(e)));}
+}
 async function loadExchangeMemberships(){
  if(!user)return;const mine=$("fxMyMemberships"),companySelect=$("fxOfferCompany"),review=$("fxEmployeeReviewList");
+ const adminResult=await db.rpc("is_dany_admin");const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",adminResult.error||adminResult.data!==true);if(!adminResult.error&&adminResult.data===true)loadAdminExchangeCompanies();}
  if(mine)mine.textContent="در حال بررسی عضویت‌ها…";
  try{
   const r=await db.from("exchange_company_members").select("company_id,member_role,status,exchange_companies(legal_name,license_number,status)").eq("user_id",user.id);
