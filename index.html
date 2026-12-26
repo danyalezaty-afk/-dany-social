@@ -107,7 +107,7 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <input id="fxAdminLicenseDocument" maxlength="500" placeholder="پیوند سند جواز (اختیاری)">
 <button onclick="adminCreateExchangeCompany()">ثبت شرکت و تعیین مدیر</button><p id="fxAdminCompanyMessage" class="muted"></p>
 <h3>بررسی جواز شرکت‌ها</h3><div id="fxAdminCompanyList" class="muted">در حال بارگذاری شرکت‌ها…</div>
-<h3>ثبت جواز اتحادیه صرافان</h3><p class="muted">مسئول بررسی باید حساب معاملاتی مستقل داشته باشد. جواز ابتدا در حالت انتظار ثبت می‌شود و پس از بررسی سند می‌توان آن را تأیید کرد.</p>
+<h3>ثبت جواز اتحادیه صرافان</h3><p class="muted">مسئول بررسی باید یک حساب معاملاتی مستقلِ تأییدشده داشته باشد. جواز ابتدا در حالت انتظار ثبت می‌شود و پس از بررسی سند می‌توان آن را تأیید کرد.</p>
 <input id="fxAdminUnionName" maxlength="160" placeholder="نام رسمی اتحادیه صرافان">
 <input id="fxAdminUnionLicense" maxlength="100" placeholder="شماره جواز اتحادیه">
 <input id="fxAdminUnionProvince" maxlength="80" placeholder="ولایت">
@@ -126,7 +126,6 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <button onclick="loadExchangeOffers()">جستجوی پیشنهادها</button><button class="alt" onclick="clearExchangeOfferFilters()">پاک‌کردن فیلترها</button>
 <div id="exchangeOffersList" class="muted">پیشنهادها فقط برای اعضای تأییدشده نمایش داده می‌شود.</div></section>
 <section><h3>انتشار پیشنهاد خرید یا فروش</h3><p class="muted">فقط حساب مستقل دارای جواز شرکت یا اتحادیه تأییدشده می‌تواند پیشنهاد منتشر کند.</p>
-<select id="fxOfferCompany"><option value="">شرکت تأییدشده من</option></select>
 <select id="fxOfferSide"><option value="buy">خرید ارز</option><option value="sell">فروش ارز</option></select>
 <input id="fxOfferProvince" placeholder="ولایت محل پیشنهاد">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
