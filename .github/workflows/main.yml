@@ -48,6 +48,8 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run app smoke tests
+        run: npm test
       - name: Validate Capacitor config
         run: |
           node -e "const c=require('./capacitor.config.json'); if(c.appId!=='com.danysocial.app'||c.webDir!=='www') throw new Error('Unexpected Capacitor config')"
