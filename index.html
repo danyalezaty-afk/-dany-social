@@ -185,7 +185,16 @@ async function joinCall(mode){
  $("callPanel").classList.remove("hidden");$("callVideoGrid").innerHTML="";
  say("callStatus","در حال آماده‌سازی تماس…");
  const result=await db.functions.invoke("livekit-token",{body:{conversation_id:activeChatId}});
- if(result.error)throw result.error;
+ if(result.error){
+  let detail=result.error.message||"خطای نامشخص";
+  const ctx=result.error.context;
+  if(ctx){
+   const status=ctx.status?("HTTP "+ctx.status+" — "):"";
+   try{const body=await ctx.clone().json();detail=status+(body.error||body.message||JSON.stringify(body));}
+   catch{try{detail=status+(await ctx.clone().text()).slice(0,500)}catch{detail=status+detail}}
+  }
+  throw Error("خطای سرور توکن تماس: "+detail);
+ }
  const payload=result.data||{};
  if(!payload.token||!payload.url)throw Error(payload.error||"توکن تماس دریافت نشد.");
  const {Room,RoomEvent}=await import("https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm");
