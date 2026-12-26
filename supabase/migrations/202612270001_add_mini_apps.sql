@@ -33,3 +33,7 @@ drop policy if exists "users install published mini apps" on public.mini_app_ins
 create policy "users install published mini apps" on public.mini_app_installs for insert to authenticated with check (user_id=(select auth.uid()) and exists(select 1 from public.mini_apps a where a.id=app_id and a.status='published'));
 drop policy if exists "users uninstall their mini apps" on public.mini_app_installs;
 create policy "users uninstall their mini apps" on public.mini_app_installs for delete to authenticated using (user_id=(select auth.uid()));
+
+-- New public-schema tables require explicit Data API grants on current Supabase projects.
+grant select, insert, update on public.mini_apps to authenticated;
+grant select, insert, delete on public.mini_app_installs to authenticated;
