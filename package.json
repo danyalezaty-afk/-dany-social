@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "mkdir -p www && cp index.html www/index.html"
+    "build": "mkdir -p www && cp index.html www/index.html",
+    "test": "node -e \"const fs=require('fs'); const h=fs.readFileSync('index.html','utf8'); for (const s of ['createClient','async function publish','posts-media','avatars','media_url']) if (!h.includes(s)) throw new Error('Missing '+s); console.log('Dany Social smoke checks passed')\""
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0",
