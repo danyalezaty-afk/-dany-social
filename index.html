@@ -16,18 +16,18 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
 <button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
-<div id="app" class="hidden"><div class="nav"><button onclick="page('home')">خانه</button><button onclick="page('savedPosts')">ذخیره‌ها</button><button onclick="page('profile')">پروفایل</button><button onclick="page('search')">کاربران</button><button id="notificationsNav" onclick="page('notifications')">اعلان‌ها</button><button onclick="page('messages')">پیام‌ها</button><button id="adminNav" class="hidden" onclick="page('admin')">مدیریت</button></div>
+<div id="app" class="hidden"><div class="nav"><button onclick="page('home')">خانه</button><button onclick="page('savedPosts')">ذخیره‌ها</button><button onclick="page('profile')">پروفایل</button><button onclick="page('search')">کاربران</button><button id="notificationsNav" onclick="page('notifications')">اعلان‌ها</button><button onclick="page('messages')">پیام‌ها</button><button onclick="page('calls')">تماس‌ها</button><button id="adminNav" class="hidden" onclick="page('admin')">مدیریت</button></div>
 <div id="savedPosts" class="hidden"><section><h3>پست‌های ذخیره‌شده</h3><button class="alt" onclick="loadSavedPosts()">به‌روزرسانی</button><div id="savedList">در حال بارگذاری…</div></section></div><div id="home"><section><h3>انتشار پست</h3><textarea id="postText" maxlength="5000" placeholder="چه چیزی در ذهن دارید؟"></textarea><input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><button id="publishBtn" onclick="publish()">انتشار</button><p id="postMsg"></p></section><div id="feed">در حال بارگذاری…</div><button class="alt" onclick="logout()">خروج</button></div>
 <div id="profile" class="hidden"><section><h3>پروفایل من</h3><div id="avatarView"></div><div id="myStats" class="stats muted">در حال دریافت آمار…</div><div id="myConnections"></div><input id="displayName" maxlength="80" placeholder="نام نمایشی"><textarea id="bio" maxlength="500" placeholder="درباره من"></textarea><input id="avatarFile" type="file" accept="image/*"><button onclick="saveProfile()">ذخیره پروفایل</button><p id="profileMsg"></p></section><h3>پست‌های من</h3><div id="myPosts"></div></div>
 <div id="search" class="hidden"><section><h3>جستجوی کاربران</h3><input id="query" placeholder="نام کاربری یا نام نمایشی"><button onclick="searchUsers()">جستجو</button><div id="users"></div></section></div>
 <div id="publicProfile" class="hidden"><section><button class="alt" onclick="page('search')">بازگشت</button><div id="publicContent"></div></section></div>
-<div id="admin" class="hidden"><section><h3>مرکز مدیریت Dany Social</h3><p class="muted">دسترسی فقط برای مدیران تعیین‌شده فعال است.</p><h4>مدیریت کاربران</h4><input id="adminUserQuery" placeholder="جستجو با نام نمایشی یا نام کاربری"><button onclick="loadAdminUsers()">جستجوی کاربران</button><button class="alt" onclick="loadAdminUsers(true)">نمایش کاربران اخیر</button><div id="adminUserStats" class="muted"></div><div id="adminUsers">برای مشاهده کاربران، جستجو کنید.</div><hr><h4>مدیریت پست‌ها</h4><button class="alt" onclick="loadAdminPosts()">بارگذاری پست‌های اخیر</button><div id="adminPosts">برای مشاهده پست‌ها دکمه را بزنید.</div><hr><h4>مدیریت گزارش‌ها</h4><button class="alt" onclick="loadAdminReports()">به‌روزرسانی گزارش‌ها</button><div id="adminReports">در حال بارگذاری…</div><hr><h4>تاریخچه اقدامات مدیران</h4><button class="alt" onclick="loadAdminAudit()">به‌روزرسانی تاریخچه</button><div id="adminAudit">برای مشاهده سوابق، دکمه را بزنید.</div></section></div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden"><section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section><section id="chatPanel" class="hidden"><button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3><div><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div><button class="alt" onclick="hangupCall()">پایان تماس</button></section><div id="chatMessages"></div><textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea><button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button><p id="messageStatus" class="muted"></p></section></div></div></main>
+<div id="admin" class="hidden"><section><h3>مرکز مدیریت Dany Social</h3><p class="muted">دسترسی فقط برای مدیران تعیین‌شده فعال است.</p><h4>مدیریت کاربران</h4><input id="adminUserQuery" placeholder="جستجو با نام نمایشی یا نام کاربری"><button onclick="loadAdminUsers()">جستجوی کاربران</button><button class="alt" onclick="loadAdminUsers(true)">نمایش کاربران اخیر</button><div id="adminUserStats" class="muted"></div><div id="adminUsers">برای مشاهده کاربران، جستجو کنید.</div><hr><h4>مدیریت پست‌ها</h4><button class="alt" onclick="loadAdminPosts()">بارگذاری پست‌های اخیر</button><div id="adminPosts">برای مشاهده پست‌ها دکمه را بزنید.</div><hr><h4>مدیریت گزارش‌ها</h4><button class="alt" onclick="loadAdminReports()">به‌روزرسانی گزارش‌ها</button><div id="adminReports">در حال بارگذاری…</div><hr><h4>تاریخچه اقدامات مدیران</h4><button class="alt" onclick="loadAdminAudit()">به‌روزرسانی تاریخچه</button><div id="adminAudit">برای مشاهده سوابق، دکمه را بزنید.</div></section></div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden"><section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section><section id="chatPanel" class="hidden"><button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3><div><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div><div id="chatMessages"></div><textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea><button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button><p id="messageStatus" class="muted"></p></section><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></div></main>
 <script>
 const db=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co","sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW");
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
-function page(p){["home","savedPosts","profile","search","publicProfile","notifications","messages","admin"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin")loadAdminReports()}
+function page(p){["home","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports()}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 async function ensureProfile(){let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)throw r.error;if(r.data){profile=r.data;return}let username="user_"+user.id.replaceAll("-","").slice(0,16);r=await db.from("profiles").upsert({id:user.id,username,display_name:"کاربر جدید",language:"fa"},{onConflict:"id"}).select().single();if(r.error)throw r.error;profile=r.data}
 async function start(u){user=u;try{await ensureProfile();visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);$("displayName").value=profile.display_name||"";$("bio").value=profile.bio||"";$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'">':"";page("home");await loadUnreadCount();await loadFeed()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
@@ -166,48 +166,69 @@ async function reportUser(id){
 async function loadOwnStats(){try{const [posts,followers,following]=await Promise.all([countRows("posts","user_id",user.id),countRows("follows","following_id",user.id),countRows("follows","follower_id",user.id)]);$("myStats").innerHTML="<span><b>"+posts+"</b> پست</span><button id=\"ownFollowers\" class=\"alt\"><b>"+followers+"</b> دنبال‌کننده</button><button id=\"ownFollowing\" class=\"alt\"><b>"+following+"</b> دنبال‌شونده</button>";$("ownFollowers").onclick=()=>showConnections(user.id,"followers");$("ownFollowing").onclick=()=>showConnections(user.id,"following")}catch(e){$("myStats").textContent="آمار در دسترس نیست: "+e.message}}
 async function openUser(id){page("publicProfile");$("publicContent").textContent="در حال بارگذاری…";let p=await db.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",id).maybeSingle();if(p.error||!p.data)return $("publicContent").textContent=p.error?.message||"کاربر پیدا نشد";try{const [posts,followers,following,followState]=await Promise.all([db.from("posts").select("id,content,media_url,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(30),countRows("follows","following_id",id),countRows("follows","follower_id",id),id===user.id?Promise.resolve({data:null}):db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle()]);if(posts.error)throw posts.error;if(followState.error)throw followState.error;const isFollowing=!!followState.data;$("publicContent").innerHTML=(p.data.avatar_url?'<img class="avatar" src="'+esc(p.data.avatar_url)+'">' :"")+'<h2>'+esc(p.data.display_name||p.data.username)+'</h2><p>@'+esc(p.data.username)+'</p><p>'+esc(p.data.bio)+'</p><div class="stats muted"><span><b>'+posts.data.length+'</b> پست نمایش‌داده‌شده</span><button id="publicFollowers" class="alt"><b>'+followers+'</b> دنبال‌کننده</button><button id="publicFollowing" class="alt"><b>'+following+'</b> دنبال‌شونده</button></div><div id="connectionsList"></div>'+(id!==user.id?'<button onclick="follow(\''+id+'\')">'+(isFollowing?"لغو دنبال‌کردن":"دنبال‌کردن")+'</button>':"")+(id!==user.id?'<button class="alt" onclick="toggleBlock(\''+id+'\')">مسدودسازی / رفع مسدودیت</button><button class="alt" onclick="reportUser(\''+id+'\')">گزارش کاربر</button>':"")+(posts.data||[]).map(x=>'<article class="post"><p>'+esc(x.content)+'</p>'+media(x.media_url)+'</article>').join("");$("publicFollowers").onclick=()=>showConnections(id,"followers");$("publicFollowing").onclick=()=>showConnections(id,"following")}catch(e){$("publicContent").textContent="خطا در بارگذاری صفحه عمومی: "+e.message}}
 async function loadMyPosts(){let r=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",user.id).order("created_at",{ascending:false});$("myPosts").innerHTML=r.error?r.error.message:(r.data||[]).map(p=>'<article class="post" id="my-post-'+esc(p.id)+'"><p>'+esc(p.content)+'</p>'+media(p.media_url)+'<button class="alt" onclick="sharePost(\''+esc(p.id)+'\')">اشتراک‌گذاری</button><button class="alt" onclick="deletePost(\''+esc(p.id)+'\')">حذف پست</button></article>').join("")||"هنوز پستی منتشر نکرده‌اید"}
-let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null;
+let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null,activeCallConversationId=null;
 function showInbox(){$("chatPanel").classList.add("hidden");$("inboxPanel").classList.remove("hidden");activeChatId=null;if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}if(callSignalChannel){db.removeChannel(callSignalChannel);callSignalChannel=null;}if(activeCallRoom)hangupCall(false);loadInbox();}
 async function loadInbox(){const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});if(r.error){$("inboxList").textContent=r.error.message;return;}const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};$("inboxList").innerHTML="";for(const conv of rows){const other=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===other);const b=document.createElement("button");b.className="alt";b.textContent=p?.display_name||p?.username||"گفتگو";b.onclick=()=>openChat(conv.id,p);$("inboxList").append(b);}if(!rows.length)$("inboxList").textContent="هنوز گفتگویی ندارید. از جستجوی کاربران برای شروع گفتگو استفاده کنید.";}
 async function startMessage(otherId){if(otherId===user.id)return;const q=await db.from("conversations").select("id,user_one,user_two").or("and(user_one.eq."+user.id+",user_two.eq."+otherId+"),and(user_one.eq."+otherId+",user_two.eq."+user.id+")").limit(1).maybeSingle();if(q.error)return alert(q.error.message);let conv=q.data;if(!conv){const n=await db.from("conversations").insert({created_by:user.id,user_one:user.id,user_two:otherId}).select("id,user_one,user_two").single();if(n.error)return alert(n.error.message);conv=n.data;}const p=await db.from("profiles").select("id,username,display_name").eq("id",otherId).maybeSingle();openChat(conv.id,p.data);}
 async function openChat(id,p){activeChatId=id;$("inboxPanel").classList.add("hidden");$("chatPanel").classList.remove("hidden");$("chatTitle").textContent=p?.display_name||p?.username||"گفتگو";say("messageStatus","در حال اتصال به پیام‌رسان زنده…");await loadChat();if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}const chatId=id;chatChannel=db.channel("dm:"+chatId).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+chatId},()=>{if(activeChatId===chatId)loadChat();}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:"conversation_id=eq."+chatId},()=>{if(activeChatId===chatId)loadChat();}).subscribe((status,error)=>{if(activeChatId!==chatId)return;if(status==="SUBSCRIBED")say("messageStatus","اتصال زنده برقرار است؛ پیام‌های تازه خودکار می‌رسند.","success");else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")say("messageStatus","اتصال زنده برقرار نشد؛ گفتگو را دوباره باز کنید. "+(error?.message||""),"error");});if(callSignalChannel)await db.removeChannel(callSignalChannel);callSignalChannel=db.channel("call:"+chatId).on("broadcast",{event:"invite"},async({payload})=>{if(payload?.from===user.id||activeCallRoom)return;const mode=payload?.mode==="video"?"video":"audio";if(confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟")){try{await joinCall(mode)}catch(e){say("callStatus","اتصال تماس ناموفق بود: "+e.message,"error")}}}).on("broadcast",{event:"end"},()=>{if(activeCallRoom)hangupCall(false)}).subscribe();}
 
+async function loadCallContacts(){
+ const box=$("callContacts");box.textContent="در حال دریافت مخاطبان…";
+ const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});
+ if(r.error){box.textContent="خطا در دریافت مخاطبان تماس: "+r.error.message;return;}
+ const rows=r.data||[],ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];
+ const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};
+ box.innerHTML="";
+ for(const conv of rows){
+  const other=conv.user_one===user.id?conv.user_two:conv.user_one,p=(ps.data||[]).find(x=>x.id===other);
+  const button=document.createElement("button");button.className="alt";button.textContent=p?.display_name||p?.username||"مخاطب";
+  button.onclick=()=>selectCallContact(conv.id,p);box.append(button);
+ }
+ if(!rows.length)box.textContent="هنوز مخاطبی برای تماس ندارید. ابتدا از بخش کاربران گفتگو بسازید.";
+}
+async function selectCallContact(conversationId,p){
+ activeCallConversationId=conversationId;
+ $("selectedCallContact").textContent="مخاطب انتخاب‌شده: "+(p?.display_name||p?.username||"کاربر");
+ if(callSignalChannel){await db.removeChannel(callSignalChannel);callSignalChannel=null;}
+ callSignalChannel=db.channel("call:"+conversationId)
+ .on("broadcast",{event:"invite"},async({payload})=>{
+  if(payload?.from===user.id||activeCallRoom)return;
+  const mode=payload?.mode==="video"?"video":"audio";
+  if(confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟")){
+   try{await joinCall(mode,conversationId)}catch(e){say("callStatus","اتصال تماس ناموفق بود: "+e.message,"error");}
+  }
+ }).on("broadcast",{event:"end"},()=>{if(activeCallRoom)hangupCall(false)})
+ .subscribe();
+}
 async function startCall(mode){
- if(!activeChatId)return alert("ابتدا یک گفتگو را باز کنید.");
+ if(!activeCallConversationId)return say("selectedCallContact","ابتدا مخاطب تماس را انتخاب کنید.","error");
  try{
-  if(!callSignalChannel)throw Error("کانال تماس هنوز وصل نشده؛ گفتگو را دوباره باز کنید.");
+  if(!callSignalChannel)await selectCallContact(activeCallConversationId,null);
   await callSignalChannel.send({type:"broadcast",event:"invite",payload:{mode,from:user.id}});
-  await joinCall(mode);
+  await joinCall(mode,activeCallConversationId);
  }catch(e){say("callStatus","شروع تماس ناموفق بود: "+(e.message||String(e)),"error");$("callPanel").classList.remove("hidden");}
 }
-async function joinCall(mode){
+async function joinCall(mode,conversationId=activeChatId){
  if(activeCallRoom)return;
+ if(!conversationId)throw Error("مخاطب تماس انتخاب نشده است.");
  $("callPanel").classList.remove("hidden");$("callVideoGrid").innerHTML="";
  say("callStatus","در حال آماده‌سازی تماس…");
- const result=await db.functions.invoke("livekit-token",{body:{conversation_id:activeChatId}});
+ const result=await db.functions.invoke("livekit-token",{body:{conversation_id:conversationId}});
  if(result.error){
-  let detail=result.error.message||"خطای نامشخص";
-  const ctx=result.error.context;
-  if(ctx){
-   const status=ctx.status?("HTTP "+ctx.status+" — "):"";
+  let detail=result.error.message||"خطای نامشخص";const ctx=result.error.context;
+  if(ctx){const status=ctx.status?("HTTP "+ctx.status+" — "):"";
    try{const body=await ctx.clone().json();detail=status+(body.error||body.message||JSON.stringify(body));}
    catch{try{detail=status+(await ctx.clone().text()).slice(0,500)}catch{detail=status+detail}}
   }
   throw Error("خطای سرور توکن تماس: "+detail);
  }
- const payload=result.data||{};
- if(!payload.token||!payload.url)throw Error(payload.error||"توکن تماس دریافت نشد.");
+ const payload=result.data||{};if(!payload.token||!payload.url)throw Error(payload.error||"توکن تماس دریافت نشد.");
  const {Room,RoomEvent}=await import("https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm");
- const room=new Room({adaptiveStream:true,dynacast:true});
- activeCallRoom=room;
- room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{
-  const element=track.attach();element.dataset.participant=participant.identity;
-  $("callVideoGrid").append(element);
- });
+ const room=new Room({adaptiveStream:true,dynacast:true});activeCallRoom=room;
+ room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
  room.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
  room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;$("callPanel").classList.add("hidden");$("callVideoGrid").innerHTML="";});
- await room.connect(payload.url,payload.token);
- await room.localParticipant.setMicrophoneEnabled(true);
+ await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);
  if(mode==="video"){
   await room.localParticipant.setCameraEnabled(true);
   for(const publication of room.localParticipant.videoTrackPublications.values()){
