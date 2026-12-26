@@ -16,8 +16,8 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
 <button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
-<div id="app" class="hidden"><div class="nav"><button onclick="page('home')">خانه</button><button onclick="page('savedPosts')">ذخیره‌ها</button><button onclick="page('profile')">پروفایل</button><button onclick="page('search')">کاربران</button><button id="notificationsNav" onclick="page('notifications')">اعلان‌ها</button><button onclick="page('messages')">پیام‌ها</button><button onclick="page('calls')">تماس‌ها</button><button id="adminNav" class="hidden" onclick="page('admin')">مدیریت</button></div>
-<div id="savedPosts" class="hidden"><section><h3>پست‌های ذخیره‌شده</h3><button class="alt" onclick="loadSavedPosts()">به‌روزرسانی</button><div id="savedList">در حال بارگذاری…</div></section></div><div id="home"><section><h3>انتشار پست</h3><textarea id="postText" maxlength="5000" placeholder="چه چیزی در ذهن دارید؟"></textarea><input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><button id="publishBtn" onclick="publish()">انتشار</button><p id="postMsg"></p></section><div id="feed">در حال بارگذاری…</div><button class="alt" onclick="logout()">خروج</button></div>
+<div id="app" class="hidden"><div class="nav"><button onclick="page('home')">خانه</button><button onclick="page('savedPosts')">ذخیره‌ها</button><button onclick="page('profile')">پروفایل</button><button onclick="page('search')">کاربران</button><button id="notificationsNav" onclick="page('notifications')">اعلان‌ها</button><button onclick="page('messages')">پیام‌ها</button><button onclick="page('calls')">تماس‌ها</button><button onclick="page('security')">امنیت و حریم خصوصی</button><button id="adminNav" class="hidden" onclick="page('admin')">مدیریت</button></div>
+<div id="security" class="hidden"><section><h3>مرکز امنیت و حریم خصوصی</h3><p class="muted">تنظیمات امنیتی حساب شما در این بخش مدیریت می‌شود.</p><p id="securityIdentity" class="muted"></p><hr><h4>تغییر رمز عبور</h4><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="تکرار رمز جدید"><button id="securityPasswordBtn" onclick="changeAccountPassword()">ذخیره رمز جدید</button><p id="securityPasswordMsg" class="muted"></p><hr><h4>نشست‌های دیگر</h4><p class="muted">با این گزینه نشست‌های دیگر حساب بسته می‌شوند و نشست فعلی باز می‌ماند.</p><button class="alt" id="revokeSessionsBtn" onclick="revokeOtherSessions()">خروج از دستگاه‌های دیگر</button><p id="securitySessionsMsg" class="muted"></p><hr><h4>کاربران مسدودشده</h4><button class="alt" onclick="loadBlockedUsers()">به‌روزرسانی فهرست</button><div id="blockedUsers">برای مشاهده فهرست، دکمه را بزنید.</div><hr><h4>کنترل‌های حریم خصوصی</h4><p class="muted">فهرست مسدودسازی در این نسخه فعال است. کنترل نمایش وضعیت آنلاین، آخرین بازدید و سطح نمایش پروفایل هنوز به تنظیمات ذخیره‌شونده متصل نشده‌اند؛ تا زمان پیاده‌سازی، این گزینه‌ها را فعال‌شده فرض نکنید.</p></section></div><div id="savedPosts" class="hidden"><section><h3>پست‌های ذخیره‌شده</h3><button class="alt" onclick="loadSavedPosts()">به‌روزرسانی</button><div id="savedList">در حال بارگذاری…</div></section></div><div id="home"><section><h3>انتشار پست</h3><textarea id="postText" maxlength="5000" placeholder="چه چیزی در ذهن دارید؟"></textarea><input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><button id="publishBtn" onclick="publish()">انتشار</button><p id="postMsg"></p></section><div id="feed">در حال بارگذاری…</div><button class="alt" onclick="logout()">خروج</button></div>
 <div id="profile" class="hidden"><section><h3>پروفایل من</h3><div id="avatarView"></div><div id="myStats" class="stats muted">در حال دریافت آمار…</div><div id="myConnections"></div><input id="displayName" maxlength="80" placeholder="نام نمایشی"><textarea id="bio" maxlength="500" placeholder="درباره من"></textarea><input id="avatarFile" type="file" accept="image/*"><button onclick="saveProfile()">ذخیره پروفایل</button><p id="profileMsg"></p></section><h3>پست‌های من</h3><div id="myPosts"></div></div>
 <div id="search" class="hidden"><section><h3>جستجوی کاربران</h3><input id="query" placeholder="نام کاربری یا نام نمایشی"><button onclick="searchUsers()">جستجو</button><div id="users"></div></section></div>
 <div id="publicProfile" class="hidden"><section><button class="alt" onclick="page('search')">بازگشت</button><div id="publicContent"></div></section></div>
@@ -27,7 +27,7 @@ const db=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co"
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
-function page(p){["home","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports()}
+function page(p){["home","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports()}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 async function ensureProfile(){let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)throw r.error;if(r.data){profile=r.data;return}let username="user_"+user.id.replaceAll("-","").slice(0,16);r=await db.from("profiles").upsert({id:user.id,username,display_name:"کاربر جدید",language:"fa"},{onConflict:"id"}).select().single();if(r.error)throw r.error;profile=r.data}
 async function start(u){user=u;try{await ensureProfile();visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);$("displayName").value=profile.display_name||"";$("bio").value=profile.bio||"";$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'">':"";page("home");await loadUnreadCount();await loadFeed()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
@@ -278,6 +278,38 @@ async function loadNotifications(){
 }
 async function loadUnreadCount(){const r=await db.from("notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).eq("is_read",false);if(r.error)return;const nav=$("notificationsNav");if(nav)nav.textContent=r.count?"اعلان‌ها ("+r.count+")":"اعلان‌ها"}
 async function readAlert(id){let r=await db.from("notifications").update({is_read:true}).eq("id",id).eq("recipient_id",user.id);if(r.error)alert(r.error.message);loadNotifications();loadUnreadCount()}
+async function changeAccountPassword(){
+ const password=$("securityNewPassword").value,confirmPassword=$("securityConfirmPassword").value,btn=$("securityPasswordBtn");
+ if(password.length<8)return say("securityPasswordMsg","رمز جدید باید حداقل ۸ نویسه باشد.","error");
+ if(password!==confirmPassword)return say("securityPasswordMsg","تکرار رمز با رمز جدید یکسان نیست.","error");
+ btn.disabled=true;
+ try{const {error}=await db.auth.updateUser({password});if(error)throw error;$("securityNewPassword").value="";$("securityConfirmPassword").value="";say("securityPasswordMsg","رمز عبور با موفقیت تغییر کرد.","success");}
+ catch(e){say("securityPasswordMsg","تغییر رمز انجام نشد: "+(e.message||String(e)),"error");}
+ finally{btn.disabled=false;}
+}
+async function revokeOtherSessions(){
+ const btn=$("revokeSessionsBtn");
+ if(!confirm("از همه نشست‌های دیگر این حساب خارج شود؟ نشست فعلی باقی می‌ماند."))return;
+ btn.disabled=true;say("securitySessionsMsg","در حال بستن نشست‌های دیگر…");
+ try{const {error}=await db.auth.signOut({scope:"others"});if(error)throw error;say("securitySessionsMsg","درخواست خروج از نشست‌های دیگر با موفقیت انجام شد.","success");}
+ catch(e){say("securitySessionsMsg","بستن نشست‌های دیگر ناموفق بود: "+(e.message||String(e)),"error");}
+ finally{btn.disabled=false;}
+}
+async function loadBlockedUsers(){
+ const box=$("blockedUsers");if(!box||!user)return;box.textContent="در حال بارگذاری…";
+ try{
+  const r=await db.from("user_blocks").select("blocked_id,profiles!user_blocks_blocked_id_fkey(id,username,display_name)").eq("blocker_id",user.id);
+  if(r.error)throw r.error;box.innerHTML="";
+  for(const row of r.data||[]){
+   const item=document.createElement("p"),label=document.createElement("span"),button=document.createElement("button");
+   label.textContent=(row.profiles?.display_name||row.profiles?.username||row.blocked_id)+" ";
+   button.className="alt";button.textContent="رفع مسدودیت";
+   button.onclick=async()=>{button.disabled=true;const result=await db.from("user_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",row.blocked_id);if(result.error){button.disabled=false;return alert("رفع مسدودیت ناموفق بود: "+result.error.message);}await loadBlockedUsers();await loadFeed();};
+   item.append(label,button);box.append(item);
+  }
+  if(!(r.data||[]).length)box.textContent="کاربری را مسدود نکرده‌اید.";
+ }catch(e){box.textContent="دریافت فهرست مسدودها ناموفق بود: "+e.message;}
+}
 async function logout(){if(await adminAllowed()){const audit=await db.functions.invoke("admin-user-control",{body:{action:"admin_logout"}});if(audit.error)console.warn("Admin logout audit failed",audit.error.message)}let r=await db.auth.signOut();if(r.error)return alert(r.error.message);user=null;profile=null;visible(false)}
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){$("passwordRecoveryBox").classList.remove("hidden");say("passwordRecoveryMsg","لینک بازیابی تأیید شد؛ رمز جدید را دو بار وارد کنید.","success");return}if(event==="SIGNED_IN"&&session?.user&&!user)setTimeout(()=>start(session.user),0);if(!session?.user&&user){user=null;profile=null;visible(false)}});
 db.auth.getSession().then(r=>{if(r.data.session?.user)start(r.data.session.user)});
