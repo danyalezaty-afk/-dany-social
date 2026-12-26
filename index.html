@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10251f"><title>Dany Social</title>
+<meta name="theme-color" content="#f7f5ef"><title>Dany Social</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';this.onerror=function(){const m=document.getElementById('authMsg');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا فیلترشکن را بررسی و صفحه را تازه‌سازی کنید.';m.className='error';}}"></script>
 <script>
 window.addEventListener('error',function(e){const m=document.getElementById('authMsg');if(m&&e.message){m.textContent='خطای اجرای برنامه: '+e.message;m.className='error';}});
@@ -82,6 +82,38 @@ a{color:#72d6a7}
 .success{color:var(--dany-green-soft)}
 .comment{border-bottom-color:#365b52}
 .editor-tools button,.editor-actions button{font-weight:600}
+
+
+/* Pearl white global surface with emerald accents */
+:root{--dany-pearl:#f7f5ef;--dany-pearl-card:#fffefa;--dany-ink:#26332e;--dany-muted:#68766f;--dany-line:#e3e5dc}
+html,body{background:var(--dany-pearl)!important;color:var(--dany-ink)!important}
+main{background:transparent}
+section,.post,.preview-wrap{background:var(--dany-pearl-card)!important;color:var(--dany-ink)!important;border-color:var(--dany-line)!important;box-shadow:0 3px 14px rgba(43,58,49,.045)}
+.nav{background:rgba(247,245,239,.96)!important;border-bottom:1px solid var(--dany-line)}
+input,textarea,select{background:#fff!important;color:var(--dany-ink)!important;border:1px solid #d9ded6!important}
+input::placeholder,textarea::placeholder{color:#87928b}
+.muted{color:var(--dany-muted)!important}
+h1,h2,h3,h4,h5,h6{color:#24382e}
+.comment{border-bottom-color:var(--dany-line)}
+.rich-preview blockquote{background:#f0f4ee;color:#43584c;border-right-color:var(--dany-green)}
+.rich-preview code{background:#edf1eb;color:#26332e}
+.rate-sticker{background:linear-gradient(145deg,#fffefa,#eef4ed);border-color:#cbdccf;box-shadow:0 3px 10px rgba(35,70,49,.08)}
+.rate-sticker-top,.rate-sticker-unit,.rate-sticker-source{color:#65756b}
+.rate-sticker-code{color:#263b30}
+.rate-sticker-value{color:#108253}
+.fx-calculator{background:linear-gradient(150deg,#fffefa,#edf4ed)!important;border-color:#cbdccf!important;box-shadow:0 12px 30px rgba(35,70,49,.10)}
+.fx-tag{color:#14784f;border-color:#b9d7c4}
+.fx-field{background:#f7f8f3;border-color:#d5dfd5}
+.fx-field label{color:#5d7064}
+.fx-field input,.fx-field select{background:#fff!important;color:#26332e!important}
+.fx-result{background:linear-gradient(130deg,#e6f2e9,#f7faf5);border-color:#c4ddca}
+.fx-result-label,.fx-result-sub{color:#52675a}
+.fx-result-value{color:#087747}
+#exchangeMarket section{border-color:#dce5dc!important}
+#exchangeMarket input,#exchangeMarket select,#exchangeMarket textarea{background:#fff!important;color:#26332e!important;border-color:#d5dfd5!important}
+#fxPrivateTerminal .post{background:#f4f8f2!important;border-color:#d5e2d6!important}
+button.alt{background:#e7ece7!important;color:#33483b!important;border:1px solid #d5dfd5}
+.error{color:#bd3434}
 
 </style></head>
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
