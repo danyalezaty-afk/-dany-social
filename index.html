@@ -62,7 +62,25 @@ async function startMessage(otherId){if(otherId===user.id)return;const q=await d
 async function openChat(id,p){activeChatId=id;$("inboxPanel").classList.add("hidden");$("chatPanel").classList.remove("hidden");$("chatTitle").textContent=p?.display_name||p?.username||"گفتگو";await loadChat();if(chatChannel)db.removeChannel(chatChannel);chatChannel=db.channel("dm:"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},()=>loadChat()).subscribe();}
 async function loadChat(){const r=await db.from("messages").select("sender_id,content,created_at").eq("conversation_id",activeChatId).order("created_at");if(r.error){$("chatMessages").textContent=r.error.message;return;}$("chatMessages").innerHTML="";for(const m of r.data||[]){const p=document.createElement("p");p.textContent=(m.sender_id===user.id?"شما: ":"طرف گفتگو: ")+m.content;$("chatMessages").append(p);} $("chatMessages").scrollTop=$("chatMessages").scrollHeight;}
 async function sendMessage(){const content=$("messageText").value.trim();if(!content||!activeChatId)return;const b=$("sendMessageBtn");b.disabled=true;const r=await db.from("messages").insert({conversation_id:activeChatId,sender_id:user.id,content});if(r.error)$("messageStatus").textContent=r.error.message;else{$("messageText").value="";await loadChat();}$("sendMessageBtn").disabled=false;}
-async function loadNotifications(){let r=await db.from("notifications").select("id,type,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(50);$("alerts").innerHTML=r.error?r.error.message:(r.data||[]).map(n=>'<section>'+esc(n.type)+' · '+esc(new Date(n.created_at).toLocaleString())+(n.is_read?"":' <button onclick="readAlert(\''+n.id+'\')">خوانده شد</button>')+'</section>').join("")||"اعلانی نیست"}
+async function loadNotifications(){
+ const box=$("alerts");box.textContent="در حال بارگذاری اعلان‌ها…";
+ const r=await db.from("notifications").select("id,type,is_read,post_id,actor_id,created_at,profiles!notifications_actor_id_fkey(username,display_name)").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(50);
+ if(r.error){box.textContent="خطا در دریافت اعلان‌ها: "+r.error.message;return}
+ box.innerHTML="";
+ const labels={like:"پست شما را پسندید.",comment:"برای پست شما دیدگاه نوشت.",voice_comment:"برای پست شما دیدگاه صوتی فرستاد.",follow:"شما را دنبال کرد."};
+ for(const n of r.data||[]){
+  const card=document.createElement("section");
+  const line=document.createElement("p");
+  const actor=n.profiles?.display_name||n.profiles?.username||"یک کاربر";
+  line.textContent=actor+" — "+(labels[n.type]||"فعالیت تازه‌ای انجام داد.")+" · "+new Date(n.created_at).toLocaleString();
+  card.append(line);
+  if(n.actor_id){const who=document.createElement("button");who.className="alt";who.textContent="مشاهده پروفایل";who.addEventListener("click",()=>openUser(n.actor_id));card.append(who)}
+  if(n.post_id){const post=document.createElement("button");post.className="alt";post.textContent="مشاهده پست";post.addEventListener("click",()=>{page("home");setTimeout(()=>document.getElementById("post-"+n.post_id)?.scrollIntoView({behavior:"smooth",block:"center"}),250)});card.append(post)}
+  if(!n.is_read){const read=document.createElement("button");read.textContent="خوانده شد";read.addEventListener("click",()=>readAlert(n.id));card.append(read)}
+  box.append(card);
+ }
+ if(!(r.data||[]).length)box.textContent="اعلانی نیست";
+}
 async function readAlert(id){let r=await db.from("notifications").update({is_read:true}).eq("id",id).eq("recipient_id",user.id);if(r.error)alert(r.error.message);loadNotifications()}
 async function logout(){let r=await db.auth.signOut();if(r.error)return alert(r.error.message);user=null;profile=null;visible(false)}
 db.auth.onAuthStateChange((event,session)=>{if(session?.user&&!user)setTimeout(()=>start(session.user),0);if(!session?.user&&user){user=null;profile=null;visible(false)}});
