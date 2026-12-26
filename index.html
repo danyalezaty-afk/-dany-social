@@ -83,7 +83,16 @@ async function loadAdminUsers(recent=false){
  if(!recent)query=query.or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%");
  const r=await query;
  if(r.error){box.textContent="خطا در دریافت کاربران: "+r.error.message;return}
- box.innerHTML=(r.data||[]).map(u=>'<article class="post"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username)+' · '+esc(new Date(u.created_at).toLocaleDateString())+'</p><button class="alt" onclick="openUser(\''+esc(u.id)+'\')">مشاهده پروفایل</button></article>').join("")||"کاربری پیدا نشد.";
+ box.innerHTML=(r.data||[]).map(u=>'<article class="post"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username)+' · '+esc(new Date(u.created_at).toLocaleDateString())+'</p><button class="alt" onclick="openUser(\''+esc(u.id)+'\')">مشاهده پروفایل</button><button onclick="adminUserControl(\''+esc(u.id)+'\',\'suspend\')">تعلیق ۲۴ ساعته</button><button class="alt" onclick="adminUserControl(\''+esc(u.id)+'\',\'restore\')">رفع تعلیق</button></article>').join("")||"کاربری پیدا نشد.";
+}
+async function adminUserControl(userId,action){
+ if(!await adminAllowed())return alert("دسترسی مدیر تأیید نشد.");
+ const label=action==="suspend"?"تعلیق حساب برای ۲۴ ساعت":"رفع تعلیق حساب";
+ if(!confirm(label+"؟"))return;
+ const r=await db.functions.invoke("admin-user-control",{body:{action,userId}});
+ if(r.error)return alert("عملیات ناموفق بود: "+r.error.message);
+ if(r.data?.error)return alert("عملیات ناموفق بود: "+r.data.error);
+ alert(action==="suspend"?"حساب برای ۲۴ ساعت تعلیق شد.":"تعلیق حساب برداشته شد.");
 }
 async function loadAdminPosts(){
  const box=$("adminPosts");box.textContent="در حال دریافت پست‌ها…";
