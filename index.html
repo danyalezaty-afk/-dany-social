@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>Dany Social</title>
+<meta name="theme-color" content="#10251f"><title>Dany Social</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';this.onerror=function(){const m=document.getElementById('authMsg');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا فیلترشکن را بررسی و صفحه را تازه‌سازی کنید.';m.className='error';}}"></script>
 <script>
 window.addEventListener('error',function(e){const m=document.getElementById('authMsg');if(m&&e.message){m.textContent='خطای اجرای برنامه: '+e.message;m.className='error';}});
@@ -57,6 +57,30 @@ button.alt{background:#3a4b68}.hidden{display:none!important}.nav{display:flex;f
 #exchangeMarket button{min-height:44px}
 #fxPrivateTerminal .post{background:linear-gradient(145deg,#213958,#17263d);border-color:#4a6387}
 #fxPrivateTerminal h3{font-size:clamp(20px,4vw,27px)}
+
+
+/* Dany Social global typography and emerald accent */
+:root{--dany-green:#16a36a;--dany-green-dark:#108253;--dany-green-soft:#9ce5b4;--dany-green-border:#347b60;--dany-focus:rgba(22,163,106,.28)}
+html{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;line-height:1.75}
+body,input,textarea,button,select{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;line-height:1.75}
+body{font-size:15px;letter-spacing:0}
+h1,h2,h3,h4,h5,h6{font-weight:800;line-height:1.55;letter-spacing:-.2px}
+h1{font-size:clamp(25px,5vw,32px)}
+h2{font-size:clamp(22px,4vw,28px)}
+h3{font-size:clamp(19px,3.5vw,23px)}
+h4{font-size:17px}
+p,label,.muted{line-height:1.9}
+button{background:linear-gradient(135deg,var(--dany-green),var(--dany-green-dark));font-weight:700;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
+button:hover{filter:brightness(1.08);box-shadow:0 4px 12px rgba(16,130,83,.22)}
+button:active{transform:translateY(1px)}
+button.alt{background:#3a4b68}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--dany-green);outline-offset:2px;border-color:var(--dany-green)}
+section,.post{border-color:#365b52}
+section h3,section h2{ text-wrap:balance}
+a{color:#72d6a7}
+.success{color:var(--dany-green-soft)}
+.comment{border-bottom-color:#365b52}
+.editor-tools button,.editor-actions button{font-weight:600}
 
 </style></head>
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
