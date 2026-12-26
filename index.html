@@ -27,7 +27,7 @@ const db=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co"
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
-function page(p){["home","profile","search","publicProfile","notifications"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="notifications")loadNotifications();if(p==="messages")showInbox()}
+function page(p){["home","profile","search","publicProfile","notifications","messages"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="notifications")loadNotifications();if(p==="messages")showInbox()}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 async function ensureProfile(){let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)throw r.error;if(r.data){profile=r.data;return}let username="user_"+user.id.replaceAll("-","").slice(0,16);r=await db.from("profiles").upsert({id:user.id,username,display_name:"کاربر جدید",language:"fa"},{onConflict:"id"}).select().single();if(r.error)throw r.error;profile=r.data}
 async function start(u){user=u;try{await ensureProfile();visible(true);$("displayName").value=profile.display_name||"";$("bio").value=profile.bio||"";$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'">':"";page("home");await loadFeed()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
