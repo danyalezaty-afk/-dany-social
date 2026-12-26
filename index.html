@@ -189,6 +189,7 @@ async function loadCallContacts(){
 }
 function subscribeCallChannel(conversationId){
  const channel=db.channel("call:"+conversationId);
+ callSignalChannels[conversationId]=channel;
  channel.on("broadcast",{event:"invite"},async({payload})=>{
   if(payload?.from===user.id||activeCallRoom)return;
   activeCallConversationId=conversationId;callSignalChannel=channel;
