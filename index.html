@@ -1195,7 +1195,8 @@ async function loadDanyOfficeReview(){
 }
 async function reviewDanyOffice(id,status){
  const admin=await exchangeDb.rpc("is_dany_admin");if(admin.error||admin.data!==true)return alert("فقط مالک مارکیت اجازه بررسی دفتر را دارد.");
- if(status==="verified"){const d=await exchangeDb.from("exchange_office_details").select("field_key,field_value").eq("office_id",id).in("field_key",["has_license","license_number"]);const fields=Object.fromEntries((d.data||[]).map(x=>[x.field_key,x.field_value]));if(d.error||fields.has_license!=="true"||!fields.license_number)return alert("برای تأیید دفتر، داشتن جواز و شماره جواز باید بررسی و ثبت شده باشد.");}\n const r=await exchangeDb.from("exchange_offices").update({verification_status:status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(status==="verified"){const d=await exchangeDb.from("exchange_office_details").select("field_key,field_value").eq("office_id",id).in("field_key",["has_license","license_number"]);const fields=Object.fromEntries((d.data||[]).map(x=>[x.field_key,x.field_value]));if(d.error||fields.has_license!=="true"||!fields.license_number)return alert("برای تأیید دفتر، داشتن جواز و شماره جواز باید بررسی و ثبت شده باشد.");}
+ const r=await exchangeDb.from("exchange_offices").update({verification_status:status,updated_at:new Date().toISOString()}).eq("id",id);
  if(r.error)return alert("تغییر وضعیت ناموفق: "+r.error.message);
  await loadDanyOffices();await loadDanyOfficeReview();
 }
