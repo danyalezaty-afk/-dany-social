@@ -3514,4 +3514,91 @@ main{width:min(100% - 20px,720px)!important;margin:10px auto 28px!important}
  #feed .post-actions button{min-height:37px!important;font-size:9px!important}
 }
 </style>
+
+<style id="dany-social-suite-v10">
+/* Shared visual system for screens 1–5: home, profile, messages/calls, activity, discover */
+:root{--ds-green:#075b43;--ds-green-2:#0b7657;--ds-mint:#edf5f0;--ds-paper:#fff;--ds-line:#dce8e1;--ds-ink:#263a31;--ds-muted:#788a80}
+#app>div[id]:not(.hidden){width:min(100%,760px);margin-inline:auto}
+.nav-shell{background:rgba(255,255,255,.96)!important;border:1px solid var(--ds-line)!important;border-radius:15px!important;box-shadow:0 4px 15px rgba(24,65,45,.06)!important}
+.nav-primary button,.nav-shell button{border-radius:11px!important}
+.nav-primary button[aria-current="page"],.nav-primary button.active{background:var(--ds-green)!important;color:#fff!important}
+button{transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(11,118,87,.22)!important;outline-offset:2px!important}
+/* 1. Home feed */
+#home{max-width:690px!important}
+#home .composer-card,#feed .feed-post{border-color:var(--ds-line)!important;background:var(--ds-paper)!important}
+#home .composer-card{border-radius:16px!important;box-shadow:0 3px 13px rgba(24,65,45,.045)!important}
+#home .composer-card #postText{color:var(--ds-ink)!important;background:#f7faf8!important}
+#home .composer-card #publishBtn{background:var(--ds-green)!important;color:#fff!important;font-weight:700!important}
+#feed .feed-post{border-radius:16px!important;box-shadow:0 4px 15px rgba(24,65,45,.045)!important}
+#feed .post-author{min-height:42px!important}
+#feed .post-content{overflow-wrap:anywhere!important}
+#feed .post-media-stage{background:#f3f7f5!important;border:1px solid #edf2ee!important}
+#feed .post-actions button{font-weight:700!important}
+/* 2. Profile */
+#profile{max-width:690px!important;padding:0 0 24px!important}
+#profile .profile-hero,#profile .profile-edit-card,#profile .profile-connections-card,#profile .profile-posts-section{background:#fff!important;border:1px solid var(--ds-line)!important;border-radius:17px!important;box-shadow:0 4px 15px rgba(24,65,45,.045)!important;margin-bottom:11px!important}
+#profile .profile-cover{height:105px!important;background:linear-gradient(120deg,#dceee4,#a9d2bd 58%,#f3f8f4)!important}
+#profile .profile-cover-mark{color:var(--ds-green)!important}
+#profile .profile-avatar-frame{background:#eaf4ee!important;border-color:#fff!important}
+#profile .profile-title h2,#profile .profile-section-heading h3,#profile .profile-connections-card h3{color:var(--ds-green)!important}
+#profile .profile-badge,#profile .profile-posts-count{color:var(--ds-green)!important;background:#eaf4ee!important}
+#profile .profile-stats{border-color:#e8efea!important}
+#profile .profile-stat b{color:var(--ds-green)!important}
+#profile .profile-edit-card,#profile .profile-connections-card,#profile .profile-posts-section{padding:14px!important}
+#profile .profile-edit-card input,#profile .profile-edit-card textarea,#profile .profile-edit-card select{background:#f8fbf9!important;border:1px solid var(--ds-line)!important;border-radius:11px!important;color:var(--ds-ink)!important}
+#profile .profile-save-button{background:var(--ds-green)!important;color:#fff!important;border-radius:11px!important;min-height:43px!important}
+#profile #myConnections{display:grid!important;gap:8px!important}
+#profile #myPosts{display:grid!important;gap:10px!important}
+#profile .profile-posts-section .post{border:1px solid var(--ds-line)!important;border-radius:13px!important}
+/* 3. Messages and calls */
+#messages{max-width:690px!important}
+#messages section{border-radius:16px!important;box-shadow:0 4px 15px rgba(24,65,45,.045)!important}
+#inboxPanel>button{color:var(--ds-green)!important;background:var(--ds-mint)!important;border-color:var(--ds-line)!important}
+#inboxList .inbox-contact{min-height:62px!important;border-radius:13px!important}
+#messages .chat-call-actions button{background:var(--ds-mint)!important;color:var(--ds-green)!important;border:1px solid var(--ds-line)!important}
+#messages .chat-call-actions button:active,#inboxList .inbox-contact:active{transform:scale(.99)}
+#messages .chat-message-list{background:#f4f8f5!important;border-color:var(--ds-line)!important}
+#messages .chat-message-own .chat-message-body{background:#e4f2e9!important;border-color:#d5e9dc!important}
+#messages .chat-composer textarea{background:#f8fbf9!important;border-color:var(--ds-line)!important}
+#messages #sendMessageBtn{background:var(--ds-green)!important}
+#calls{max-width:690px!important}
+#calls>section{border-color:var(--ds-line)!important;border-radius:17px!important;box-shadow:0 4px 15px rgba(24,65,45,.045)!important}
+#calls #callContacts button{background:var(--ds-mint)!important;color:var(--ds-green)!important;border-color:var(--ds-line)!important}
+#calls .dany-call-controls button:last-child,#calls .call-grid>button:not(.alt){background:var(--ds-green)!important;color:#fff!important}
+#calls #callPanel{background:#f3f8f5!important;border-color:var(--ds-line)!important}
+/* 4. Notifications */
+#notifications{max-width:690px!important}
+#notifications .activity-center-head{background:linear-gradient(120deg,#eef7f1,#fff)!important;border-color:var(--ds-line)!important;border-radius:16px!important}
+#notifications .activity-center-head h2{color:var(--ds-green)!important}
+#notifications .activity-refresh{background:var(--ds-mint)!important;color:var(--ds-green)!important;border-color:var(--ds-line)!important}
+#notifications #alerts .notification-item{border-radius:14px!important;box-shadow:0 3px 12px rgba(24,65,45,.04)!important}
+#notifications #alerts .notification-avatar{border-color:#dcebe1!important;background:#edf5f0!important;color:var(--ds-green)!important}
+/* 5. Search / discover */
+#search{max-width:690px!important;margin:0 auto!important;padding:0 0 24px!important}
+#search .user-search-panel{background:#fff!important;border:1px solid var(--ds-line)!important;border-radius:17px!important;padding:15px!important;box-shadow:0 4px 15px rgba(24,65,45,.045)!important}
+#search .user-search-panel h3{margin:0 0 5px!important;color:var(--ds-green)!important;font-size:18px!important}
+#search .user-search-panel>.muted{margin:0 0 12px!important;line-height:1.8!important}
+#search .user-search-controls{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;gap:7px!important}
+#search .user-search-controls input{min-width:0!important;background:#f8fbf9!important;border:1px solid var(--ds-line)!important;border-radius:11px!important;color:var(--ds-ink)!important}
+#search .user-search-controls button{min-height:42px!important;margin:0!important;border-radius:11px!important;background:var(--ds-green)!important;color:#fff!important}
+#search .user-search-controls button.alt{background:var(--ds-mint)!important;color:var(--ds-green)!important;border:1px solid var(--ds-line)!important}
+#search #users{margin-top:12px!important}
+#search .user-search-result{border-color:var(--ds-line)!important;border-radius:13px!important;background:#fbfdfb!important}
+#search .user-search-info strong{color:var(--ds-green)!important}
+#search .user-search-actions button{background:var(--ds-green)!important;color:#fff!important}
+#search .user-search-actions button.alt{background:var(--ds-mint)!important;color:var(--ds-green)!important}
+@media(max-width:520px){
+ #profile .profile-cover{height:88px!important}
+ #profile .profile-identity{padding-inline:12px!important}
+ #profile .profile-edit-card,#profile .profile-connections-card,#profile .profile-posts-section{padding:12px!important}
+ #search .user-search-panel{padding:12px!important}
+ #search .user-search-controls{grid-template-columns:minmax(0,1fr) auto!important}
+ #search .user-search-controls button.alt{grid-column:1/-1!important}
+ #messages .chat-message-list{max-height:52dvh!important}
+ #calls #callVideoGrid video{max-height:48vh!important}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+
 </body></html>
