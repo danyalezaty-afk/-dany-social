@@ -1010,8 +1010,14 @@ async function selectCallContact(conversationId,p){
 async function startCall(mode){
  if(!activeCallConversationId)return say("selectedCallContact","ابتدا مخاطب تماس را انتخاب کنید.","error");
  if(activeCallRoom)return say("callStatus","یک تماس از قبل فعال است.","error");
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+  return say("callStatus","دسترسی میکروفون و کمره در این مرورگر فعال نیست. برنامه را از آدرس HTTPS باز کنید و از Chrome استفاده کنید.","error");
+ }
  const conversationId=activeCallConversationId;
+ let permissionStream;
  try{
+  permissionStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+  permissionStream.getTracks().forEach(track=>track.stop());
   await prepareCallRealtimeAuth();
   callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
   await callSignalReady[conversationId];
@@ -1021,8 +1027,12 @@ async function startCall(mode){
   if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد؛ وضعیت کانال: "+String(sent));
   await joinCall(mode,conversationId);
  }catch(e){
-  say("callStatus","شروع تماس ناموفق بود: "+(e.message||String(e)),"error");
-  
+  if(permissionStream)permissionStream.getTracks().forEach(track=>track.stop());
+  let message=e?.message||String(e);
+  if(e?.name==="NotAllowedError"||e?.name==="PermissionDeniedError")message="اجازه میکروفون یا کمره رد شده است. در تنظیمات سایت برای danyalezaty-afk.github.io، Microphone و Camera را روی Allow بگذارید؛ سپس دوباره تماس بگیرید.";
+  else if(e?.name==="NotFoundError")message="میکروفون یا کمره در این دستگاه پیدا نشد.";
+  else if(e?.name==="NotReadableError")message="میکروفون یا کمره توسط برنامه دیگری استفاده می‌شود. برنامه‌های دیگر را ببندید و دوباره تلاش کنید.";
+  say("callStatus","شروع تماس ناموفق بود: "+message,"error");
  }
 }
 async function joinCall(mode,conversationId=activeChatId){
