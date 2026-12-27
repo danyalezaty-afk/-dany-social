@@ -247,6 +247,74 @@ body:not(.dark-theme){color-scheme:dark;--nova-bg:#0b1120;--nova-card:#1e293b;--
 }
 @media(prefers-reduced-motion:reduce){#app *,#dany-glass-dock *{animation:none!important;transition:none!important}}
 </style>
+<style id="dany-reference-design">
+:root{
+ --dani-bg-main:#0b1120;--dani-bg-card:#1e293b;--dani-bg-input:#0f172a;
+ --dani-primary:#10b981;--dani-secondary:#06b6d4;--dani-gold:#f59e0b;
+ --dani-danger:#ef4444;--dani-text:#f8fafc;--dani-muted:#94a3b8;
+ --dani-border:rgba(255,255,255,.10);
+}
+html,body{background:var(--dani-bg-main);color:var(--dani-text)}
+body{padding-bottom:calc(94px + env(safe-area-inset-bottom));}
+main{width:100%;max-width:980px;margin-inline:auto;padding:0 14px 28px}
+.dany-brand-header{
+ position:sticky;top:0;z-index:100;min-height:62px;
+ padding:12px max(16px,calc((100vw - 980px)/2));
+ background:rgba(15,23,42,.94);border-bottom:1px solid var(--dani-border);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+.dany-title{font-size:clamp(19px,4.2vw,23px);font-weight:900}
+.dany-digital-clock{color:var(--dani-primary);font-variant-numeric:tabular-nums}
+#auth,#privacyPolicy,#app section,#calls .nova-call-page,.dany-story-rail,
+.post,.feed-post,.video-feed-card{
+ background:var(--dani-bg-card);border:1px solid var(--dani-border);
+ border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.16)
+}
+#auth,#privacyPolicy{max-width:720px;margin:20px auto;padding:18px}
+#app{max-width:720px;margin:0 auto}
+#app section{margin:14px 0;padding:16px}
+#auth input,#app input:not([type=file]),#app textarea,#app select{
+ width:100%;min-height:44px;margin-top:8px;padding:11px 13px;
+ color:var(--dani-text);background:var(--dani-bg-input);
+ border:1px solid var(--dani-border);border-radius:12px;outline:none
+}
+#auth input:focus,#app input:focus,#app textarea:focus,#app select:focus{
+ border-color:var(--dani-secondary);box-shadow:0 0 0 3px rgba(6,182,212,.12)
+}
+#auth button,#app button{
+ min-height:42px;border-radius:12px;font-weight:750;transition:background .16s ease,border-color .16s ease
+}
+#auth button:not(.alt),#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):not(.nova-call-control):not(.nova-call-end){
+ background:linear-gradient(110deg,var(--dani-primary),var(--dani-secondary));
+ color:#042f2e;box-shadow:none
+}
+#auth button.alt,#app button.alt{background:var(--dani-bg-input);color:var(--dani-text);border:1px solid var(--dani-border)}
+#app .muted,.muted{color:var(--dani-muted)}
+.dany-story-rail{margin:14px auto;padding:14px}
+.dany-story-items{scrollbar-color:var(--dani-primary) var(--dani-bg-input)}
+#dany-glass-dock{
+ position:fixed;z-index:200;left:50%;bottom:max(8px,env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:min(calc(100% - 16px),620px);
+ background:rgba(15,23,42,.96);border:1px solid var(--dani-border);
+ border-radius:19px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+#dany-glass-dock .dock-create{background:linear-gradient(120deg,var(--dani-primary),var(--dani-secondary))!important;color:#042f2e!important}
+#dany-glass-dock button:hover{background:rgba(16,185,129,.10)!important;color:#6ee7b7!important}
+#calls .nova-call-page{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.14),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(6,182,212,.12),transparent 36%),var(--dani-bg-main)}
+.nova-call-logo,.nova-call-avatar{background:linear-gradient(135deg,var(--dani-primary),var(--dani-secondary))}
+.nova-call-quality{background:rgba(16,185,129,.12);color:#6ee7b7}
+.nova-call-live{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#a7f3d0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--dani-secondary);outline-offset:3px}
+@media(max-width:640px){
+ main{padding-inline:10px}
+ .dany-brand-header{padding:10px 14px}
+ #auth,#privacyPolicy,#app section{padding:14px}
+ #dany-glass-dock{width:calc(100% - 14px)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
 <section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
