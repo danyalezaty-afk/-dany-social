@@ -60,8 +60,10 @@ jobs:
         run: |
           rm -rf www
           mkdir -p www
-          cp index.html www/index.html
+          cp index.html manifest.json sw.js dany-social-icon.svg www/
           test -s www/index.html
+          test -s www/manifest.json
+          test -s www/sw.js
       - name: Add Android platform
         run: npx cap add android
       - name: Configure Firebase for Android
