@@ -629,7 +629,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <h3>🏬 دفترهای مارکیت</h3>
 <div class="call-grid"><input id="danyDirectoryProvince" placeholder="جستجو بر اساس ولایت"><input id="danyDirectoryDistrict" placeholder="جستجو بر اساس ولسوالی"></div>
 <button type="button" class="alt" onclick="loadDanyOffices()">جستجوی دفترها</button>
-<div id="danyOfficeList" class="muted">برای دریافت فهرست، تازه‌سازی را بزنید.</div>
+<div id="danyOfficeList" class="muted">برای دریافت فهرست، تازه‌سازی را بزنید.</div><div id="danyOfficeReview" class="hidden"></div>
 </section>
 <section id="danyRelations">
 <h3>🌍 روابط صرافی‌های ولایت‌ها و ولسوالی‌ها</h3>
@@ -1183,6 +1183,23 @@ function calculatePublicFx(){
 
 function danyMarketMsg(id,msg,error=false){const el=$(id);if(!el)return;el.textContent=msg;el.className=error?"error":"muted";}
 function danyField(key,value,visibility){return {field_key:key,field_value:String(value||""),visibility:visibility||"private"};}
+
+async function loadDanyOfficeReview(){
+ const box=$("danyOfficeReview");if(!box)return;
+ const admin=await exchangeDb.rpc("is_dany_admin");if(admin.error||admin.data!==true){box.classList.add("hidden");return;}
+ box.classList.remove("hidden");box.innerHTML="<h4>بررسی دفاتر در انتظار تأیید</h4>";
+ const r=await exchangeDb.from("exchange_offices").select("id,office_name,province,district,verification_status").eq("verification_status","pending").order("created_at",{ascending:true}).limit(100);
+ if(r.error){box.textContent="دریافت درخواست‌ها ناموفق بود: "+r.error.message;return;}
+ if(!(r.data||[]).length){box.append(document.createTextNode("درخواست معلقی وجود ندارد."));return;}
+ for(const office of r.data){const row=document.createElement("article");row.className="post";const title=document.createElement("b");title.textContent=office.office_name+" · "+office.province+" · "+office.district;row.append(title);for(const [status,label] of [["verified","تأیید دفتر"],["rejected","رد درخواست"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>reviewDanyOffice(office.id,status);row.append(b);}box.append(row);}
+}
+async function reviewDanyOffice(id,status){
+ const admin=await exchangeDb.rpc("is_dany_admin");if(admin.error||admin.data!==true)return alert("فقط مالک مارکیت اجازه بررسی دفتر را دارد.");
+ const r=await exchangeDb.from("exchange_offices").update({verification_status:status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(r.error)return alert("تغییر وضعیت ناموفق: "+r.error.message);
+ await loadDanyOffices();await loadDanyOfficeReview();
+}
+
 async function loadDanyOffices(){
  const box=$("danyOfficeList");if(!box)return;box.textContent="در حال دریافت دفترها…";
  try{
@@ -1190,7 +1207,7 @@ async function loadDanyOffices(){
   const province=$("danyDirectoryProvince")?.value.trim(),district=$("danyDirectoryDistrict")?.value.trim();
   if(province)q=q.ilike("province","%"+province+"%");if(district)q=q.ilike("district","%"+district+"%");
   const r=await q;if(r.error)throw r.error;
-  const rows=r.data||[];box.innerHTML="";
+  const rows=r.data||[];box.innerHTML="";await loadDanyOfficeReview();
   const own=rows.filter(x=>exchangeUser&&x.owner_id===exchangeUser.id);
   for(const id of ["danyRelationFrom","danyTradeSender","danyNewsOffice"]){const sel=$(id);if(!sel)continue;const first=sel.options[0];sel.innerHTML="";sel.append(first);for(const o of own){const op=document.createElement("option");op.value=o.id;op.textContent=o.office_name+" · "+o.province;sel.append(op);}}
   const target=$("danyRelationTo"),recipient=$("danyTradeRecipient");for(const sel of [target,recipient]){if(!sel)continue;const first=sel.options[0];sel.innerHTML="";sel.append(first);for(const o of rows){const op=document.createElement("option");op.value=o.id;op.textContent=o.office_name+" · "+o.province+" · "+o.district;sel.append(op);}}
