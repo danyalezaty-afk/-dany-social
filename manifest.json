@@ -1,7 +1,7 @@
 {
-  "name": "دانی سوشیال | شبکه اجتماعی و بازار صادرات",
-  "short_name": "دانی سوشیال",
-  "description": "شبکه اجتماعی مدرن دانی سوشیال",
+  "name": "Dany Social",
+  "short_name": "Dany Social",
+  "description": "A modern social networking app",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
