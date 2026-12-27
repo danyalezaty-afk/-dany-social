@@ -3153,5 +3153,28 @@ body:has(#app:not(.hidden)){padding-bottom:calc(82px + env(safe-area-inset-botto
  #app button.nav-flat-icon,#app .market-tabs button{transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease!important}
  #app button.nav-flat-icon:active,#app .market-tabs button:active{transform:scale(.97)!important}
 }
+
+/* Stop decorative icon motion and shifting */
+#app svg,
+#app .nav-flat-icon svg,
+#app .market-tabs button svg,
+#app button:has(>svg:only-child) svg{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+#app button.nav-flat-icon,
+#app button.nav-flat-icon:hover,
+#app button.nav-flat-icon:active,
+#app .market-tabs button,
+#app .market-tabs button:hover,
+#app .market-tabs button:active{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+.nav-primary .nav-flat-icon:hover{
+  transform:none!important;
+}
 </style>
 \n</body></html>
