@@ -562,7 +562,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 .dany-story-caption-input{margin:4px 0 2px!important;min-height:42px!important;font-size:13px!important;background:#fff!important}
 @media(max-width:520px){.dany-digital-clock{font-size:25px!important;min-width:104px}.dany-story-rail{padding:10px!important}.dany-story-ring{width:62px!important;height:62px!important}}
 </style></head>
-<body><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
+<body><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
 <section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
  <div class="dany-story-heading"><strong>استوری‌ها</strong><span>نمایش تا ۲۴ ساعت</span></div>
  <div id="danyStoryItems" class="dany-story-items"><div class="dany-story-loading">در حال دریافت استوری‌ها…</div></div>
@@ -2508,18 +2508,32 @@ async function deleteLibraryEntry(id){
 .dany-story-plus{position:relative}
 .dany-story-plus:after{content:"+";position:absolute;right:-1px;bottom:-1px;width:21px;height:21px;border-radius:50%;background:#8059a8;color:#fff;border:2px solid #fff;font-size:17px;line-height:17px}
 .dany-story-name{width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:10px;color:#62566d}
-.dany-story-viewer{position:fixed;inset:0;z-index:100700;background:rgba(12,10,17,.96);display:flex;align-items:center;justify-content:center;padding:14px}
-.dany-story-viewer-card{width:min(100%,520px);height:min(92dvh,850px);position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border-radius:18px;background:#17131d;color:white}
+.dany-story-viewer{position:fixed;inset:0;z-index:100700;background:rgba(10,9,14,.97);display:flex;align-items:center;justify-content:center;padding:0}
+.dany-story-viewer-card{width:min(100%,520px);height:100dvh;max-height:900px;position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:#111;color:#fff}
 .dany-story-viewer-card img,.dany-story-viewer-card video{width:100%;height:100%;max-height:100%;object-fit:contain;background:#08070a}
-.dany-story-viewer-top{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dany-story-viewer-top button,.dany-story-viewer-nav button,.dany-story-delete{background:rgba(25,20,32,.76)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
-.dany-story-viewer-caption{position:absolute;bottom:18px;left:14px;right:14px;text-align:center;color:white;text-shadow:0 1px 4px #000;font-size:14px}
-.dany-story-viewer-nav{position:absolute;inset:50% 8px auto;display:flex;justify-content:space-between;pointer-events:none}
-.dany-story-viewer-nav button{pointer-events:auto;border-radius:50%;width:40px;height:40px;padding:0;font-size:20px}
-@media(max-width:520px){.dany-brand-header .dany-title{font-size:26px!important}.dany-digital-clock{font-size:26px!important}.dany-story-rail{margin-inline:-3px!important}}
-body.dark-theme .dany-story-rail{background:#17131d!important;border-color:#3d3348!important}
-body.dark-theme .dany-story-heading,body.dark-theme .dany-story-name{color:#eee!important}
-body.dark-theme .dany-story-heading span{color:#c5b8d0!important}
+.dany-story-viewer-top{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dany-story-owner-avatar{width:42px;height:42px;border:2px solid rgba(255,255,255,.9);border-radius:50%;overflow:hidden;background:#514b58;display:grid;place-items:center;box-shadow:0 2px 12px #0007}
+.dany-story-owner-avatar img{width:100%;height:100%;object-fit:cover}
+.dany-story-viewer-top button,.dany-story-menu-button{background:rgba(25,20,32,.76)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:50%!important;width:38px;height:38px;padding:0!important;font-size:21px!important}
+.dany-story-owner-menu{position:relative;margin-left:auto}
+.dany-story-owner-menu-pop{position:absolute;right:0;top:44px;min-width:120px;padding:6px;border-radius:12px;background:#fffefa;box-shadow:0 8px 24px #0006}
+.dany-story-owner-menu-pop button{width:100%;border-radius:9px!important;background:#fff0ee!important;color:#a63832!important}
+.dany-story-viewer-caption{position:absolute;z-index:3;bottom:126px;left:14px;right:14px;text-align:center;color:white;text-shadow:0 1px 5px #000;font-size:14px;pointer-events:none}
+.dany-story-tap-zone{position:absolute;z-index:2;top:70px;bottom:130px;width:34%;border:0!important;background:transparent!important;opacity:0!important;padding:0!important}
+.dany-story-tap-zone.prev{left:0}.dany-story-tap-zone.next{right:0}
+.dany-story-interactions{position:absolute;z-index:6;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:10px;border:1px solid #ffffff26;border-radius:17px;background:rgba(16,14,20,.78);backdrop-filter:blur(12px)}
+.dany-story-reactions{display:flex;justify-content:space-between;gap:5px;margin-bottom:8px}
+.dany-story-reactions button{min-width:34px;height:34px;padding:0!important;border-radius:50%!important;background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff25!important;font-size:18px!important}
+.dany-story-reply{display:flex;gap:7px}
+.dany-story-reply input{min-width:0;flex:1;border-radius:22px!important;background:#ffffff16!important;color:#fff!important;border:1px solid #ffffff35!important;padding:9px 12px!important}
+.dany-story-reply input::placeholder{color:#ddd}
+.dany-story-reply button,.dany-story-share{background:#d8efda!important;color:#275b32!important;border:0!important;border-radius:22px!important;padding:8px 13px!important}
+.dany-story-share{margin-top:7px;width:100%}
+.dany-story-recent{font-size:11px;color:#eee;margin:0 0 7px;max-height:34px;overflow:hidden}
+.dany-pull-refresh{position:fixed;z-index:100500;top:8px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:30px;background:#fffefa;color:#426d49;border:1px solid #dfe9dc;box-shadow:0 4px 16px #263b2826;font-size:12px}
+.dany-pull-refresh.active{display:flex}.dany-pull-spinner{width:15px;height:15px;border:2px solid #cbdccb;border-top-color:#4f985b;border-radius:50%;animation:danySpin .65s linear infinite}
+@keyframes danySpin{to{transform:rotate(360deg)}}
+@media(min-width:600px){.dany-story-viewer-card{height:min(94dvh,850px);border-radius:18px}}
 </style><script id="dany-social-stories">
 let danyStoriesCache=[];
 let danyStoryIndex=0;
@@ -2552,19 +2566,25 @@ async function publishDanyStory(input){
   input.value="";const captionField=document.getElementById("danyStoryCaption");if(captionField)captionField.value="";await loadDanyStories();
  }catch(e){rail.textContent="انتشار استوری ناموفق بود: "+(e.message||String(e));}
 }
-function openDanyStory(id){
- const index=danyStoriesCache.findIndex(x=>x.id===id);if(index<0)return;
- danyStoryIndex=index;renderDanyStoryViewer();
-}
+function openDanyStory(id){const index=danyStoriesCache.findIndex(x=>x.id===id);if(index<0)return;danyStoryIndex=index;renderDanyStoryViewer();}
 function renderDanyStoryViewer(){
  const story=danyStoriesCache[danyStoryIndex];if(!story)return closeDanyStoryViewer();
  let layer=document.getElementById("danyStoryViewer");if(!layer){layer=document.createElement("div");layer.id="danyStoryViewer";layer.className="dany-story-viewer";layer.addEventListener("click",e=>{if(e.target===layer)closeDanyStoryViewer()});document.body.append(layer);}
  const url=db.storage.from("dany-stories").getPublicUrl(story.media_path).data.publicUrl;
- const profileName=story.profiles?.display_name||story.profiles?.username||"کاربر";
+ const avatar=story.profiles?.avatar_url?'<img src="'+esc(story.profiles.avatar_url)+'" alt="عکس پروفایل">':'<span>●</span>';
  const media=story.media_type==="video"?'<video src="'+esc(url)+'" controls autoplay playsinline></video>':'<img src="'+esc(url)+'" alt="استوری">';
- layer.innerHTML='<div class="dany-story-viewer-card"><div class="dany-story-viewer-top"><strong>'+esc(profileName)+'</strong><button type="button" onclick="closeDanyStoryViewer()">بستن ×</button></div>'+media+(story.caption?'<div class="dany-story-viewer-caption">'+esc(story.caption)+'</div>':'')+'<div class="dany-story-viewer-nav"><button type="button" aria-label="استوری قبلی" onclick="stepDanyStory(-1)">‹</button><button type="button" aria-label="استوری بعدی" onclick="stepDanyStory(1)">›</button></div>'+(story.user_id===user.id?'<button class="dany-story-delete" style="position:absolute;bottom:12px;left:12px" onclick="deleteDanyStory(\''+story.id+'\')">حذف استوری</button>':'')+'</div>';
+ layer.innerHTML='<div class="dany-story-viewer-card"><div class="dany-story-viewer-top"><div class="dany-story-owner-avatar">'+avatar+'</div>'+(story.user_id===user.id?'<div class="dany-story-owner-menu"><button type="button" class="dany-story-menu-button" aria-label="گزینه‌ها" onclick="toggleDanyStoryMenu(event)">⋯</button><div id="danyStoryOwnerMenu" class="dany-story-owner-menu-pop hidden"><button type="button" onclick="deleteDanyStory(\''+story.id+'\')">حذف استوری</button></div></div>':'')+'</div>'+media+(story.caption?'<div class="dany-story-viewer-caption">'+esc(story.caption)+'</div>':'')+'<button class="dany-story-tap-zone prev" aria-label="استوری قبلی" onclick="stepDanyStory(-1)"></button><button class="dany-story-tap-zone next" aria-label="استوری بعدی" onclick="stepDanyStory(1)"></button><div class="dany-story-interactions"><div id="danyStoryRecent" class="dany-story-recent">در حال دریافت نظریات…</div><div class="dany-story-reactions">'+["❤️","😂","🔥","👏","😍","✨"].map(x=>'<button type="button" aria-label="واکنش '+x+'" onclick="reactDanyStory(\''+x+'\')">'+x+'</button>').join("")+'</div><div class="dany-story-reply"><input id="danyStoryReplyInput" maxlength="220" placeholder="نظر خود را بنویسید…"><button type="button" onclick="sendDanyStoryComment()">ارسال</button></div><button type="button" class="dany-story-share" onclick="shareDanyStory()">اشتراک‌گذاری استوری</button></div></div>';
+ loadDanyStoryInteractions(story.id);
+ const card=layer.querySelector(".dany-story-viewer-card");let sx=0,sy=0;
+ card.ontouchstart=e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY};
+ card.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2)stepDanyStory(dx<0?1:-1)};
 }
+function toggleDanyStoryMenu(e){e.stopPropagation();document.getElementById("danyStoryOwnerMenu")?.classList.toggle("hidden");}
+async function loadDanyStoryInteractions(id){const box=document.getElementById("danyStoryRecent");if(!box)return;const r=await db.from("story_interactions").select("kind,content,created_at,profiles!story_interactions_user_id_fkey(display_name,username)").eq("story_id",id).order("created_at",{ascending:false}).limit(8);if(r.error){box.textContent="نظریات فعلاً بارگذاری نشد.";return;}const rows=r.data||[];box.textContent=rows.length?rows.slice(0,3).map(x=>(x.kind==="reaction"?x.content+" ":"")+((x.kind==="comment")?((x.profiles?.display_name||x.profiles?.username||"کاربر")+": "+x.content):"")).filter(Boolean).join(" · "):"هنوز نظری ثبت نشده است.";}
+async function reactDanyStory(emoji){const story=danyStoriesCache[danyStoryIndex];if(!story||!user)return;const r=await db.from("story_interactions").insert({story_id:story.id,user_id:user.id,kind:"reaction",content:emoji});if(r.error)return alert("ثبت واکنش ناموفق بود: "+r.error.message);await loadDanyStoryInteractions(story.id);}
+async function sendDanyStoryComment(){const story=danyStoriesCache[danyStoryIndex],input=document.getElementById("danyStoryReplyInput");const content=input?.value?.trim();if(!story||!content)return;const r=await db.from("story_interactions").insert({story_id:story.id,user_id:user.id,kind:"comment",content});if(r.error)return alert("ارسال نظر ناموفق بود: "+r.error.message);input.value="";await loadDanyStoryInteractions(story.id);}
+async function shareDanyStory(){const story=danyStoriesCache[danyStoryIndex];if(!story)return;const url=db.storage.from("dany-stories").getPublicUrl(story.media_path).data.publicUrl;try{if(navigator.share)await navigator.share({title:"Dany Social",text:"استوری در Dany Social",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert("پیوند استوری کپی شد.");}else alert("اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.");}catch(e){if(e.name!=="AbortError")alert("اشتراک‌گذاری انجام نشد.");}}
 function stepDanyStory(direction){const story=danyStoriesCache[danyStoryIndex];if(!story)return;const group=danyStoriesCache.filter(x=>x.user_id===story.user_id);const local=group.findIndex(x=>x.id===story.id);const next=group[local+direction];if(next){danyStoryIndex=danyStoriesCache.findIndex(x=>x.id===next.id);renderDanyStoryViewer();return;}const groups=[...new Set(danyStoriesCache.map(x=>x.user_id))];const gi=groups.indexOf(story.user_id)+direction;if(gi<0||gi>=groups.length)return closeDanyStoryViewer();const target=danyStoriesCache.find(x=>x.user_id===groups[gi]);danyStoryIndex=danyStoriesCache.findIndex(x=>x.id===target.id);renderDanyStoryViewer();}
 function closeDanyStoryViewer(){document.getElementById("danyStoryViewer")?.remove();}
 async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===id);if(!story||story.user_id!==user.id)return;if(!confirm("این استوری حذف شود؟"))return;const r=await db.from("stories").delete().eq("id",id);if(r.error)return alert("حذف استوری ناموفق بود: "+r.error.message);await db.storage.from("dany-stories").remove([story.media_path]);closeDanyStoryViewer();await loadDanyStories();}
-</script></body></html>
+</script><script id="dany-pull-to-refresh">let danyPullStartY=0,danyPullBusy=false;document.addEventListener("touchstart",e=>{if(window.scrollY<=2&&!document.getElementById("danyStoryViewer"))danyPullStartY=e.touches[0].clientY;else danyPullStartY=0},{passive:true});document.addEventListener("touchend",async e=>{if(!danyPullStartY||danyPullBusy||!user)return;const distance=e.changedTouches[0].clientY-danyPullStartY;danyPullStartY=0;if(distance<95||window.scrollY>2||document.getElementById("danyStoryViewer"))return;danyPullBusy=true;const indicator=document.getElementById("danyPullRefresh");indicator?.classList.add("active");try{await Promise.all([loadFeed(),loadDanyStories()]);}finally{indicator?.classList.remove("active");danyPullBusy=false;}},{passive:true});</script></body></html>
