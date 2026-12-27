@@ -587,7 +587,25 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
   <p>We use reasonable safeguards but cannot guarantee absolute security. This policy is a draft disclosure, not a certification of compliance with GDPR, CCPA/CPRA or every country's laws. The legal operator name, privacy contact, retention schedule, subprocessors and applicable transfer safeguards must be completed before public launch.</p>
   <button type="button" class="alt" onclick="closePrivacyPolicy()">بازگشت / Back</button>
 </section>
-<div id="app" class="hidden"><div class="nav-shell"><div class="nav nav-primary" aria-label="پیمایش اصلی"><button class="nav-main nav-flat-icon" title="خانه" aria-label="خانه" onclick="page('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-6v-6.2h-5V21h-6a.5.5 0 0 1-.5-.5z"/></svg></button><button class="nav-main nav-flat-icon" title="ویدیوها" aria-label="ویدیوها" onclick="page('videos')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></button><button class="nav-main nav-flat-icon" title="اعلان‌ها" aria-label="اعلان‌ها" id="notificationsNav" onclick="page('notifications')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="notificationBadge" class="notification-badge hidden"></i></button><button class="nav-main nav-flat-icon" title="پروفایل" aria-label="پروفایل" onclick="page('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg></button><button class="nav-main nav-flat-icon" id="searchNav" title="جستجو" aria-label="جستجو" onclick="page('search')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></div><details class="nav-more"><summary>بخش‌های بیشتر</summary><div class="nav nav-secondary"><button onclick="navPage('createPost')">ایجاد پست</button><button onclick="navPage('messages')">پیام‌ها</button><button onclick="navPage('search')">کاربران</button><button onclick="navPage('savedPosts')">ذخیره‌شده‌ها</button><button onclick="navPage('calls')">تماس‌ها</button><button onclick="navPage('miniApps')">برنامه‌های کوچک</button><button onclick="navPage('marketplace')">بازار کالا</button><button onclick="navPage('exchangeRates')">نرخ واحد پول</button><button onclick="navPage('exchangeMarket')">دانی مارکیت</button><button onclick="navPage('security')">امنیت و حریم خصوصی</button><button onclick="navPage('privacyPolicy')">سیاست حفظ حریم خصوصی</button><button onclick="navPage('generalSettings')">تنظیمات عمومی</button><button id="adminNav" class="hidden" onclick="navPage('admin')">مدیریت</button></div></details></div>
+<div id="app" class="hidden"><div class="nav-shell"><div class="nav nav-primary" aria-label="پیمایش اصلی"><button class="nav-main nav-flat-icon" title="خانه" aria-label="خانه" onclick="page('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-6v-6.2h-5V21h-6a.5.5 0 0 1-.5-.5z"/></svg></button><button class="nav-main nav-flat-icon" title="ویدیوها" aria-label="ویدیوها" onclick="page('videos')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></button><button class="nav-main nav-flat-icon" title="اعلان‌ها" aria-label="اعلان‌ها" id="notificationsNav" onclick="page('notifications')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="notificationBadge" class="notification-badge hidden"></i></button><button class="nav-main nav-flat-icon" title="پروفایل" aria-label="پروفایل" onclick="page('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg></button><button class="nav-main nav-flat-icon" id="searchNav" title="جستجو" aria-label="جستجو" onclick="page('search')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></div><div class="nav-more">
+<button type="button" id="navMenuToggle" class="nav-menu-toggle" aria-expanded="false" aria-controls="navMenuPanel" onclick="toggleAppMenu()" title="بازکردن منو">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>منو</span>
+</button>
+<div id="navMenuPanel" class="nav nav-secondary hidden" role="menu">
+<button role="menuitem" onclick="navPage('createPost')">ایجاد پست</button>
+<button role="menuitem" onclick="navPage('messages')">پیام‌ها</button>
+<button role="menuitem" onclick="navPage('search')">کاربران</button>
+<button role="menuitem" onclick="navPage('savedPosts')">ذخیره‌شده‌ها</button>
+<button role="menuitem" onclick="navPage('calls')">تماس‌ها</button>
+<button role="menuitem" onclick="navPage('miniApps')">برنامه‌های کوچک</button>
+<button role="menuitem" onclick="navPage('marketplace')">بازار کالا</button>
+<button role="menuitem" onclick="navPage('exchangeRates')">نرخ واحد پول</button>
+<button role="menuitem" onclick="navPage('exchangeMarket')">دانی مارکیت</button>
+<button role="menuitem" onclick="navPage('security')">امنیت و حریم خصوصی</button>
+<button role="menuitem" onclick="navPage('privacyPolicy')">سیاست حفظ حریم خصوصی</button>
+<button role="menuitem" onclick="navPage('generalSettings')">تنظیمات عمومی</button>
+<button id="adminNav" class="hidden" role="menuitem" onclick="navPage('admin')">مدیریت</button>
+</div></div></div>
 <div id="generalSettings" class="hidden"><section class="general-settings-panel"><h3>تنظیمات عمومی</h3><p class="muted">تنظیمات نمایش برنامه</p><h4>حالت نمایش</h4><button type="button" id="themeToggle" class="theme-toggle-2d" onclick="toggleTheme()" aria-label="Switch theme" title="تغییر حالت شب و روز"><svg id="themeToggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg><span id="themeToggleText">حالت روز</span></button></section></div>
 <div id="security" class="hidden"><section><h3>مرکز امنیت و حریم خصوصی</h3><p class="muted">تنظیمات امنیتی حساب شما در این بخش مدیریت می‌شود.</p><p id="securityIdentity" class="muted"></p><hr><h4>تغییر رمز عبور</h4><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="تکرار رمز جدید"><button id="securityPasswordBtn" onclick="changeAccountPassword()">ذخیره رمز جدید</button><p id="securityPasswordMsg" class="muted"></p><hr><h4>نشست‌های دیگر</h4><p class="muted">با این گزینه نشست‌های دیگر حساب بسته می‌شوند و نشست فعلی باز می‌ماند.</p><button class="alt" id="revokeSessionsBtn" onclick="revokeOtherSessions()">خروج از دستگاه‌های دیگر</button><p id="securitySessionsMsg" class="muted"></p><hr><h4>کاربران مسدودشده</h4><button class="alt" onclick="loadBlockedUsers()">به‌روزرسانی فهرست</button><div id="blockedUsers">برای مشاهده فهرست، دکمه را بزنید.</div><hr><h4>کنترل‌های حریم خصوصی</h4><p class="muted">فهرست مسدودسازی در این نسخه فعال است. کنترل نمایش وضعیت آنلاین، آخرین بازدید و سطح نمایش پروفایل هنوز به تنظیمات ذخیره‌شونده متصل نشده‌اند؛ تا زمان پیاده‌سازی، این گزینه‌ها را فعال‌شده فرض نکنید.</p></section></div><div id="savedPosts" class="hidden"><section><h3>پست‌های ذخیره‌شده</h3><button class="alt" onclick="loadSavedPosts()">به‌روزرسانی</button><div id="savedList">در حال بارگذاری…</div></section></div><div id="createPost" class="hidden"><section class="composer-card"><h3>ایجاد پست</h3><textarea id="postText" maxlength="5000" placeholder="چه چیزی می‌خواهید به اشتراک بگذارید؟"></textarea><label for="media" class="media-picker-label">＋ افزودن عکس یا ویدیو <span>حداکثر ۱۰ مگابایت</span></label><input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><button id="publishBtn" onclick="publish()">انتشار پست</button><p id="postMsg"></p></section></div><div id="home"><div id="feed">در حال بارگذاری پست‌ها…</div><button class="alt" onclick="logout()">خروج</button></div>
 <div id="videos" class="hidden"><section class="video-page-heading"><h2>Videos</h2><p class="muted">Videos shared by the community</p></section><div id="videoFeed">Loading videos…</div></div><div id="profile" class="hidden"><section class="profile-hero"><div class="profile-cover"><span class="profile-cover-mark">DANY SOCIAL</span></div><div class="profile-identity"><div id="avatarView" class="profile-avatar-frame"><div class="profile-avatar-placeholder" aria-label="Profile photo not set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div></div><div class="profile-title"><h2 id="profileHeading">My Profile</h2><p class="muted" id="profileHandle">Your personal space</p></div><span class="profile-badge">MEMBER</span></div><div id="myStats" class="profile-stats"><span>Loading profile stats…</span></div></section><section class="profile-edit-card"><div class="profile-section-heading"><div><h3>Edit profile</h3><p class="muted">Update your name, photo, and bio.</p></div><span class="profile-edit-icon">✎</span></div><label for="displayName">Display name</label><input id="displayName" maxlength="80" placeholder="Your display name"><label for="bio">Bio</label><textarea id="bio" maxlength="500" placeholder="Tell people about yourself"></textarea><label for="avatarFile">Profile photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted profile-upload-hint">Choose a JPG, PNG, or WebP image (up to 5 MB).</p><button class="profile-save-button" onclick="saveProfile()">Save profile</button><p id="profileMsg"></p></section><section class="profile-connections-card"><h3>Connections</h3><p class="muted">Explore the people connected to your profile.</p><div id="myConnections"></div></section><section class="profile-posts-section"><div class="profile-section-heading"><div><h3>My posts</h3><p class="muted">Your published posts, newest first.</p></div><span class="profile-posts-count">POSTS</span></div><div id="myPosts"></div></section></div>
@@ -811,7 +829,24 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <div id="danyOfficeFeeList" class="muted">در حال دریافت فهرست دفاتر…</div>
 </section>
 
-</div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden"><section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section><section id="chatPanel" class="hidden"><button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3><div><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div><div id="chatMessages"></div><textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea><button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button><p id="messageStatus" class="muted"></p></section></div><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></main>
+</div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden">
+<section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
+<section id="chatPanel" class="hidden">
+<button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
+<div class="chat-call-actions"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button></div>
+<div id="chatMessages" class="chat-message-list" aria-live="polite"></div>
+<div class="chat-composer">
+<textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea>
+<div class="chat-composer-tools">
+<label for="messageFileInput" class="chat-attach-button">＋ عکس، ویدئو یا سند</label>
+<input id="messageFileInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/mp4,audio/ogg,audio/mpeg,audio/wav,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" onchange="previewChatAttachment()">
+<button type="button" class="alt" id="chatVoiceStart" onclick="startChatVoice()">🎙️ پیام صوتی</button>
+<button type="button" class="alt hidden" id="chatVoiceStop" onclick="stopChatVoice()">توقف ضبط</button>
+</div>
+<p id="chatAttachmentPreview" class="muted chat-attachment-preview">حداکثر اندازه فایل: ۲۰ مگابایت</p>
+<button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button>
+<p id="messageStatus" class="muted"></p>
+</div></section></div><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></main>
 <script>
 const db=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co","sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW");
 const exchangeDb=window.supabase.createClient("https://clnnvujgthwuprbisrpn.supabase.co","sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW",{auth:{storageKey:"dany-exchange-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -845,8 +880,12 @@ async function loadExchangeAdminAudit(){
   return '<article class="post"><b>'+esc(labels[x.action]||x.action)+'</b><p>شناسه مدیر: '+esc(x.actor_id)+'</p><p>مورد: '+subject+'</p><p>وضعیت قبلی: '+oldStatus+' ← وضعیت جدید: '+newStatus+'</p><p class="muted">'+esc(new Date(x.created_at).toLocaleString("fa-IR"))+'</p></article>';
  }).join("");
 }
-function navPage(p){const menu=document.querySelector(".nav-more");if(menu)menu.open=false;page(p)}
-function page(p){if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
+function toggleAppMenu(){const panel=$("navMenuPanel"),button=$("navMenuToggle");if(!panel||!button)return;const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);button.setAttribute("aria-expanded",String(opening));}
+function closeAppMenu(){const panel=$("navMenuPanel"),button=$("navMenuToggle");if(panel)panel.classList.add("hidden");if(button)button.setAttribute("aria-expanded","false");}
+document.addEventListener("click",event=>{const shell=document.querySelector(".nav-shell");if(shell&&!shell.contains(event.target))closeAppMenu();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAppMenu();});
+function navPage(p){closeAppMenu();page(p)}
+function page(p){closeAppMenu();if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function closePrivacyPolicy(){const p=$("privacyPolicy");if(p)p.classList.add("hidden");if(user){visible(true);page("home")}else{visible(false);$("auth").classList.remove("hidden")}}
 function openIndependentExchange(){$("app").classList.add("exchange-only");visible(true);page("exchangeMarket");}
@@ -1112,8 +1151,114 @@ async function hangupCall(notify=true){
  if(room)await room.disconnect();
  $("callVideoGrid").innerHTML="";$("callPanel").classList.add("hidden");
 }
-async function loadChat(){if(!activeChatId)return;const chatId=activeChatId;const mark=await db.from("messages").update({read_at:new Date().toISOString()}).eq("conversation_id",chatId).neq("sender_id",user.id).is("read_at",null);if(mark.error)say("messageStatus","ثبت وضعیت خوانده‌شدن ناموفق بود: "+mark.error.message,"error");const r=await db.from("messages").select("sender_id,content,created_at,read_at").eq("conversation_id",chatId).order("created_at");if(r.error){$("chatMessages").textContent=r.error.message;return;}if(activeChatId!==chatId)return;$("chatMessages").innerHTML="";for(const m of r.data||[]){const p=document.createElement("p");const own=m.sender_id===user.id;p.textContent=(own?"شما: ":"طرف گفتگو: ")+m.content+(own?(m.read_at?"  ·  ✓✓ خوانده شد":"  ·  ✓ ارسال شد"):"");$("chatMessages").append(p);} $("chatMessages").scrollTop=$("chatMessages").scrollHeight;}
-async function sendMessage(){const content=$("messageText").value.trim();if(!content||!activeChatId)return;const b=$("sendMessageBtn");b.disabled=true;try{const r=await db.from("messages").insert({conversation_id:activeChatId,sender_id:user.id,content});if(r.error)throw r.error;$("messageText").value="";say("messageStatus","پیام ارسال شد.","success");await loadChat();}catch(e){say("messageStatus","ارسال پیام ناموفق بود: "+e.message,"error")}finally{b.disabled=false;}}
+let danyChatVoiceRecorder=null,danyChatVoiceStream=null,danyChatVoiceChunks=[],danyChatVoiceTimer=null,danyChatPendingFile=null;
+function previewChatAttachment(){
+ const input=$("messageFileInput"),file=input?.files?.[0]||null;
+ danyChatPendingFile=file;
+ const box=$("chatAttachmentPreview");
+ if(box)box.textContent=file?("فایل انتخاب‌شده: "+file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB"):"حداکثر اندازه فایل: ۲۰ مگابایت";
+}
+async function startChatVoice(){
+ try{
+  if(!activeChatId)throw Error("ابتدا یک گفتگو را باز کنید.");
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("ضبط صدا در این دستگاه پشتیبانی نمی‌شود.");
+  if(!window.isSecureContext)throw Error("برای ضبط صدا باید برنامه از اتصال امن HTTPS استفاده کند.");
+  if(danyChatVoiceRecorder)throw Error("ضبط صدا از قبل فعال است.");
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"];
+  const mime=types.find(type=>MediaRecorder.isTypeSupported(type));
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  danyChatVoiceStream=stream;danyChatVoiceChunks=[];danyChatVoiceRecorder=recorder;
+  recorder.ondataavailable=event=>{if(event.data?.size)danyChatVoiceChunks.push(event.data)};
+  recorder.onerror=event=>{say("messageStatus","خطای ضبط صدا: "+(event.error?.message||"نامشخص"),"error");};
+  recorder.onstop=()=>{
+   stream.getTracks().forEach(track=>track.stop());danyChatVoiceStream=null;danyChatVoiceRecorder=null;
+   if(danyChatVoiceTimer){clearTimeout(danyChatVoiceTimer);danyChatVoiceTimer=null;}
+   const type=recorder.mimeType||"audio/webm";
+   const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+   danyChatPendingFile=new File([new Blob(danyChatVoiceChunks,{type})],"voice-message-"+Date.now()+"."+ext,{type});
+   danyChatVoiceChunks=[];
+   const input=$("messageFileInput");if(input)input.value="";
+   previewChatAttachment();
+   $("chatVoiceStart")?.classList.remove("hidden");$("chatVoiceStop")?.classList.add("hidden");
+   say("messageStatus","پیام صوتی آماده ارسال است؛ دکمه ارسال پیام را بزنید.","success");
+  };
+  recorder.start();
+  $("chatVoiceStart")?.classList.add("hidden");$("chatVoiceStop")?.classList.remove("hidden");
+  say("messageStatus","در حال ضبط پیام صوتی؛ حداکثر ۶۰ ثانیه.","success");
+  danyChatVoiceTimer=setTimeout(()=>stopChatVoice(),60000);
+ }catch(error){say("messageStatus",error.message||"ضبط صدا ناموفق بود.","error");}
+}
+function stopChatVoice(){
+ if(danyChatVoiceTimer){clearTimeout(danyChatVoiceTimer);danyChatVoiceTimer=null;}
+ if(danyChatVoiceRecorder&&danyChatVoiceRecorder.state!=="inactive")danyChatVoiceRecorder.stop();
+}
+async function loadChat(){
+ if(!activeChatId)return;
+ const chatId=activeChatId;
+ const mark=await db.from("messages").update({read_at:new Date().toISOString()}).eq("conversation_id",chatId).neq("sender_id",user.id).is("read_at",null);
+ if(mark.error)say("messageStatus","ثبت وضعیت خوانده‌شدن ناموفق بود: "+mark.error.message,"error");
+ const r=await db.from("messages").select("id,sender_id,content,created_at,read_at,message_type,attachment_path,attachment_name,attachment_mime,attachment_size").eq("conversation_id",chatId).order("created_at").limit(100);
+ if(r.error){$("chatMessages").textContent="خطا در دریافت پیام‌ها: "+r.error.message;return;}
+ if(activeChatId!==chatId)return;
+ const box=$("chatMessages");box.innerHTML="";
+ for(const message of r.data||[]){
+  const own=message.sender_id===user.id;
+  const item=document.createElement("article");item.className="chat-message "+(own?"chat-message-own":"chat-message-other");
+  const body=document.createElement("div");body.className="chat-message-body";
+  if(message.content&&(!message.attachment_path||!["پیوست","فایل پیوست","پیام صوتی","عکس پیوست","ویدئوی پیوست"].includes(message.content))){
+   const text=document.createElement("p");text.className="chat-message-text";text.textContent=message.content;body.append(text);
+  }
+  if(message.attachment_path){
+   const signed=await db.storage.from("messages-media").createSignedUrl(message.attachment_path,3600);
+   if(signed.error){const unavailable=document.createElement("p");unavailable.className="muted";unavailable.textContent="پیوست فعلاً قابل دریافت نیست.";body.append(unavailable);}
+   else{
+    const url=signed.data.signedUrl,type=message.message_type||"document";
+    if(type==="image"){const image=document.createElement("img");image.className="chat-attachment-image";image.src=url;image.alt=message.attachment_name||"تصویر";image.loading="lazy";body.append(image);}
+    else if(type==="video"){const video=document.createElement("video");video.className="chat-attachment-video";video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url;body.append(video);}
+    else if(type==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=url;body.append(audio);}
+    else{const link=document.createElement("a");link.className="chat-document-link";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="دریافت سند: "+(message.attachment_name||"فایل پیوست");body.append(link);}
+    if(message.attachment_size){const size=document.createElement("small");size.className="muted";size.textContent=(message.attachment_size/1024/1024).toFixed(2)+" MB";body.append(size);}
+   }
+  }
+  const meta=document.createElement("div");meta.className="chat-message-meta";meta.textContent=new Date(message.created_at).toLocaleString()+(own?(message.read_at?" · خوانده شد":" · ارسال شد"):"");
+  body.append(meta);item.append(body);box.append(item);
+ }
+ box.scrollTop=box.scrollHeight;
+}
+async function sendMessage(){
+ const content=$("messageText").value.trim(),input=$("messageFileInput");
+ const file=danyChatPendingFile||input?.files?.[0]||null;
+ if((!content&&!file)||!activeChatId)return;
+ const button=$("sendMessageBtn");button.disabled=true;
+ let uploadedPath=null;
+ try{
+  let payload={conversation_id:activeChatId,sender_id:user.id,content:content||"پیوست",message_type:"text"};
+  if(file){
+   if(file.size>20*1024*1024)throw Error("حجم فایل نباید بیشتر از ۲۰ مگابایت باشد.");
+   const mime=file.type||"";
+   const imageTypes=["image/jpeg","image/png","image/webp","image/gif"];
+   const videoTypes=["video/mp4","video/webm"];
+   const audioTypes=["audio/webm","audio/mp4","audio/ogg","audio/mpeg","audio/wav"];
+   const documentTypes=["application/pdf","text/plain","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation"];
+   let type=imageTypes.includes(mime)?"image":videoTypes.includes(mime)?"video":audioTypes.includes(mime)?"audio":documentTypes.includes(mime)?"document":null;
+   if(!type)throw Error("نوع این فایل پشتیبانی نمی‌شود؛ عکس، ویدئو، صدا، PDF، Word، Excel یا PowerPoint انتخاب کنید.");
+   const extension=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10)||"file";
+   uploadedPath=activeChatId+"/"+user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+extension;
+   say("messageStatus","در حال بارگذاری پیوست…");
+   const upload=await db.storage.from("messages-media").upload(uploadedPath,file,{contentType:mime,upsert:false});
+   if(upload.error)throw upload.error;
+   payload={...payload,content:content||(type==="audio"?"پیام صوتی":type==="image"?"عکس پیوست":type==="video"?"ویدئوی پیوست":"فایل پیوست"),message_type:type,attachment_path:uploadedPath,attachment_name:file.name.slice(0,180),attachment_mime:mime,attachment_size:file.size};
+  }
+  const result=await db.from("messages").insert(payload);
+  if(result.error)throw result.error;
+  $("messageText").value="";if(input)input.value="";danyChatPendingFile=null;previewChatAttachment();
+  say("messageStatus","پیام ارسال شد.","success");await loadChat();
+ }catch(error){
+  if(uploadedPath)await db.storage.from("messages-media").remove([uploadedPath]);
+  say("messageStatus","ارسال پیام ناموفق بود: "+(error.message||String(error)),"error");
+ }finally{button.disabled=false;}
+}
 async function loadNotifications(){
  const box=$("alerts");box.textContent="در حال بارگذاری اعلان‌ها…";
  const r=await db.from("notifications").select("id,type,is_read,post_id,order_id,actor_id,created_at,profiles!notifications_actor_id_fkey(username,display_name,avatar_url)").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(50);
@@ -2078,8 +2223,8 @@ body.dark-theme .nav-primary button{
   const shell=document.querySelector(".nav-shell");
   if(!shell){ticking=false;return}
   const y=Math.max(0,window.scrollY||0);
-  const menu=shell.querySelector(".nav-more");
-  if(y<24 || (menu&&menu.open)){
+  const menu=shell.querySelector("#navMenuPanel");
+  if(y<24 || (menu&&!menu.classList.contains("hidden"))){
    shell.classList.remove("dany-nav-hidden");
   }else if(y>lastY+3){
    shell.classList.add("dany-nav-hidden");
@@ -2095,5 +2240,44 @@ body.dark-theme .nav-primary button{
  window.addEventListener("resize",function(){const shell=document.querySelector(".nav-shell");if(shell)shell.classList.remove("dany-nav-hidden")},{passive:true});
 })();
 </script>
+
+
+<style id="dany-menu-chat-attachments">
+/* Compact hamburger menu */
+.nav-more{position:absolute!important;top:calc(100% + 4px)!important;bottom:auto!important;left:8px!important;right:8px!important;width:auto!important;max-width:540px!important;margin:0 auto!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+.nav-menu-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:42px!important;height:36px!important;margin:0!important;padding:3px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#684493!important;box-shadow:none!important;font-size:10px!important;line-height:1!important}
+.nav-menu-toggle svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
+#navMenuPanel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;max-height:min(66vh,440px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:9px!important;border:1px solid #e5deef!important;border-radius:13px!important;background:#fff!important;box-shadow:0 8px 24px rgba(66,45,91,.16)!important;white-space:normal!important}
+#navMenuPanel.hidden{display:none!important}
+#navMenuPanel button{min-width:0!important;width:100%!important;margin:0!important;padding:8px 6px!important;border:0!important;border-radius:8px!important;background:#f4eff9!important;color:#5d3d89!important;font-size:12px!important;line-height:1.5!important;white-space:normal!important;box-shadow:none!important}
+#navMenuPanel button:active{background:#e8ddf3!important}
+#navMenuPanel #adminNav.hidden{display:none!important}
+@media(min-width:700px){#navMenuPanel{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* Private message composer and attachment previews */
+.chat-message-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;min-height:180px;overflow-y:auto;padding:10px 4px;scroll-behavior:smooth}
+.chat-message{display:flex;width:100%}
+.chat-message-own{justify-content:flex-end}
+.chat-message-other{justify-content:flex-start}
+.chat-message-body{max-width:min(88%,520px);padding:9px 11px;border-radius:13px;background:#f1ebf8;color:#302744;overflow-wrap:anywhere}
+.chat-message-own .chat-message-body{background:#e7dcf4}
+.chat-message-text{margin:0 0 5px;white-space:pre-wrap}
+.chat-message-meta{font-size:10px;color:#786b89;margin-top:6px}
+.chat-attachment-image,.chat-attachment-video{display:block;max-width:100%;max-height:340px;border-radius:9px;margin:5px 0}
+.chat-attachment-image{object-fit:contain}
+.chat-message audio{display:block;max-width:100%;margin:6px 0}
+.chat-document-link{display:block;padding:9px;border-radius:8px;background:#fff;color:#5d3d89;text-decoration:underline;overflow-wrap:anywhere}
+.chat-composer{display:grid;gap:8px;padding-top:9px;border-top:1px solid #e8e0f0}
+.chat-composer-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chat-attach-button{display:inline-flex;align-items:center;padding:8px 10px;border-radius:9px;background:#f2edf8;color:#5d3d89;font-size:12px;cursor:pointer}
+.chat-attachment-preview{font-size:11px;margin:0;overflow-wrap:anywhere}
+.chat-call-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:520px){
+ .nav-menu-toggle{right:5px!important;width:37px!important;height:33px!important}
+ .nav-primary{margin-left:42px!important;margin-right:42px!important;max-width:calc(100% - 84px)!important}
+ #navMenuPanel{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:7px!important}
+ #navMenuPanel button{font-size:11px!important;padding:7px 4px!important}
+ .chat-message-body{max-width:94%}
+}
+</style>
 
 </body></html>
