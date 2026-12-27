@@ -935,7 +935,7 @@ async function openChat(id,p){
    if(status==="SUBSCRIBED")say("messageStatus","اتصال زنده برقرار است؛ پیام‌های تازه خودکار می‌رسند.","success");
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")say("messageStatus","اتصال زنده برقرار نشد؛ گفتگو را دوباره باز کنید. "+(error?.message||""),"error");
   });
- callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);
+ try{await prepareCallRealtimeAuth();callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);}catch(e){say("messageStatus","کانال تماس آماده نشد: "+(e?.message||String(e)),"error");}
 }
 
 async function loadCallContacts(){
