@@ -486,7 +486,51 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 #exchangeMarket section[id^="dany"]{scroll-margin-top:12px}
 #exchangeMarket a{display:inline-block;padding:10px 13px;margin:5px;border-radius:10px;background:#eef6eb;color:#315e3b!important;text-decoration:none;font-weight:700}
 
-</style></head>
+</style>
+<style id="dany-market-ui-refresh">
+/* Dany Market: compact dashboard, clear hierarchy and faster mobile navigation */
+#exchangeMarket{--mk-bg:#171323;--mk-panel:#211a2d;--mk-panel2:#2a2038;--mk-line:#49395f;--mk-text:#f4effb;--mk-muted:#c1b4d2;--mk-accent:#b9a0e8;--mk-accent2:#8e70c2;max-width:1040px!important;margin:12px auto 110px!important;padding:0 12px 24px!important;color:var(--mk-text)!important}
+#exchangeMarket>.fx-calculator:first-child{background:radial-gradient(ellipse at 85% 0%,#45315e 0%,#281e38 48%,#1b1627 100%)!important;border:1px solid #685286!important;border-radius:22px!important;padding:clamp(17px,3vw,28px)!important;box-shadow:0 12px 32px #100b1c33!important}
+#exchangeMarket .fx-heading h2{color:#f6efff!important;font-size:clamp(23px,4vw,32px)!important;margin:8px 0}
+#exchangeMarket .fx-tag{background:#ffffff0d;color:#e5d5ff!important;border-color:#8069a0!important}
+#exchangeMarket section:not(.fx-calculator){background:var(--mk-panel)!important;border:1px solid var(--mk-line)!important;border-radius:17px!important;padding:clamp(14px,2.5vw,21px)!important;margin:13px 0!important;box-shadow:0 6px 18px #100b1c24!important;color:var(--mk-text)!important}
+#exchangeMarket section h3,#exchangeMarket section h4{color:#e5d5ff!important;margin:0 0 9px!important}
+#exchangeMarket .muted,#exchangeMarket p.muted{color:var(--mk-muted)!important;line-height:1.9}
+#exchangeMarket input,#exchangeMarket select,#exchangeMarket textarea{background:#171220!important;color:#f7f1ff!important;border:1px solid #58466f!important;border-radius:11px!important;min-height:45px;padding:10px 12px!important}
+#exchangeMarket input::placeholder,#exchangeMarket textarea::placeholder{color:#a99bb9!important}
+#exchangeMarket button{background:linear-gradient(135deg,#bba4e8,#9678c9)!important;color:#21172f!important;border:1px solid #c8b3ed!important;border-radius:11px!important;min-height:43px;padding:9px 14px!important;font-weight:800!important;box-shadow:0 3px 9px #100b1c30!important}
+#exchangeMarket button.alt{background:#332744!important;color:#eadfff!important;border:1px solid #675184!important;box-shadow:none!important}
+#exchangeMarket button:disabled{opacity:.55;cursor:not-allowed}
+#exchangeMarket .market-tabs{position:sticky!important;top:8px!important;z-index:30!important;display:flex!important;gap:7px!important;overflow-x:auto!important;overscroll-behavior-x:contain;scrollbar-width:thin!important;padding:9px!important;margin:14px 0!important;border:1px solid #514064!important;border-radius:15px!important;background:#211a2df2!important;backdrop-filter:blur(12px)!important}
+#exchangeMarket .market-tabs button{flex:0 0 auto!important;white-space:nowrap!important;min-height:39px!important;margin:0!important;padding:7px 12px!important;font-size:13px!important}
+#exchangeMarket [id^="dany"]:not(#danyMarketCycle){scroll-margin-top:85px}
+#exchangeMarket .fx-fields{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#exchangeMarket #fxPublicCalculator{background:#241d32!important;border-color:#55436d!important}
+#exchangeMarket #fxPublicCalculator .fx-field{background:#171220!important;border-color:#58466f!important}
+#exchangeMarket #fxPublicCalculator .fx-result{background:linear-gradient(130deg,#302440,#241d32)!important;border-color:#695487!important}
+#exchangeMarket #fxPublicCalculator .fx-result-value{color:#d8c5ff!important}
+#exchangeMarket .call-grid{display:flex;flex-wrap:wrap;gap:8px}
+#exchangeMarket .call-grid>*{min-width:0;flex:1 1 190px}
+#exchangeMarket label{display:block;color:#dfd2f1;font-weight:700;margin:8px 0 3px}
+#exchangeMarket .hidden{display:none!important}
+#exchangeMarket #fxPublicExchangeOffers,#exchangeMarket #fxVerifiedDirectoryList,
+#exchangeMarket #fxAdminCompanyList,#exchangeMarket #fxAdminManagerAccounts,
+#exchangeMarket #fxAdminUnionList,#exchangeMarket #exchangeOffersList,
+#exchangeMarket #danyOfficeDirectoryList{overflow-wrap:anywhere}
+#exchangeMarket .post{background:#2a2038!important;border-color:#55436d!important;color:#f4effb!important}
+@media(max-width:650px){
+ #exchangeMarket{padding:0 8px 22px!important;margin-top:8px!important}
+ #exchangeMarket .fx-fields{grid-template-columns:1fr!important;gap:8px!important}
+ #exchangeMarket .fx-swap{transform:rotate(90deg)}
+ #exchangeMarket .market-tabs{top:4px!important;margin:10px -2px!important;border-radius:12px!important}
+ #exchangeMarket .market-tabs button{font-size:12px!important;padding:7px 10px!important}
+ #exchangeMarket section:not(.fx-calculator){padding:13px!important;border-radius:14px!important}
+ #exchangeMarket input,#exchangeMarket select,#exchangeMarket textarea{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){#exchangeMarket *{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+</head>
 <body><main><h1 class="dany-title">Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
 
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
