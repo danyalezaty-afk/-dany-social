@@ -2949,4 +2949,68 @@ a{color:#286fbd!important}
 }
 </style>
 
+
+<style id="dany-mobile-layout-stability">
+/* One consistent responsive layout across Dany Social pages */
+:root{--dany-page-gutter:clamp(10px,3vw,22px)}
+html{overflow-x:hidden;scroll-behavior:smooth}
+body{font-family:"Vazirmatn",Arial,sans-serif!important;line-height:1.65;overflow-x:hidden}
+main{width:100%;max-width:980px;margin-inline:auto;padding:12px var(--dany-page-gutter)}
+#app{width:100%;max-width:980px;margin-inline:auto;min-width:0}
+#app>div[id]{width:100%;max-width:900px;margin:14px auto 22px;padding-inline:var(--dany-page-gutter);min-width:0}
+#app section,#app .post,#app .general-settings-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#app input,#app textarea,#app select{max-width:100%;min-width:0;font-family:inherit}
+.dany-brand-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;text-align:initial;padding:10px 4px 12px}
+.dany-brand-header .dany-title{margin:0;line-height:1.25}
+.nav-shell{width:100%;max-width:100%;padding:5px var(--dany-page-gutter)!important}
+.nav-primary{min-height:44px;align-items:center}
+.nav-more{left:50%!important;right:auto!important;width:min(720px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;transform:translateX(-50%);max-height:72dvh;overflow-y:auto;overscroll-behavior:contain}
+#navMenuPanel{min-width:0;max-width:100%;gap:8px}
+#navMenuPanel button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.dany-menu-group{min-width:0;max-width:100%;padding:10px!important}
+#home{width:100%;max-width:820px;margin-inline:auto}
+#feed{width:100%;min-width:0;gap:14px}
+#feed .feed-post{min-width:0;max-width:100%;margin:0;overflow:hidden}
+#feed .post-content{overflow-wrap:anywhere;word-break:normal}
+#feed .post-media-stage{max-width:100%;min-width:0}
+#feed .post-actions{align-items:stretch}
+#feed .post-actions button{min-width:0;white-space:normal;line-height:1.35}
+.dany-story-rail{width:100%;max-width:100%;min-width:0}
+.dany-story-items{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#auth{width:100%;max-width:620px;margin:14px auto;padding:clamp(14px,3vw,24px)!important}
+#auth h3{margin:0 0 14px;line-height:1.5}
+#auth input{display:block;width:100%;min-height:48px;margin:9px 0;padding:12px 14px}
+#auth>button{min-height:44px;margin:7px 4px 4px;max-width:100%;white-space:normal;line-height:1.45}
+#auth p{overflow-wrap:anywhere}
+#generalSettings,#security,#profile,#messages,#calls,#notifications,#search,#videos,#savedPosts,#marketplace,#exchangeRates,#miniApps,#myLibrary{min-width:0;max-width:100%}
+@media(max-width:600px){
+ main{padding:8px 10px}
+ #app>div[id]{margin:10px auto 18px;padding-inline:10px}
+ #app>div[id]>section,#app>div[id] section{padding:13px!important;border-radius:15px!important}
+ .dany-brand-header{gap:8px;padding:8px 2px 10px}
+ .dany-brand-header .dany-title{font-size:clamp(23px,6vw,30px)!important}
+ .dany-digital-clock{min-width:0!important;font-size:clamp(17px,5vw,22px)!important;letter-spacing:1px!important;padding:6px 10px!important}
+ .nav-shell{padding:4px 8px!important}
+ .nav-primary{min-height:42px}
+ .nav-more{max-height:68dvh}
+ #navMenuPanel.dany-menu-organized{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:9px!important}
+ #navMenuPanel.dany-menu-organized .dany-menu-group{width:100%!important;min-width:0!important}
+ #navMenuPanel.dany-menu-organized button{width:100%!important;min-height:42px!important;margin:3px 0!important;padding:9px 12px!important;font-size:13px!important;text-align:right!important}
+ #home .composer-card{padding:12px!important;margin-bottom:12px!important}
+ #feed{gap:12px}
+ #feed .feed-post{padding:11px!important}
+ #feed .post-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ #feed .post-actions>button{width:100%!important;min-width:0!important;padding:9px 5px!important;font-size:12px!important}
+ #feed .post-actions .post-owner-tools{width:100%!important;min-width:0!important;flex:auto!important}
+ #feed .post-actions .post-owner-tools .post-more-button{width:100%!important;min-width:0!important}
+ #auth{margin:10px auto;padding:15px!important}
+ #auth>button{font-size:13px!important}
+}
+@media(max-width:360px){
+ #feed .post-actions{grid-template-columns:1fr 1fr!important}
+ .dany-brand-header{justify-content:center}
+ #auth>button{width:100%;margin:5px 0}
+}
+</style>
+
 </body></html>
