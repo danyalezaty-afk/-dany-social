@@ -511,6 +511,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <p id="fxCalcUpdated" class="fx-note muted">نرخ‌ها از جدول نرخ ارز برنامه خوانده می‌شوند.</p>
 <button class="alt" type="button" onclick="loadPublicFxRates()">به‌روزرسانی نرخ‌ها</button>
 </section>
+<section id="fxPublicExchangeSection"><h3>پیشنهادهای عمومی صرافی‌های تأییدشده</h3><p class="muted">این فهرست برای مشاهده عمومی است؛ فقط پیشنهادهای دارای جواز تأییدشده نمایش داده می‌شوند.</p><div id="fxPublicExchangeOffers" class="muted">در حال دریافت پیشنهادهای عمومی…</div><button class="alt" type="button" onclick="loadPublicExchangeOffers()">به‌روزرسانی پیشنهادها</button></section>
 <div id="fxAccountGate">
 <h3>ورود مستقل به حساب معاملاتی</h3><p class="muted">این حساب کاملاً جدا از حساب Dany Social است. ایمیل و رمز مخصوص اتاق معاملات ساخته می‌شود. برای ورود به بازار، جواز شرکت صرافی یا جواز اتحادیه صرافان باید تأیید شود.</p>
 <div id="fxExchangeAuthBox">
@@ -577,7 +578,7 @@ let exchangeUser=null,exchangeTraderAccount=null;
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
-function page(p){if(p==="home")loadTrendingTopics();["home","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports();if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadExchangeOffers();initExchangeDesk();}}
+function page(p){if(p==="home")loadTrendingTopics();["home","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports();if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadExchangeOffers();initExchangeDesk();}}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function openIndependentExchange(){$("app").classList.add("exchange-only");visible(true);page("exchangeMarket");}
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
@@ -1032,6 +1033,28 @@ async function initExchangeDesk(){const admin=await db.rpc("is_dany_admin");cons
 async function refreshExchangeAccount(){if(!exchangeUser)return;const box=$("fxExchangeAccountStatus");box.textContent="در حال بررسی حساب و جواز…";$("fxExchangeAuthBox").classList.add("hidden");$("fxExchangeLogout").classList.remove("hidden");const r=await exchangeDb.from("exchange_trader_accounts").select("id,auth_user_id,full_name,phone,license_type,company_id,union_license_id,staff_reference,status,exchange_companies(legal_name,license_number,status),exchange_union_licenses(union_name,license_number,status)").eq("auth_user_id",exchangeUser.id).maybeSingle();if(r.error){box.textContent="بررسی حساب انجام نشد: "+r.error.message;return;}exchangeTraderAccount=r.data||null;const licenseVerified=exchangeTraderAccount?.license_type==="company"?exchangeTraderAccount?.exchange_companies?.status==="verified":exchangeTraderAccount?.exchange_union_licenses?.status==="verified";const approved=exchangeTraderAccount?.status==="approved"&&licenseVerified;$("fxPrivateTerminal").classList.toggle("hidden",!approved);$("fxExchangeApplication").classList.toggle("hidden",!!exchangeTraderAccount);if(!exchangeTraderAccount){$("fxExchangeApplication").classList.remove("hidden");box.textContent="حساب مستقل فعال است؛ اکنون مرحله دوم، ثبت جواز را تکمیل کنید. شناسه حساب شما برای تعیین مدیر: "+exchangeUser.id;return;}const source=exchangeTraderAccount.license_type==="company"?exchangeTraderAccount.exchange_companies?.legal_name:exchangeTraderAccount.exchange_union_licenses?.union_name;box.textContent="حساب: "+exchangeTraderAccount.full_name+" · مرجع جواز: "+(source||"ثبت‌شده")+" · وضعیت: "+({pending:"در انتظار بررسی",approved:"تأیید و فعال",rejected:"ردشده",suspended:"تعلیق‌شده"}[exchangeTraderAccount.status]||exchangeTraderAccount.status)+" · شناسه حساب: "+exchangeUser.id;if(approved){await loadExchangeOffers();await loadExchangeMemberships();}}
 async function submitExchangeLicense(){if(!exchangeUser)return say("fxExchangeApplicationMessage","ابتدا وارد حساب معاملاتی مستقل شوید.","error");const license_type=$("fxLicenseType").value,license_number=$("fxTraderLicenseNumber").value.trim(),full_name=$("fxTraderFullName").value.trim(),phone=$("fxTraderPhone").value.trim(),staff_reference=$("fxTraderStaffReference").value.trim()||null,license_document_url=$("fxTraderLicenseDocument").value.trim()||null;if(!license_number||!full_name||!phone||(license_type==="company"&&!staff_reference))return say("fxExchangeApplicationMessage","نام کامل، شماره تماس، شماره جواز و برای جواز شرکت کد کارمندی الزامی است.","error");const r=await exchangeDb.rpc("submit_exchange_trader_application",{p_license_type:license_type,p_license_number:license_number,p_full_name:full_name,p_phone:phone,p_staff_reference:staff_reference,p_license_document_url:license_document_url});if(r.error)return say("fxExchangeApplicationMessage","ثبت درخواست انجام نشد: "+r.error.message,"error");say("fxExchangeApplicationMessage","درخواست ثبت شد. تا بررسی و تأیید جواز، بازار معاملات قفل می‌ماند.","success");await refreshExchangeAccount();}
 exchangeDb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user){exchangeUser=session.user;setTimeout(()=>refreshExchangeAccount(),0);}if(event==="SIGNED_OUT"){exchangeUser=null;exchangeTraderAccount=null;$("fxPrivateTerminal")?.classList.add("hidden");}});
+async function loadPublicExchangeOffers(){
+ const box=$("fxPublicExchangeOffers");if(!box)return;
+ box.textContent="در حال دریافت پیشنهادهای عمومی…";
+ try{
+  const now=new Date().toISOString();
+  const r=await exchangeDb.from("exchange_offers").select("id,company_id,union_license_id,province,side,base_currency,quote_currency,amount,rate,note,created_at,expires_at,exchange_companies(legal_name,license_number,status),exchange_union_licenses(union_name,license_number,status)").eq("status","published").or("expires_at.is.null,expires_at.gt."+now).order("created_at",{ascending:false}).limit(50);
+  if(r.error)throw r.error;
+  box.innerHTML="";
+  for(const offer of r.data||[]){
+   const lic=offer.exchange_companies||offer.exchange_union_licenses||{};
+   const card=document.createElement("article");card.className="post";
+   const heading=document.createElement("h4");heading.textContent=(offer.side==="buy"?"درخواست خرید ":"پیشنهاد فروش ")+offer.base_currency+" / "+offer.quote_currency;card.append(heading);
+   const verified=document.createElement("p");verified.className="success";verified.textContent="✓ جواز تأییدشده";card.append(verified);
+   const identity=document.createElement("p");identity.textContent=(lic.legal_name||lic.union_name||"دارنده جواز تأییدشده")+" · شماره جواز: "+(lic.license_number||"ثبت‌شده")+" · ولایت: "+(offer.province||"ثبت نشده");card.append(identity);
+   const value=document.createElement("b");value.textContent=Number(offer.amount).toLocaleString("en-US")+" "+offer.base_currency+" · نرخ مرجع پیشنهادی: "+Number(offer.rate).toLocaleString("en-US")+" "+offer.quote_currency;card.append(value);
+   if(offer.note){const note=document.createElement("p");note.textContent=offer.note;card.append(note);}
+   const date=document.createElement("p");date.className="muted";date.textContent="تاریخ نشر: "+new Date(offer.created_at).toLocaleString("fa-AF");card.append(date);
+   box.append(card);
+  }
+  if(!(r.data||[]).length)box.textContent="فعلاً پیشنهاد عمومی ثبت‌شده‌ای از شرکت یا اتحادیه دارای جواز تأییدشده وجود ندارد.";
+ }catch(e){box.textContent="دریافت فهرست عمومی انجام نشد: "+(e.message||String(e));}
+}
 async function loadExchangeOffers(){
  const box=$("exchangeOffersList");if(!box)return;
  box.textContent="در حال جستجوی پیشنهادهای عمومی صرافی‌های دارای جواز تأییدشده…";
