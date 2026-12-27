@@ -347,6 +347,12 @@ input,textarea,select,#app input,#app textarea,#app select{background:#fff!impor
 #app .call-grid video{border-radius:0!important;box-shadow:none!important}
 @media(max-width:520px){#feed .post-actions button{gap:4px!important;font-size:11px!important}#feed .action-heart svg,#feed .action-icon svg{width:21px;height:21px}}
 
+
+#notifications #alerts .notification-item{padding:12px 8px!important;border-bottom:1px solid #e5e9e2!important}
+#notifications #alerts .notification-row{display:flex;align-items:center;gap:10px}
+#notifications #alerts .notification-avatar{width:42px;height:42px;min-width:42px;padding:0!important;border:1px solid #111!important;border-radius:50%!important;overflow:hidden;display:grid;place-items:center;font-weight:700}
+#notifications #alerts .notification-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#notifications #alerts .notification-text{margin:0;flex:1}
 </style></head>
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
@@ -677,18 +683,23 @@ async function loadChat(){if(!activeChatId)return;const chatId=activeChatId;cons
 async function sendMessage(){const content=$("messageText").value.trim();if(!content||!activeChatId)return;const b=$("sendMessageBtn");b.disabled=true;try{const r=await db.from("messages").insert({conversation_id:activeChatId,sender_id:user.id,content});if(r.error)throw r.error;$("messageText").value="";say("messageStatus","پیام ارسال شد.","success");await loadChat();}catch(e){say("messageStatus","ارسال پیام ناموفق بود: "+e.message,"error")}finally{b.disabled=false;}}
 async function loadNotifications(){
  const box=$("alerts");box.textContent="در حال بارگذاری اعلان‌ها…";
- const r=await db.from("notifications").select("id,type,is_read,post_id,order_id,actor_id,created_at,profiles!notifications_actor_id_fkey(username,display_name)").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(50);
+ const r=await db.from("notifications").select("id,type,is_read,post_id,order_id,actor_id,created_at,profiles!notifications_actor_id_fkey(username,display_name,avatar_url)").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(50);
  if(r.error){box.textContent="خطا در دریافت اعلان‌ها: "+r.error.message;return}
  box.innerHTML="";
  const labels={like:"پست شما را پسندید.",comment:"برای پست شما دیدگاه نوشت.",voice_comment:"برای پست شما دیدگاه صوتی فرستاد.",follow:"شما را دنبال کرد.",market_order_requested:"برای کالای شما درخواست خرید ثبت کرد.",market_order_accepted:"درخواست خرید شما پذیرفته شد.",market_order_rejected:"درخواست خرید شما رد شد."};
  for(const n of r.data||[]){
-  const card=document.createElement("section");
-  const line=document.createElement("p");
+  const card=document.createElement("section");card.className="notification-item";
+  const row=document.createElement("div");row.className="notification-row";
   const actor=n.profiles?.display_name||n.profiles?.username||"یک کاربر";
-  line.textContent=actor+" — "+(labels[n.type]||"فعالیت تازه‌ای انجام داد.")+" · "+new Date(n.created_at).toLocaleString();
-  card.append(line);
-  if(n.actor_id){const who=document.createElement("button");who.className="alt";who.textContent="مشاهده پروفایل";who.addEventListener("click",()=>openUser(n.actor_id));card.append(who)}
-  if(n.post_id){const post=document.createElement("button");post.className="alt";post.textContent="مشاهده پست";post.addEventListener("click",()=>{page("home");setTimeout(()=>document.getElementById("post-"+n.post_id)?.scrollIntoView({behavior:"smooth",block:"center"}),250)});card.append(post)}if(n.order_id){const order=document.createElement("button");order.className="alt";order.textContent="مشاهده سفارش";order.addEventListener("click",()=>{page("marketplace");loadMyMarketOrders()});card.append(order)}
+  if(n.actor_id){
+   const avatar=document.createElement("button");avatar.className="notification-avatar";avatar.type="button";avatar.title=actor;avatar.setAttribute("aria-label","نمایش پروفایل "+actor);
+   if(n.profiles?.avatar_url){const img=document.createElement("img");img.src=n.profiles.avatar_url;img.alt="";img.loading="lazy";avatar.append(img)}
+   else{avatar.textContent=(actor.trim()[0]||"؟").toUpperCase()}
+   avatar.addEventListener("click",()=>openUser(n.actor_id));row.append(avatar);
+  }
+  const line=document.createElement("p");line.className="notification-text";line.textContent=actor+" — "+(labels[n.type]||"فعالیت تازه‌ای انجام داد.");row.append(line);card.append(row);
+  if(n.post_id){const post=document.createElement("button");post.className="alt";post.textContent="مشاهده پست";post.addEventListener("click",()=>{page("home");setTimeout(()=>document.getElementById("post-"+n.post_id)?.scrollIntoView({behavior:"smooth",block:"center"}),250)});card.append(post)}
+  if(n.order_id){const order=document.createElement("button");order.className="alt";order.textContent="مشاهده سفارش";order.addEventListener("click",()=>{page("marketplace");loadMyMarketOrders()});card.append(order)}
   if(!n.is_read){const read=document.createElement("button");read.textContent="خوانده شد";read.addEventListener("click",()=>readAlert(n.id));card.append(read)}
   box.append(card);
  }
