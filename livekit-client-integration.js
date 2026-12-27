@@ -1,27 +1,40 @@
-// Use after login. `db` is the existing Supabase client and `user` is auth user.
-// Invite the other participant by their profile UUID. Share the returned room UUID with them.
-async function createLiveKitCallRoom(inviteeUserId) {
-  const { data: room, error: roomError } = await db
-    .from('call_rooms').insert({ created_by: user.id }).select('id').single();
-  if (roomError) throw roomError;
-  const { error: membersError } = await db.from('call_room_members').insert([
-    { room_id: room.id, user_id: user.id },
-    { room_id: room.id, user_id: inviteeUserId }
-  ]);
-  if (membersError) throw membersError;
-  return room.id;
+// Call helpers for the existing one-to-one conversation flow.
+// The conversation UUID is the stable LiveKit room name; do not create a second room id.
+async function joinLiveKitCall(conversationId, videoEnabled = true) {
+  if (!conversationId) throw new Error("A conversation is required to start a call.");
+
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData?.session) throw new Error("Please sign in before starting a call.");
+
+  // Ask for device permission before joining the room. The browser/Android WebView
+  // will display its normal microphone and camera permission prompts.
+  const { Room, createLocalTracks } = await import("https://esm.sh/livekit-client@2.15.6");
+  const tracks = await createLocalTracks({ audio: true, video: Boolean(videoEnabled) });
+  const room = new Room();
+
+  try {
+    const { data, error } = await db.functions.invoke("livekit-token", {
+      body: { conversation_id: conversationId }
+    });
+    if (error) throw error;
+    if (!data?.token || !data?.url) {
+      throw new Error(data?.error || "LiveKit token response missing.");
+    }
+
+    await room.connect(data.url, data.token);
+    for (const track of tracks) {
+      await room.localParticipant.publishTrack(track);
+    }
+    return room;
+  } catch (error) {
+    for (const track of tracks) track.stop();
+    await room.disconnect();
+    throw error;
+  }
 }
 
-async function joinLiveKitCall(roomId, videoEnabled = true) {
-  const { data, error } = await db.functions.invoke('livekit-token', {
-    body: { room: roomId }
-  });
-  if (error) throw error;
-  if (!data?.token || !data?.url) throw new Error(data?.error || 'LiveKit token response missing');
-  const { Room, createLocalTracks } = await import('https://esm.sh/livekit-client@2.15.6');
-  const room = new Room();
-  await room.connect(data.url, data.token);
-  const tracks = await createLocalTracks({ audio: true, video: videoEnabled });
-  for (const track of tracks) await room.localParticipant.publishTrack(track);
-  return room; // Keep this reference and call `await room.disconnect()` to leave.
+async function leaveLiveKitCall(room) {
+  if (!room) return;
+  await room.disconnect();
 }
