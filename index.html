@@ -3198,4 +3198,43 @@ html,body,main{background:#f3f7f4!important;color:#18372d!important}
 #app svg{accent-color:#075b43}
 </style>
 
+
+<!-- DANY SOCIAL — five glass action controls -->
+<div id="dany-glass-dock" class="dany-glass-dock" aria-label="دکمه‌های اصلی">
+  <button type="button" onclick="page('home')" aria-label="خانه"><span aria-hidden="true">⌂</span><small>خانه</small></button>
+  <button type="button" onclick="page('search')" aria-label="جستجو"><span aria-hidden="true">⌕</span><small>جستجو</small></button>
+  <button type="button" class="dock-create" onclick="page('createPost')" aria-label="ایجاد پست"><span aria-hidden="true">＋</span><small>پست</small></button>
+  <button type="button" onclick="page('notifications')" aria-label="اعلان‌ها"><span aria-hidden="true">♧</span><small>اعلان‌ها</small></button>
+  <button type="button" onclick="page('profile')" aria-label="پروفایل"><span aria-hidden="true">◎</span><small>پروفایل</small></button>
+</div>
+<style id="dany-pearl-glass-v16">
+:root{--ds-forest:#34383b;--ds-green:#555b60;--ds-green-2:#737b80;--ds-ink:#292d30;--ds-muted:#777d80;--ds-paper:#f4f3ef;--ds-card:rgba(255,255,255,.84);--ds-soft:#eeece6;--ds-line:rgba(125,122,112,.20);--ds-gold:#b99b69;--ds-shadow:0 10px 30px rgba(50,48,42,.055)}
+html,body,#app{min-height:100%;width:100%!important;max-width:none!important;background:#f4f3ef!important;color:#292d30!important}
+body{margin:0!important;background:linear-gradient(145deg,#f8f7f3 0%,#eeede7 100%)!important}
+main{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 calc(104px + env(safe-area-inset-bottom))!important}
+#app>div[id]:not(.hidden){width:100%!important;max-width:none!important;margin:0!important;padding:0 0 22px!important}
+#app section,#app .post,#app .preview-wrap{background:rgba(255,255,255,.88)!important;border-color:rgba(135,132,122,.18)!important;box-shadow:0 8px 26px rgba(55,53,47,.045)!important;border-radius:20px!important}
+#app h1,#app h2,#app h3,#app h4,#app h5{color:#353a3d!important}
+#app a{color:#656c70!important}
+#app button{background:rgba(255,255,255,.58)!important;color:#3f4549!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 5px 18px rgba(48,48,44,.08),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(16px) saturate(145%)!important;-webkit-backdrop-filter:blur(16px) saturate(145%)!important;border-radius:15px!important}
+#app button:hover,#app button:focus-visible{background:rgba(255,255,255,.88)!important;border-color:rgba(190,176,146,.55)!important}
+#app button.alt,#app :is(.secondary,.btn-secondary,.tab-button,.market-tabs button,.action-icon,.filter-chip,.chip,button[aria-pressed="false"]){background:rgba(255,255,255,.48)!important;color:#555b60!important;border-color:rgba(255,255,255,.86)!important}
+#app button.active,#app button[aria-current="page"],#app .selected{background:rgba(222,218,207,.72)!important;color:#34383b!important;border-color:rgba(177,164,137,.35)!important}
+#app :is(.dany-brand-header,.brand-header){background:rgba(255,255,255,.78)!important;color:#34383b!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 24px rgba(50,48,42,.05)!important}
+#app :is(.dany-brand-header,.brand-header) :is(h1,h2,h3,.dany-title){color:#34383b!important}
+#app :is(.dany-story-ring,.avatar-ring,.profile-avatar-ring){border-color:#b9b2a3!important}
+#app :is(.success,.status-success,.online){color:#68766c!important}
+#app svg{accent-color:#777b78}
+#createPost{width:100%!important;min-height:calc(100dvh - 80px)!important;padding:0!important;margin:0!important}
+#createPost .composer-card{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:calc(100dvh - 94px)!important;margin:0!important;padding:clamp(18px,4vw,36px)!important;border-radius:0!important;border:0!important;display:flex!important;flex-direction:column!important;gap:16px!important;background:rgba(255,255,255,.82)!important}
+#createPost #postText{width:100%!important;min-height:38vh!important;flex:1 1 auto!important;box-sizing:border-box!important;background:rgba(248,247,243,.82)!important;border:1px solid rgba(150,145,132,.2)!important;border-radius:18px!important;padding:18px!important;color:#292d30!important}
+#createPost #publishBtn{width:100%!important;min-height:54px!important;background:rgba(255,255,255,.72)!important;font-size:16px!important}
+.dany-glass-dock{position:fixed!important;z-index:9999!important;left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;padding:8px!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:23px!important;background:rgba(248,247,243,.62)!important;box-shadow:0 12px 34px rgba(50,48,42,.13),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(22px) saturate(160%)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important}
+.dany-glass-dock button{min-width:0!important;min-height:58px!important;margin:0!important;padding:5px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border-radius:16px!important;background:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.76)!important;color:#4b5155!important;box-shadow:0 3px 12px rgba(50,48,42,.06)!important}
+.dany-glass-dock button span{font-size:23px!important;line-height:1.05!important;font-weight:500!important}
+.dany-glass-dock button small{font-size:10px!important;line-height:1.3!important;font-weight:700!important;white-space:nowrap!important}
+.dany-glass-dock button.dock-create{background:rgba(255,255,255,.9)!important;border-color:rgba(185,155,105,.45)!important;box-shadow:0 5px 16px rgba(120,102,72,.13)!important}
+@media(min-width:760px){.dany-glass-dock{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(520px,calc(100% - 32px))!important}#createPost .composer-card{padding:32px 7vw!important}}
+@media(max-width:380px){.dany-glass-dock{left:6px!important;right:6px!important;gap:4px!important;padding:6px!important}.dany-glass-dock button small{font-size:9px!important}}
+</style>
 </body></html>
