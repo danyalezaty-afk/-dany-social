@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f5ef"><title>Dany Social</title>
+<meta name="theme-color" content="#f7f5ef"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Dany Social</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';this.onerror=function(){const m=document.getElementById('authMsg');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا فیلترشکن را بررسی و صفحه را تازه‌سازی کنید.';m.className='error';}}"></script>
 <script>
 window.addEventListener('error',function(e){const m=document.getElementById('authMsg');if(m&&e.message){m.textContent='خطای اجرای برنامه: '+e.message;m.className='error';}});
@@ -538,8 +538,9 @@ a:hover{text-decoration:underline}
 <script>
 const DANY_SUPABASE_URL="https://clnnvujgthwuprbisrpn.supabase.co";
 const DANY_SUPABASE_PUBLISHABLE_KEY="sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW";
-const db=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY);
-const exchangeDb=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"dany-exchange-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const DANY_AUTH_OPTIONS={flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true};
+const db=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY,{auth:{...DANY_AUTH_OPTIONS,storageKey:"dany-social-auth-v1"}});
+const exchangeDb=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY,{auth:{...DANY_AUTH_OPTIONS,storageKey:"dany-exchange-auth-v1"}});
 let exchangeUser=null,exchangeTraderAccount=null;
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
