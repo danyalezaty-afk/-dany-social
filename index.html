@@ -2547,9 +2547,9 @@ async function loadDanyStories(){
  danyStoriesCache=r.data||[];
  const groups=[];for(const story of danyStoriesCache){let group=groups.find(g=>g.user_id===story.user_id);if(!group){group={user_id:story.user_id,profile:story.profiles,stories:[]};groups.push(group);}group.stories.push(story);}
  const own=groups.find(g=>g.user_id===user.id);
- let html='<button class="dany-story-item" type="button" onclick="document.getElementById(\'danyStoryFile\').click()"><span class="dany-story-ring dany-story-plus">'+danyStoryAvatar(profile)+'</span><span class="dany-story-name">استوری شما</span></button>';
- html+=groups.filter(g=>g.user_id!==user.id).map(g=>'<button class="dany-story-item" type="button" onclick="openDanyStory(\''+g.stories[0].id+'\')"><span class="dany-story-ring">'+danyStoryAvatar(g.profile)+'</span><span class="dany-story-name">'+esc(g.profile?.display_name||g.profile?.username||"کاربر")+'</span></button>').join("");
- if(own)html+='<button class="dany-story-item" type="button" onclick="openDanyStory(\''+own.stories[0].id+'\')"><span class="dany-story-ring">'+danyStoryAvatar(own.profile)+'</span><span class="dany-story-name">استوری‌های من</span></button>';
+ let html='<button class="dany-story-item" type="button" aria-label="افزودن استوری" title="افزودن استوری" onclick="document.getElementById(\'danyStoryFile\').click()"><span class="dany-story-ring dany-story-plus">'+danyStoryAvatar(profile)+'</span></button>';
+ html+=groups.filter(g=>g.user_id!==user.id).map(g=>'<button class="dany-story-item" type="button" aria-label="نمایش استوری" onclick="openDanyStory(\''+g.stories[0].id+'\')"><span class="dany-story-ring">'+danyStoryAvatar(g.profile)+'</span></button>').join("");
+ if(own)html+='<button class="dany-story-item" type="button" aria-label="نمایش استوری‌های من" onclick="openDanyStory(\''+own.stories[0].id+'\')"><span class="dany-story-ring">'+danyStoryAvatar(own.profile)+'</span></button>';
  items.innerHTML=html;
 }
 async function publishDanyStory(input){
