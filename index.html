@@ -2254,10 +2254,12 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
 
 
 
-<!-- DANY SOCIAL — five glass action controls -->
+<!-- DANY SOCIAL — main glass navigation -->
 <div id="dany-glass-dock" class="dany-glass-dock" aria-label="دکمه‌های اصلی">
   <button type="button" onclick="page('home')" aria-label="خانه"><span aria-hidden="true">⌂</span><small>خانه</small></button>
   <button type="button" onclick="page('search')" aria-label="جستجو"><span aria-hidden="true">⌕</span><small>جستجو</small></button>
+  <button type="button" onclick="page('messages')" aria-label="پیام‌ها"><span aria-hidden="true">✉</span><small>پیام‌ها</small></button>
+  <button type="button" onclick="page('calls')" aria-label="تماس"><span aria-hidden="true">☎</span><small>تماس</small></button>
   <button type="button" class="dock-create" onclick="page('createPost')" aria-label="ایجاد پست"><span aria-hidden="true">＋</span><small>پست</small></button>
   <button type="button" onclick="page('notifications')" aria-label="اعلان‌ها"><span aria-hidden="true">♧</span><small>اعلان‌ها</small></button>
   <button type="button" onclick="page('profile')" aria-label="پروفایل"><span aria-hidden="true">◎</span><small>پروفایل</small></button>
