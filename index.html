@@ -895,7 +895,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <p id="chatAttachmentPreview" class="muted chat-attachment-preview">حداکثر اندازه فایل: ۲۰ مگابایت</p>
 <button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button>
 <p id="messageStatus" class="muted"></p>
-</div></section></div><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted">تماس</p><div id="callVideoGrid" class="call-grid"></div></section></section></div></main>
+</div></section></div><div id="calls" class="hidden"><section><h3>تماس‌ها</h3><p class="muted">مخاطب را انتخاب کنید؛ نیازی به بازکردن صفحه پیام‌ها نیست.</p><div id="callContacts">در حال بارگذاری مخاطبان…</div><p id="selectedCallContact" class="success"></p><div class="call-grid"><button onclick="startCall('audio')">تماس صوتی</button><button onclick="startCall('video')">تماس تصویری</button><button class="alt" onclick="hangupCall()">پایان تماس</button></div><section id="callPanel" class="hidden"><p id="callStatus" class="muted" role="status" aria-live="polite">تماس</p><div class="dany-call-controls"><button type="button" id="callMicToggle" class="alt" onclick="toggleCallMicrophone()" disabled>🎙️ میکروفون</button><button type="button" id="callCameraToggle" class="alt" onclick="toggleCallCamera()" disabled>📷 دوربین</button><button type="button" id="callHangup" onclick="hangupCall()">پایان تماس</button></div><div id="callVideoGrid" class="call-grid" aria-live="polite"></div></section></section></div></main>
 <script>
 const DANY_SUPABASE_URL="https://clnnvujgthwuprbisrpn.supabase.co";
 const DANY_SUPABASE_PUBLISHABLE_KEY="sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW";
@@ -1296,7 +1296,7 @@ async function joinCall(mode,conversationId=activeChatId){
  }
  const payload=result.data||{};if(!payload.token||!payload.url)throw Error(payload.error||"توکن تماس دریافت نشد.");
  const {Room,RoomEvent}=await import("https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm");
- const room=new Room({adaptiveStream:true,dynacast:true});activeCallRoom=room;
+ const room=new Room({adaptiveStream:true,dynacast:true});activeCallRoom=room;danyCallMicEnabled=false;danyCallCameraEnabled=false;syncCallControls();
  const updateCallStatus=()=>{
   if(activeCallRoom!==room)return;
   const remoteJoined=room.remoteParticipants.size>0;
@@ -1308,20 +1308,37 @@ async function joinCall(mode,conversationId=activeChatId){
  room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
  room.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
  room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;$("callPanel").classList.add("hidden");$("callVideoGrid").innerHTML="";});
- await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);
+ try{await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);danyCallMicEnabled=true;
  if(mode==="video"){
-  await room.localParticipant.setCameraEnabled(true);
+  await room.localParticipant.setCameraEnabled(true);danyCallCameraEnabled=true;
   for(const publication of room.localParticipant.videoTrackPublications.values()){
    if(publication.track){const el=publication.track.attach();el.muted=true;el.dataset.participant="شما";$("callVideoGrid").append(el);}
   }
  }
- updateCallStatus();
+ syncCallControls();updateCallStatus();
+ }catch(error){activeCallRoom=null;try{await room.disconnect();}catch{}syncCallControls();throw error;}
+}
+let danyCallMicEnabled=true,danyCallCameraEnabled=false;
+function syncCallControls(){
+ const mic=$("callMicToggle"),camera=$("callCameraToggle");
+ if(mic){mic.disabled=!activeCallRoom;mic.textContent=danyCallMicEnabled?"🎙️ میکروفون روشن":"🔇 میکروفون خاموش";mic.setAttribute("aria-pressed",String(danyCallMicEnabled));}
+ if(camera){camera.disabled=!activeCallRoom;camera.textContent=danyCallCameraEnabled?"📷 دوربین روشن":"🚫 دوربین خاموش";camera.setAttribute("aria-pressed",String(danyCallCameraEnabled));}
+}
+async function toggleCallMicrophone(){
+ if(!activeCallRoom)return;
+ try{await activeCallRoom.localParticipant.setMicrophoneEnabled(!danyCallMicEnabled);danyCallMicEnabled=!danyCallMicEnabled;syncCallControls();}
+ catch(e){say("callStatus","تغییر میکروفون ناموفق بود: "+(e.message||String(e)),"error");}
+}
+async function toggleCallCamera(){
+ if(!activeCallRoom)return;
+ try{await activeCallRoom.localParticipant.setCameraEnabled(!danyCallCameraEnabled);danyCallCameraEnabled=!danyCallCameraEnabled;syncCallControls();}
+ catch(e){say("callStatus","تغییر دوربین ناموفق بود: "+(e.message||String(e)),"error");}
 }
 async function hangupCall(notify=true){
- if(notify&&callSignalChannel)await callSignalChannel.send({type:"broadcast",event:"end",payload:{from:user?.id}});
- const room=activeCallRoom;activeCallRoom=null;
- if(room)await room.disconnect();
- $("callVideoGrid").innerHTML="";$("callPanel").classList.add("hidden");
+ if(notify&&callSignalChannel)try{await callSignalChannel.send({type:"broadcast",event:"end",payload:{from:user?.id}});}catch(error){console.warn("Call end signal failed",error);}
+ const room=activeCallRoom;activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;
+ if(room)try{await room.disconnect();}catch(error){console.warn("Call disconnect failed",error);}
+ $("callVideoGrid").innerHTML="";$("callPanel").classList.add("hidden");syncCallControls();
 }
 let danyChatVoiceRecorder=null,danyChatVoiceStream=null,danyChatVoiceChunks=[],danyChatVoiceTimer=null,danyChatPendingFile=null;
 function previewChatAttachment(){
@@ -3388,4 +3405,20 @@ hr{border:0;border-top:1px solid var(--dany-line)!important}
 #notifications #alerts:not(:has(.notification-item)){color:#718579;text-align:center;font-size:13px;line-height:1.8}
 @media(max-width:520px){#notifications{margin:8px auto;padding:0 8px 18px}#notifications .activity-center-head{padding:14px 12px;border-radius:15px}#notifications .activity-center-head h2{font-size:19px}#notifications .activity-center-head p{max-width:210px;font-size:11px}#notifications .activity-refresh{min-height:40px;padding:7px 10px!important;font-size:11px}#notifications #alerts .notification-item{padding:12px!important;border-radius:13px!important}#notifications #alerts .notification-text{font-size:13px}}
 </style>
-</body></html>
+<style id="dany-call-experience-v8">
+#calls{max-width:780px;margin:18px auto;padding:0 12px}
+#calls>section{background:#fffefa;border:1px solid #e3ebe1;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(27,67,43,.07)}
+#calls h3{margin:0 0 8px;color:#075b43;font-size:22px}
+#calls #callContacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:14px 0}
+#calls #callContacts button{min-height:46px;margin:0;border-radius:13px;background:#f0f7f1;color:#075b43;border:1px solid #dceade}
+#calls .call-grid:not(#callVideoGrid){display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+#calls .call-grid:not(#callVideoGrid)>button{flex:1 1 130px;min-height:46px;border-radius:13px;margin:0}
+#calls #callPanel{margin-top:16px;padding:14px;border-radius:17px;background:#f3f7f5;border:1px solid #dce8df}
+#calls .dany-call-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#calls .dany-call-controls button{flex:1 1 120px;min-height:44px;margin:0;border-radius:12px}
+#calls #callVideoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+#calls #callVideoGrid video{width:100%;max-width:none;min-height:180px;max-height:58vh;object-fit:cover;background:#12251b;border-radius:15px}
+#calls #callStatus{font-weight:700;line-height:1.7}
+#calls button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:520px){#calls{padding:0 8px}#calls>section{padding:13px;border-radius:16px}#calls #callVideoGrid video{min-height:150px}}
+</style></body></html>
