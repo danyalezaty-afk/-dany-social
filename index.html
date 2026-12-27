@@ -1307,7 +1307,7 @@ async function joinCall(mode,conversationId=activeChatId){
  room.on(RoomEvent.ParticipantDisconnected,updateCallStatus);
  room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
  room.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
- room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;$("callPanel").classList.add("hidden");$("callVideoGrid").innerHTML="";});
+ room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;$("callPanel").classList.add("hidden");$("callVideoGrid").innerHTML="";syncCallControls();});
  try{await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);danyCallMicEnabled=true;
  if(mode==="video"){
   await room.localParticipant.setCameraEnabled(true);danyCallCameraEnabled=true;
