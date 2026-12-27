@@ -3601,4 +3601,69 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 </style>
 
+
+<style id="dany-navigation-repair-v11">
+/* Mobile navigation repair: one stable bottom bar, no giant top overlay */
+:root{--ds-green:#075b43;--ds-green-2:#0b7657;--ds-mint:#edf5f0;--ds-paper:#fff;--ds-line:#dce8e1;--ds-ink:#263a31}
+html,body{scroll-padding-top:12px!important}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+#app{padding-bottom:10px!important}
+.nav-shell{
+ position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;
+ transform:none!important;width:100%!important;max-width:100%!important;min-height:0!important;
+ margin:0!important;padding:7px 9px calc(7px + env(safe-area-inset-bottom))!important;
+ z-index:1200!important;background:rgba(255,255,255,.97)!important;
+ border:0!important;border-top:1px solid var(--ds-line)!important;border-radius:15px 15px 0 0!important;
+ box-shadow:0 -4px 18px rgba(20,60,40,.10)!important;backdrop-filter:blur(14px)!important
+}
+.nav-primary{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:6px!important;max-width:620px!important;margin:0 auto!important;justify-content:initial!important}
+.nav-primary button{display:grid!important;place-items:center!important;min-width:0!important;width:100%!important;
+ height:46px!important;min-height:46px!important;padding:7px 4px!important;margin:0!important;
+ border-radius:12px!important;background:#edf5f0!important;border:1px solid #dce8e1!important;
+ color:var(--ds-green)!important;box-shadow:none!important}
+.nav-primary button svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;
+ stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.nav-primary button[aria-current="page"],.nav-primary button.active{background:var(--ds-green)!important;color:#fff!important}
+.nav-primary button:nth-child(3),.nav-primary button:nth-child(8){display:none!important}
+.nav-more{position:absolute!important;left:9px!important;right:9px!important;bottom:calc(100% + 8px)!important;
+ top:auto!important;width:auto!important;max-width:620px!important;max-height:52dvh!important;overflow:auto!important;
+ margin:0 auto!important;padding:0!important;border:1px solid var(--ds-line)!important;border-radius:15px!important;
+ background:rgba(255,255,255,.99)!important;box-shadow:0 8px 28px rgba(20,60,40,.16)!important}
+.nav-secondary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+ padding:10px!important;background:transparent!important}
+.nav-secondary.hidden{display:none!important}
+.nav-secondary button{min-width:0!important;min-height:42px!important;padding:9px 8px!important;margin:0!important;
+ border-radius:10px!important;background:#edf5f0!important;border:1px solid var(--ds-line)!important;
+ color:var(--ds-green)!important;box-shadow:none!important;font-size:13px!important}
+#auth{width:min(100% - 28px,520px)!important;margin:14px auto 22px!important;padding:18px!important;
+ border:1px solid var(--ds-line)!important;border-radius:18px!important;background:#fff!important;
+ box-shadow:0 5px 20px rgba(20,60,40,.06)!important;text-align:right!important}
+#auth h3{margin:0 0 13px!important;color:var(--ds-green)!important;font-size:22px!important}
+#auth input{width:100%!important;min-height:48px!important;margin:8px 0!important;padding:12px 14px!important;
+ border:1px solid #cbdcd1!important;border-radius:11px!important;background:#f8fbf9!important;
+ color:var(--ds-ink)!important;box-shadow:none!important}
+#auth>button{min-height:43px!important;margin:7px 4px 3px!important;padding:10px 16px!important;
+ border:1px solid var(--ds-green)!important;border-radius:11px!important;background:var(--ds-green)!important;
+ color:#fff!important;box-shadow:none!important;font-size:14px!important;font-weight:700!important}
+#auth>button.alt{background:#edf5f0!important;color:var(--ds-green)!important;border-color:var(--ds-line)!important}
+#auth .database-connection-test{border-color:var(--ds-line)!important;background:#f7faf8!important;border-radius:12px!important}
+.dany-brand-header{margin:14px auto 12px!important;width:calc(100% - 28px)!important;min-height:78px!important;
+ padding:12px 16px!important;border-radius:16px!important}
+.dany-title{font-size:clamp(25px,6vw,38px)!important;line-height:1.15!important}
+.dany-digital-clock{font-size:clamp(14px,3.5vw,19px)!important;min-width:0!important}
+.dany-story-rail{margin:10px auto 14px!important;width:calc(100% - 28px)!important}
+#feed{gap:12px!important}
+#feed .feed-post{margin:0 auto 12px!important;padding:12px!important}
+#feed .post-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#feed .post-actions button{min-width:0!important;min-height:40px!important;padding:7px 3px!important;font-size:12px!important}
+#feed .post-media-stage{max-width:100%!important;overflow:hidden!important}
+@media(min-width:700px){
+ .nav-shell{left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+ width:min(100%,760px)!important;border:1px solid var(--ds-line)!important;border-bottom:0!important}
+ .nav-more{left:12px!important;right:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.nav-shell,.nav-primary button{transition:none!important}}
+</style>
+
 </body></html>
