@@ -689,6 +689,19 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <button type="button" class="alt" onclick="loadDanyReports()">به‌روزرسانی گزارش‌ها</button>
 <div id="danyReportsSummary" class="muted">گزارش پس از ورود به حساب معاملاتی نمایش داده می‌شود.</div>
 </section>
+<section id="danyOfficeFeeAdmin" class="hidden">
+<h3>💼 مدیریت عضویت و کرایه سالانه دفاتر</h3>
+<p class="muted">سال نخست عضویت رایگان است؛ از سال دوم، کرایه پیش‌فرض سالانه هر دفتر ۱۰٬۰۰۰ افغانی می‌باشد. مالک مارکیت می‌تواند هر دفتر را به‌صورت کامل معاف کند یا کرایه آن را دریافت نماید. این مبلغ فقط حق عضویت/استفاده از مارکیت است و جواز فعالیت صرافی محسوب نمی‌شود.</p>
+<div class="post">
+<label>کرایه سالانه پیش‌فرض (افغانی)</label><input id="danyAnnualFeeAmount" type="number" min="0" step="100" value="10000">
+<label>شماره تماس مدیر مارکیت</label><input id="danyMarketManagerPhone" value="0789533333" readonly>
+<p class="muted">حساب‌های بانکی مارکیت: هنوز ثبت نشده است.</p>
+<label>یادداشت اطلاعات بانکی</label><input id="danyMarketBankNote" value="اطلاعات حساب بانکی مارکیت هنوز ثبت نشده است.">
+<button type="button" onclick="saveDanyFeeSettings()">ذخیره تنظیمات کرایه</button><p id="danyFeeSettingsMessage" class="muted"></p>
+</div>
+<h4>مدیریت کرایه و معافیت دفاتر</h4>
+<div id="danyOfficeFeeList" class="muted">در حال دریافت فهرست دفاتر…</div>
+</section>
 <section id="danySocialLinks">
 <h3>شبکه‌های اجتماعی دانی مارکیت</h3>
 <p class="muted">این پیوندها فعلاً به صفحه اصلی هر شبکه می‌روند؛ برای اتصال به صفحه رسمی مارکیت باید نشانی دقیق صفحه‌ها در تنظیمات مالک ثبت شود.</p>
@@ -1416,10 +1429,57 @@ async function loadDanyReportsV2(){
 }
 
 async function initDanyMarketModules(){
- if(!exchangeUser){danyMarketMsg("danyOfficeAuthHint","برای ثبت دفتر و استفاده از امکانات اختصاصی، ابتدا وارد حساب معاملاتی شوید.",true);return;}
+ const ownerCheck=await db.rpc("is_dany_admin");
+ const feePanel=$("danyOfficeFeeAdmin");
+ if(feePanel){feePanel.classList.toggle("hidden",ownerCheck.error||ownerCheck.data!==true);if(!ownerCheck.error&&ownerCheck.data===true)await loadDanyOfficeFeeAdmin();}
+ const exchangeAdmin=exchangeUser?await exchangeDb.rpc("is_dany_admin"):{data:false,error:null};
+ $("danyClosureAdmin")?.classList.toggle("hidden",exchangeAdmin.error||exchangeAdmin.data!==true);
+ if(!exchangeUser){danyMarketMsg("danyOfficeAuthHint","برای ثبت دفتر و امکانات اختصاصی، ابتدا وارد حساب معاملاتی شوید.",true);return;}
  danyMarketMsg("danyOfficeAuthHint","حساب معاملاتی وارد شده است: "+(exchangeUser.email||"حساب تأییدشده"));
- const admin=await exchangeDb.rpc("is_dany_admin");$("danyClosureAdmin")?.classList.toggle("hidden",admin.error||admin.data!==true);
  await Promise.all([loadDanyOffices(),loadDanyRelationsV2(),loadDanyTransactionsV2(),loadDanyClosures(),loadDanyNewsV2(),loadDanyReportsV2()]);
+}
+async function loadDanyOfficeFeeAdmin(){
+ const box=$("danyOfficeFeeList");if(!box)return;
+ const admin=await db.rpc("is_dany_admin");if(admin.error||admin.data!==true){box.textContent="دسترسی مالک تأیید نشد.";return;}
+ const settings=await db.from("exchange_market_settings").select("*").eq("id",true).single();
+ if(settings.error){box.textContent="دریافت تنظیمات ناموفق: "+settings.error.message;return;}
+ $("danyAnnualFeeAmount").value=settings.data.annual_fee_afn;
+ $("danyMarketManagerPhone").value=settings.data.manager_phone||"0789533333";
+ $("danyMarketBankNote").value=settings.data.bank_details_note||"اطلاعات حساب بانکی مارکیت هنوز ثبت نشده است.";
+ const offices=await db.from("exchange_offices").select("id,office_name,province,district,created_at,verification_status").order("created_at",{ascending:true}).limit(300);
+ if(offices.error){box.textContent="دریافت دفاتر ناموفق: "+offices.error.message;return;}
+ box.innerHTML="";
+ if(!(offices.data||[]).length){box.textContent="هنوز دفتری ثبت نشده است.";return;}
+ const fee=Number(settings.data.annual_fee_afn)||10000;
+ for(const office of offices.data){
+  const initialDue=new Date(new Date(office.created_at).getTime());initialDue.setFullYear(initialDue.getFullYear()+1);
+  let fr=await db.from("exchange_office_fees").select("*").eq("office_id",office.id).maybeSingle();
+  if(!fr.data&&!fr.error){const ins=await db.from("exchange_office_fees").insert({office_id:office.id,annual_fee_afn:fee,first_year_free:true,next_due_date:initialDue.toISOString(),updated_by:user.id}).select("*").single();if(!ins.error)fr={data:ins.data,error:null};else fr={data:null,error:ins.error};}
+  if(fr.error){const warn=document.createElement("p");warn.className="error";warn.textContent=office.office_name+": "+fr.error.message;box.append(warn);continue;}
+  const x=fr.data;const card=document.createElement("article");card.className="post";
+  const title=document.createElement("b");title.textContent=office.office_name+" · "+office.province+" · "+office.district;card.append(title);
+  const status=document.createElement("p");status.className="muted";const due=x.next_due_date?new Date(x.next_due_date):initialDue;const state=x.exempt?"معاف از پرداخت":(Date.now()<due.getTime()?"سال نخست/مهلت پرداخت":"سررسید گذشته");status.textContent="وضعیت: "+state+" · مبلغ سالانه: "+Number(x.annual_fee_afn||fee).toLocaleString("fa-AF")+" افغانی · سررسید: "+due.toLocaleDateString("fa-AF");card.append(status);
+  const exemptLabel=document.createElement("label");exemptLabel.textContent="معافیت کامل این دفتر";const exempt=document.createElement("input");exempt.type="checkbox";exempt.checked=!!x.exempt;exemptLabel.prepend(exempt);card.append(exemptLabel);
+  const reason=document.createElement("input");reason.placeholder="دلیل معافیت / توضیح مالک";reason.value=x.exemption_reason||"";card.append(reason);
+  const save=document.createElement("button");save.type="button";save.textContent="ذخیره تصمیم مالک";save.onclick=async()=>{const r=await db.from("exchange_office_fees").update({exempt:exempt.checked,exemption_reason:reason.value.trim(),annual_fee_afn:fee,updated_by:user.id,updated_at:new Date().toISOString()}).eq("office_id",office.id);if(r.error)return alert("ذخیره نشد: "+r.error.message);alert("تصمیم مالک ثبت شد.");await loadDanyOfficeFeeAdmin();};card.append(save);
+  const payTitle=document.createElement("h4");payTitle.textContent="ثبت پرداخت کرایه";card.append(payTitle);
+  const amount=document.createElement("input");amount.type="number";amount.min="1";amount.value=String(x.annual_fee_afn||fee);amount.placeholder="مبلغ پرداخت‌شده به افغانی";card.append(amount);
+  const method=document.createElement("select");[["cash","نقدی"],["bank_transfer","حواله بانکی"],["other","روش دیگر"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;method.append(o);});card.append(method);
+  const reference=document.createElement("input");reference.placeholder="شماره رسید / پیگیری (اختیاری)";card.append(reference);
+  const note=document.createElement("input");note.placeholder="یادداشت پرداخت (اختیاری)";card.append(note);
+  const pay=document.createElement("button");pay.type="button";pay.textContent="ثبت پرداخت دریافت‌شده";pay.onclick=async()=>{const n=Number(amount.value);if(!Number.isInteger(n)||n<=0)return alert("مبلغ معتبر به افغانی وارد کنید.");const p=await db.from("exchange_office_fee_payments").insert({office_id:office.id,amount_afn:n,payment_method:method.value,payment_reference:reference.value.trim(),recorded_by:user.id,note:note.value.trim()});if(p.error)return alert("ثبت پرداخت ناموفق: "+p.error.message);let next=new Date(x.next_due_date||initialDue);const now=new Date();if(next<now)next=now;next.setFullYear(next.getFullYear()+1);const u=await db.from("exchange_office_fees").update({last_paid_at:new Date().toISOString(),last_paid_amount_afn:n,payment_reference:reference.value.trim(),next_due_date:next.toISOString(),updated_by:user.id,updated_at:new Date().toISOString()}).eq("office_id",office.id);if(u.error)return alert("پرداخت ثبت شد، اما به‌روزرسانی سررسید ناموفق بود: "+u.error.message);alert("پرداخت ثبت و سررسید بعدی به‌روزرسانی شد.");await loadDanyOfficeFeeAdmin();};card.append(pay);
+  const history=document.createElement("button");history.className="alt";history.type="button";history.textContent="نمایش سوابق پرداخت";history.onclick=async()=>{const h=await db.from("exchange_office_fee_payments").select("amount_afn,paid_at,payment_method,payment_reference,note").eq("office_id",office.id).order("paid_at",{ascending:false}).limit(20);if(h.error)return alert(h.error.message);alert((h.data||[]).map(z=>Number(z.amount_afn).toLocaleString("fa-AF")+" افغانی · "+new Date(z.paid_at).toLocaleDateString("fa-AF")+" · "+z.payment_method+" · "+(z.payment_reference||"بدون رسید")).join("\n")||"سابقه پرداختی ثبت نشده است.");};card.append(history);
+  box.append(card);
+ }
+}
+async function saveDanyFeeSettings(){
+ const admin=await db.rpc("is_dany_admin");if(admin.error||admin.data!==true)return danyMarketMsg("danyFeeSettingsMessage","فقط مالک مارکیت اجازه تغییر تنظیمات را دارد.",true);
+ const amount=Number($("danyAnnualFeeAmount").value),note=$("danyMarketBankNote").value.trim();
+ if(!Number.isInteger(amount)||amount<0)return danyMarketMsg("danyFeeSettingsMessage","مبلغ سالانه باید عدد صحیح صفر یا بیشتر باشد.",true);
+ const r=await db.from("exchange_market_settings").update({annual_fee_afn:amount,manager_phone:"0789533333",bank_details_note:note,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",true);
+ if(r.error)return danyMarketMsg("danyFeeSettingsMessage","ذخیره تنظیمات ناموفق: "+r.error.message,true);
+ danyMarketMsg("danyFeeSettingsMessage","تنظیمات کرایه ذخیره شد.");
+ await loadDanyOfficeFeeAdmin();
 }
 
 async function initExchangeDesk(){const admin=await db.rpc("is_dany_admin");const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",admin.error||admin.data!==true);if(!admin.error&&admin.data===true){loadAdminExchangeCompanies();loadAdminExchangeUnions();loadAdminManagerAccounts();}}const s=await exchangeDb.auth.getSession();exchangeUser=s.data.session?.user||null;if(exchangeUser)await refreshExchangeAccount();else{ $("fxPrivateTerminal").classList.add("hidden");$("fxExchangeAuthBox").classList.remove("hidden");$("fxExchangeApplication").classList.add("hidden");$("fxExchangeLogout").classList.add("hidden");$("fxExchangeAccountStatus").textContent="برای ورود به اتاق اختصاصی، حساب معاملاتی مستقل بسازید یا وارد شوید.";}}
