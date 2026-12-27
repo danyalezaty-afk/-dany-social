@@ -175,6 +175,42 @@ a:hover{text-decoration:underline}
 @media(max-width:760px){#calls .nova-call-page{min-height:calc(100dvh - 125px);padding:10px;border-radius:20px}.nova-call-layout{grid-template-columns:1fr;min-height:0}.nova-call-side{order:2}.nova-call-contacts{display:flex;flex-wrap:wrap;max-height:150px}.nova-call-contacts button{width:auto;flex:1 1 130px}.nova-call-video-grid{min-height:280px}.nova-call-controls{gap:10px}.nova-call-start-group{order:2;width:100%}.nova-call-start{flex:1}.nova-call-end{order:3;flex:1}.nova-call-control-group{order:1}}
 @media(max-width:390px){.nova-call-live{font-size:10px;padding:7px 9px}.nova-call-brand strong{font-size:15px}.nova-call-control{width:57px}.nova-call-start{padding-inline:10px!important;font-size:12px!important}}
 </style>
+<style id="dany-tradesocial-ui">
+#marketplace{display:grid;gap:16px;padding-bottom:18px}
+#marketplace .trade-hero{position:relative;overflow:hidden;padding:clamp(22px,5vw,38px);background:linear-gradient(130deg,#102b36,#123b49 52%,#1c3152);border:1px solid rgba(45,212,191,.22);color:#f0fdfa}
+#marketplace .trade-hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(94,234,212,.17);border-radius:50%;inset-inline-end:-65px;top:-105px;box-shadow:0 0 0 24px rgba(94,234,212,.035),0 0 0 50px rgba(94,234,212,.025)}
+#marketplace .trade-eyebrow{display:block;color:#5eead4;font-size:10px;font-weight:900;letter-spacing:2px}
+#marketplace .trade-hero h2{margin:8px 0;font-size:clamp(28px,6vw,42px);color:#fff}
+#marketplace .trade-hero p{margin:0;color:#cbd5e1}
+#marketplace .trade-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+#marketplace .trade-stats span{padding:8px 11px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.06);font-size:11px;color:#e2e8f0}
+#marketplace .trade-stats b{color:#5eead4;margin-inline-end:5px}
+#marketplace .trade-form,#marketplace .trade-catalog{padding:clamp(16px,3vw,24px);border-radius:22px}
+#marketplace .trade-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+#marketplace .trade-section-title h3{margin:3px 0 0}
+#marketplace .trade-tag{padding:6px 10px;border:1px solid rgba(20,184,166,.25);border-radius:30px;background:rgba(20,184,166,.08);color:#0d9488;font-size:11px;font-weight:800}
+#marketplace .trade-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+#marketplace .trade-field-wide{grid-column:1/-1}
+#marketplace .trade-form textarea{min-height:90px}
+#marketplace #marketPublishBtn{width:100%;margin-top:10px;background:linear-gradient(120deg,#0f766e,#0891b2)}
+#marketplace .trade-note{margin:12px 0 0;color:var(--nova-muted);font-size:12px}
+#marketplace #marketSearch{margin:0 0 15px}
+#marketplace .trade-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:13px}
+#marketplace .trade-product-card{min-width:0;overflow:hidden;border:1px solid var(--nova-border);border-radius:18px;background:var(--nova-input)}
+#marketplace .trade-product-image{height:175px;overflow:hidden;background:rgba(20,184,166,.08)}
+#marketplace .trade-product-image img{width:100%;height:100%;object-fit:cover;display:block}
+#marketplace .trade-product-body{padding:15px}
+#marketplace .trade-product-label{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#0d9488}
+#marketplace .trade-product-body h4{margin:5px 0 8px;font-size:17px}
+#marketplace .trade-product-price{display:block;margin:8px 0;color:#0d9488;font-size:17px}
+#marketplace .trade-product-body p{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+#marketplace .trade-product-meta{display:grid;gap:6px;margin-top:12px;padding:11px;border-radius:12px;background:rgba(20,184,166,.07);font-size:12px;color:var(--nova-muted)}
+#marketplace .trade-seller{padding-top:10px;border-top:1px solid var(--nova-border);color:var(--nova-muted)}
+#dany-glass-dock{width:min(calc(100% - 14px),590px);gap:2px}
+#dany-glass-dock button{padding-inline:2px!important}
+#dany-glass-dock button small{font-size:9px}
+@media(max-width:430px){#marketplace .trade-form-grid{grid-template-columns:1fr}#marketplace .trade-field-wide{grid-column:auto}#dany-glass-dock button span{font-size:21px}#dany-glass-dock button small{font-size:8px}}
+</style>
 </head>
 <body><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
 <section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
@@ -467,15 +503,15 @@ a:hover{text-decoration:underline}
 <button id="submitMiniAppBtn" type="button" onclick="submitMiniApp()">ارسال برای بررسی</button><p id="miniAppSubmitMsg" class="muted"></p>
 </section></div>
 <div id="marketplace" class="hidden">
-<section><h2>بازار کالا</h2><p class="muted">آگهی‌ها و درخواست‌ها در این بخش نمایش داده می‌شوند. پرداخت آنلاین در این نسخه فعال نیست.</p>
-<h3>ثبت آگهی کالا</h3><label for="marketTitle">نام کالا</label><input id="marketTitle" maxlength="100" placeholder="نام کالا">
-<label for="marketDescription">توضیحات</label><textarea id="marketDescription" maxlength="2000" placeholder="توضیحات کالا"></textarea>
-<label for="marketPrice">قیمت پیشنهادی</label><input id="marketPrice" type="number" min="0" step="0.01" placeholder="قیمت">
-<label for="marketCurrency">واحد پول</label><select id="marketCurrency"><option value="AFN">AFN — افغانی</option><option value="USD">USD — دالر</option><option value="EUR">EUR — یورو</option></select>
-<label for="marketImage">عکس کالا (اختیاری)</label><input id="marketImage" type="file" accept="image/jpeg,image/png,image/webp">
-<button id="marketPublishBtn" type="button" onclick="createMarketProduct()">ثبت آگهی</button><p id="marketMsg" class="muted"></p></section>
-<section><h3>آگهی‌های فعال</h3><div id="marketProducts">در حال دریافت کالاها…</div></section>
-<section><h3>درخواست‌های من</h3><div id="myMarketOrders">در حال دریافت سفارش‌ها…</div></section>
+<section class="trade-hero"><div class="trade-eyebrow">DANY SOCIAL · TRADE</div><h2>TradeSocial</h2><p>بازار معرفی محصولات، تأمین‌کنندگان و فرصت‌های صادراتی</p><div class="trade-stats"><span><b>01</b> معرفی محصول</span><span><b>02</b> اطلاعات عمده</span><span><b>03</b> مقصد صادرات</span></div></section>
+<section class="trade-form"><div class="trade-section-title"><div><span class="trade-eyebrow">SELLER STUDIO</span><h3>معرفی محصول تجاری</h3></div><span class="trade-tag">رایگان · بدون پرداخت</span></div>
+<div class="trade-form-grid"><div><label for="marketTitle">نام محصول</label><input id="marketTitle" maxlength="100" placeholder="مثلاً زعفران هرات"></div><div><label for="marketPrice">قیمت عمدهٔ هر واحد</label><input id="marketPrice" type="number" min="0" step="0.01" placeholder="قیمت اعلامی"></div>
+<div><label for="marketCurrency">واحد پول</label><select id="marketCurrency"><option value="USD">USD — دالر</option><option value="AFN">AFN — افغانی</option><option value="EUR">EUR — یورو</option></select></div><div><label for="marketMinOrder">حداقل مقدار سفارش (اطلاعاتی)</label><input id="marketMinOrder" maxlength="80" placeholder="مثلاً ۱۰ کیلوگرام"></div>
+<div class="trade-field-wide"><label for="marketDestination">مقصدهای صادراتی</label><input id="marketDestination" maxlength="160" placeholder="مثلاً افغانستان، امارات، هند"></div>
+<div class="trade-field-wide"><label for="marketDescription">مشخصات و توضیحات محصول</label><textarea id="marketDescription" maxlength="1800" placeholder="کیفیت، بسته‌بندی، محل تولید و اطلاعات محصول…"></textarea></div>
+<div class="trade-field-wide"><label for="marketImage">تصویر محصول</label><input id="marketImage" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
+<button id="marketPublishBtn" type="button" onclick="createMarketProduct()">انتشار معرفی محصول</button><p id="marketMsg" class="muted" aria-live="polite"></p><p class="trade-note">این صفحه فقط برای معرفی و مشاهدهٔ محصولات است؛ پرداخت، کیف پول، کمیسیون و خرید آنلاین در آن فعال نیست.</p></section>
+<section class="trade-catalog"><div class="trade-section-title"><div><span class="trade-eyebrow">GLOBAL CATALOG</span><h3>محصولات معرفی‌شده</h3></div><span class="trade-tag">فهرست عمومی</span></div><input id="marketSearch" type="search" placeholder="جستجوی محصول یا مقصد…" oninput="filterTradeProducts()"><div id="marketProducts" class="trade-products">در حال دریافت محصولات…</div></section>
 </div>
 <div id="notifications" class="hidden"><section class="activity-center-head"><div><span class="activity-kicker">DANY SOCIAL</span><h2>مرکز اعلان‌ها</h2><p>تازه‌ترین واکنش‌ها و فعالیت‌های حساب شما</p></div><button type="button" class="activity-refresh" onclick="loadNotifications()">به‌روزرسانی</button></section><div id="alerts" aria-live="polite"></div></div><div id="messages" class="hidden">
 <section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
@@ -1693,8 +1729,60 @@ document.addEventListener("visibilitychange",()=>{
  }
 });
 
-async function createMarketProduct(){const btn=$("marketPublishBtn"),title=$("marketTitle").value.trim(),description=$("marketDescription").value.trim(),price=Number($("marketPrice").value),currency=$("marketCurrency").value,file=$("marketImage").files[0];if(title.length<2)return say("marketMsg","نام کالا باید حداقل ۲ نویسه باشد.","error");if(!Number.isFinite(price)||price<=0)return say("marketMsg","قیمت معتبر وارد کنید.","error");btn.disabled=true;say("marketMsg","در حال ثبت کالا…");try{let image_url=null;if(file){if(!file.type.startsWith("image/"))throw Error("فقط فایل تصویری انتخاب کنید.");image_url=await upload("posts-media",file,10*1024*1024);}const r=await db.from("marketplace_products").insert({seller_id:user.id,title,description,price,currency,image_url,status:"active"});if(r.error)throw r.error;$("marketTitle").value="";$("marketDescription").value="";$("marketPrice").value="";$("marketImage").value="";say("marketMsg","کالا با موفقیت ثبت شد.","success");await loadMarketProducts();}catch(e){say("marketMsg","ثبت کالا ناموفق بود: "+(e.message||String(e)),"error");}finally{btn.disabled=false;}}
-async function loadMarketProducts(){const box=$("marketProducts");box.textContent="در حال دریافت کالاها…";const r=await db.from("marketplace_products").select("id,seller_id,title,description,price,currency,image_url,status,created_at,profiles!marketplace_products_seller_id_fkey(username,display_name)").eq("status","active").order("created_at",{ascending:false}).limit(60);if(r.error){box.textContent="خطا در دریافت کالاها: "+r.error.message;return;}box.innerHTML="";for(const p of r.data||[]){const card=document.createElement("article");card.className="post";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.title;card.append(img);}const h=document.createElement("h4");h.textContent=p.title;card.append(h);const d=document.createElement("p");d.textContent=p.description||"بدون توضیح";card.append(d);const price=document.createElement("b");price.textContent=Number(p.price).toLocaleString()+" "+p.currency;card.append(price);const seller=document.createElement("p");seller.className="muted";seller.textContent="فروشنده: "+(p.profiles?.display_name||p.profiles?.username||"کاربر");card.append(seller);if(p.seller_id!==user.id){const b=document.createElement("button");b.textContent="درخواست خرید";b.onclick=()=>requestMarketOrder(p);card.append(b);}else{const b=document.createElement("button");b.className="alt";b.textContent="حذف آگهی";b.onclick=()=>deleteMarketProduct(p.id);card.append(b);}box.append(card);}if(!(r.data||[]).length)box.textContent="هنوز کالای فعالی ثبت نشده است.";}
+function tradeMetadata(description){
+ const prefix="DANYTRADE_META:";
+ if(!String(description||"").startsWith(prefix))return {description:description||"",minimumOrder:"",destination:""};
+ const line=String(description).slice(prefix.length).split("\n",1)[0];
+ try{return JSON.parse(decodeURIComponent(line));}catch{return {description:String(description).slice(prefix.length),minimumOrder:"",destination:""};}
+}
+function filterTradeProducts(){
+ const q=($("marketSearch")?.value||"").trim().toLocaleLowerCase();
+ document.querySelectorAll("#marketProducts .trade-product-card").forEach(card=>{
+  card.classList.toggle("hidden",!!q&&!card.dataset.search.includes(q));
+ });
+}
+async function createMarketProduct(){
+ const btn=$("marketPublishBtn"),title=$("marketTitle").value.trim(),description=$("marketDescription").value.trim(),price=Number($("marketPrice").value),currency=$("marketCurrency").value,file=$("marketImage").files[0],minimumOrder=$("marketMinOrder").value.trim(),destination=$("marketDestination").value.trim();
+ if(title.length<2)return say("marketMsg","نام محصول باید حداقل ۲ نویسه باشد.","error");
+ if(!Number.isFinite(price)||price<=0)return say("marketMsg","قیمت اعلامی معتبر وارد کنید.","error");
+ if(!minimumOrder)return say("marketMsg","حداقل مقدار سفارش را مشخص کنید.","error");
+ if(!destination)return say("marketMsg","مقصد یا بازار هدف را وارد کنید.","error");
+ btn.disabled=true;say("marketMsg","در حال انتشار معرفی محصول…");
+ try{
+  let image_url=null;
+  if(file){if(!file.type.startsWith("image/"))throw Error("فقط فایل تصویری انتخاب کنید.");image_url=await upload("posts-media",file,10*1024*1024);}
+  const packed="DANYTRADE_META:"+encodeURIComponent(JSON.stringify({description,minimumOrder,destination}))+"\n";
+  const r=await db.from("marketplace_products").insert({seller_id:user.id,title,description:packed,price,currency,image_url,status:"active"});
+  if(r.error)throw r.error;
+  ["marketTitle","marketDescription","marketPrice","marketMinOrder","marketDestination","marketImage"].forEach(id=>$(id).value="");
+  say("marketMsg","معرفی محصول منتشر شد.","success");await loadMarketProducts();
+ }catch(e){say("marketMsg","انتشار ناموفق بود: "+(e.message||String(e)),"error");}
+ finally{btn.disabled=false;}
+}
+async function loadMarketProducts(){
+ const box=$("marketProducts");box.textContent="در حال دریافت محصولات…";
+ const r=await db.from("marketplace_products").select("id,seller_id,title,description,price,currency,image_url,status,created_at,profiles!marketplace_products_seller_id_fkey(username,display_name)").eq("status","active").order("created_at",{ascending:false}).limit(60);
+ if(r.error){box.textContent="خطا در دریافت محصولات: "+r.error.message;return;}
+ box.innerHTML="";
+ for(const p of r.data||[]){
+  const meta=tradeMetadata(p.description),card=document.createElement("article");card.className="trade-product-card";
+  card.dataset.search=[p.title,meta.destination,meta.description,p.profiles?.display_name,p.profiles?.username].join(" ").toLocaleLowerCase();
+  if(p.image_url){const media=document.createElement("div");media.className="trade-product-image";const img=document.createElement("img");img.src=p.image_url;img.alt=p.title;img.loading="lazy";media.append(img);card.append(media);}
+  const body=document.createElement("div");body.className="trade-product-body";
+  const tag=document.createElement("span");tag.className="trade-product-label";tag.textContent="PRODUCT LISTING";body.append(tag);
+  const h=document.createElement("h4");h.textContent=p.title;body.append(h);
+  const price=document.createElement("strong");price.className="trade-product-price";price.textContent=Number(p.price).toLocaleString()+" "+p.currency+" / واحد";body.append(price);
+  const details=document.createElement("p");details.textContent=meta.description||"مشخصات بیشتری از سوی معرفی‌کننده ثبت نشده است.";body.append(details);
+  const metaGrid=document.createElement("div");metaGrid.className="trade-product-meta";
+  const min=document.createElement("span");min.textContent="حداقل مقدار: "+(meta.minimumOrder||"اعلام نشده");
+  const dest=document.createElement("span");dest.textContent="مقصد: "+(meta.destination||"اعلام نشده");
+  metaGrid.append(min,dest);body.append(metaGrid);
+  const seller=document.createElement("p");seller.className="trade-seller";seller.textContent="معرفی‌کننده: "+(p.profiles?.display_name||p.profiles?.username||"کاربر");body.append(seller);
+  card.append(body);box.append(card);
+ }
+ if(!(r.data||[]).length)box.textContent="هنوز محصولی معرفی نشده است.";
+ filterTradeProducts();
+}
 async function createMarketOrderAlert(recipientId,type,orderId){const n=await db.from("notifications").insert({recipient_id:recipientId,actor_id:user.id,type,order_id:orderId});if(n.error)console.warn("اعلان سفارش ثبت نشد:",n.error.message);}
 async function requestMarketOrder(p){if(!confirm("برای این کالا درخواست خرید ثبت شود؟ پرداختی انجام نخواهد شد."))return;try{const r=await db.from("marketplace_orders").insert({buyer_id:user.id,seller_id:p.seller_id,product_id:p.id,quantity:1,agreed_price:p.price,currency:p.currency,status:"requested"}).select("id").single();if(r.error)throw r.error;await createMarketOrderAlert(p.seller_id,"market_order_requested",r.data.id);alert("درخواست خرید ثبت شد و اعلان برای فروشنده ارسال شد.");await loadMyMarketOrders();}catch(e){alert("ثبت سفارش ناموفق بود: "+(e.message||String(e)));}}
 async function deleteMarketProduct(id){if(!confirm("آگهی حذف شود؟"))return;const r=await db.from("marketplace_products").update({status:"hidden"}).eq("id",id).eq("seller_id",user.id);if(r.error)return alert("حذف آگهی ناموفق بود: "+r.error.message);await loadMarketProducts();}
@@ -2052,6 +2140,7 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
   <button type="button" class="dock-create" onclick="page('createPost')" aria-label="ایجاد پست"><span aria-hidden="true">＋</span><small>پست</small></button>
   <button type="button" onclick="page('notifications')" aria-label="اعلان‌ها"><span aria-hidden="true">♧</span><small>اعلان‌ها</small></button>
   <button type="button" onclick="page('profile')" aria-label="پروفایل"><span aria-hidden="true">◎</span><small>پروفایل</small></button>
+  <button type="button" onclick="page('marketplace')" aria-label="بازار"><span aria-hidden="true">◇</span><small>بازار</small></button>
 </div>
 
 </body></html>
