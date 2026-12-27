@@ -103,14 +103,19 @@ jobs:
               "android.permission.MODIFY_AUDIO_SETTINGS",
               "android.permission.POST_NOTIFICATIONS",
           ]
-          closing = manifest.find(">")
-          if closing < 0:
-              raise SystemExit("Invalid AndroidManifest.xml")
+          root_start = manifest.find("<manifest")
+          if root_start < 0:
+              raise SystemExit("Invalid AndroidManifest.xml: manifest root not found")
+          insert_at = manifest.find(">", root_start)
+          if insert_at < 0:
+              raise SystemExit("Invalid AndroidManifest.xml: manifest root is incomplete")
+          insert_at += 1
+          additions = []
           for permission in permissions:
-              tag = f'<uses-permission android:name="{permission}" />'
-              if permission not in manifest:
-                  manifest = manifest[:closing + 1] + "\n    " + tag + manifest[closing + 1:]
-                  closing = manifest.find(">", closing + len(tag) + 6)
+              if f'android:name="{permission}"' not in manifest:
+                  additions.append(f'    <uses-permission android:name="{permission}" />')
+          if additions:
+              manifest = manifest[:insert_at] + "\n" + "\n".join(additions) + manifest[insert_at:]
           path.write_text(manifest)
           print("Android camera and microphone permissions configured.")
           PY
