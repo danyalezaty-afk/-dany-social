@@ -497,7 +497,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 </section>
 
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
-<button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><div class="database-connection-test"><button id="databaseConnectionTest" type="button" class="alt" onclick="testGlobalDatabaseConnection()">آزمایش اتصال پایگاه دادهٔ جهانی</button><p id="databaseConnectionStatus" class="muted" role="status">برای بررسی اتصال اینترنت و دیتابیس، این دکمه را بزنید.</p></div><button class="alt" onclick="openIndependentExchange()">ورود به دانی مارکیت</button><p class="muted"><button type="button" class="alt" onclick="page('privacyPolicy')">سیاست حفظ حریم خصوصی / Privacy Policy</button></p><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
+<button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><p class="muted"><button type="button" class="alt" onclick="page('privacyPolicy')">سیاست حفظ حریم خصوصی / Privacy Policy</button></p><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
 <section id="privacyPolicy" class="hidden" aria-labelledby="privacyPolicyTitle">
   <h2 id="privacyPolicyTitle">سیاست حفظ حریم خصوصی Dany Social</h2>
   <p class="muted">تاریخ اجرا: ۲۷ دسامبر ۲۰۲۶ · نسخه ۱٫۰</p>
@@ -812,22 +812,6 @@ const DANY_SUPABASE_URL="https://clnnvujgthwuprbisrpn.supabase.co";
 const DANY_SUPABASE_PUBLISHABLE_KEY="sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW";
 const db=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY);
 const exchangeDb=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"dany-exchange-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-async function testGlobalDatabaseConnection(){
- const button=$("databaseConnectionTest"),status=$("databaseConnectionStatus");
- if(!button||!status)return;
- if(!navigator.onLine){status.textContent="اینترنت گوشی قطع است؛ پس از وصل‌شدن دوباره آزمایش کنید.";status.className="error";return;}
- button.disabled=true;status.textContent="در حال آزمایش اتصال امن به Supabase…";status.className="muted";
- const started=Date.now();
- try{
-  const response=await fetch(DANY_SUPABASE_URL+"/rest/v1/profiles?select=id&limit=1",{method:"GET",headers:{apikey:DANY_SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+DANY_SUPABASE_PUBLISHABLE_KEY,Accept:"application/json"},cache:"no-store"});
-  if(!response.ok){const detail=await response.text().catch(()=>"");throw new Error("HTTP "+response.status+(detail?" — "+detail.slice(0,160):""));}
-  await response.json();
-  status.textContent="اتصال جهانی برقرار است؛ API دیتابیس پاسخ داد. زمان پاسخ: "+(Date.now()-started)+" میلی‌ثانیه.";
-  status.className="success";
- }catch(error){status.textContent="اتصال برقرار نشد: "+(error.message||String(error))+". اینترنت، محدودیت شبکه یا تنظیمات Data API را بررسی کنید.";
-  status.className="error";
- }finally{button.disabled=false;}
-}
 let exchangeUser=null,exchangeTraderAccount=null;
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
