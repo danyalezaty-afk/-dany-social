@@ -387,8 +387,28 @@ body.dark-theme h1,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4,body
 body.dark-theme .alt,body.dark-theme button.alt{background:transparent!important;color:#dcecff!important;border-color:#52677a!important}
 body.dark-theme .comment{border-color:#3b4b5b!important}
 
+
+/* Unified dark-pistachio 3D visual theme */
+:root{color-scheme:dark}
+body,body.dark-theme{background:#17251b!important;color:#edf4e8!important}
+body main,body.dark-theme main{background:#17251b!important;color:#edf4e8!important}
+.dany-3d-title{font-weight:950!important;letter-spacing:.5px;color:#d9edc7!important;text-shadow:0 1px 0 #a9c48d,0 2px 0 #819e69,0 3px 0 #5e784a,0 5px 8px rgba(0,0,0,.65)!important;transform:perspective(220px) rotateX(4deg)}
+body.dark-theme section,body.dark-theme .post,body.dark-theme .profile-hero,body.dark-theme .profile-edit-card,body.dark-theme .profile-connections-card,body.dark-theme .profile-posts-section,body.dark-theme .trending-tag,body.dark-theme .trending-post,body.dark-theme .nav-more,body.dark-theme .nav-secondary,body.dark-theme .fx-calculator,body.dark-theme .fx-field,body.dark-theme .rate-sticker,body.dark-theme .preview-wrap,body.dark-theme .comment,body.dark-theme .call-grid video{background:linear-gradient(145deg,#354d36 0%,#263b2a 55%,#1d3022 100%)!important;color:#f0f6e9!important;border:1px solid #829c70!important;border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(231,247,214,.18),0 4px 0 #101d14,0 7px 13px rgba(0,0,0,.35)!important}
+body.dark-theme .nav-shell{background:#1b2b1e!important;border-bottom:1px solid #829c70!important;box-shadow:0 4px 0 #101d14,0 7px 14px rgba(0,0,0,.35)!important}
+body.dark-theme button,body.dark-theme .nav button,body.dark-theme .nav-primary button,body.dark-theme .theme-toggle-2d{background:linear-gradient(180deg,#58734d,#354d36 58%,#263b2a)!important;color:#f2f7e9!important;border:1px solid #a2bd8a!important;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 0 #142117,0 5px 8px rgba(0,0,0,.32)!important;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+body.dark-theme button:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.3),0 1px 0 #142117!important}
+body.dark-theme input,body.dark-theme textarea,body.dark-theme select{background:linear-gradient(180deg,#1c2d20,#263b2a)!important;color:#f3f7ec!important;border:1px solid #8ca579!important;border-radius:9px!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.38)!important}
+body.dark-theme input::placeholder,body.dark-theme textarea::placeholder{color:#c0d0b5!important}
+body.dark-theme h1,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4,body.dark-theme .profile-title h2,body.dark-theme label{color:#e2f0d4!important;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+body.dark-theme .muted,body.dark-theme .profile-stat span,body.dark-theme .rate-sticker-unit,body.dark-theme .rate-sticker-source{color:#c4d5b8!important}
+body.dark-theme .profile-badge,body.dark-theme .profile-posts-count{background:#405b3b!important;color:#e8f3dc!important;border:1px solid #91a97c!important}
+body.dark-theme .avatar,body.dark-theme img,body.dark-theme video{border-color:#91a97c}
+body.dark-theme svg{stroke:currentColor}
+body.dark-theme .comment{border-color:#829c70!important}
+body.dark-theme .theme-control-wrap{margin-top:10px}
+
 </style></head>
-<body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
+<body class="dark-theme"><main><h1 class="dany-3d-title">Dany Social 3D</h1><p class="muted">شبکه اجتماعی دنی</p>
 <div class="theme-control-wrap"><button type="button" id="themeToggle" class="theme-toggle-2d" onclick="toggleTheme()" aria-label="Switch to dark mode" title="تغییر حالت شب و روز"><svg id="themeToggleIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span id="themeToggleText">حالت شب</span></button></div>
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
 <button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><button class="alt" onclick="openIndependentExchange()">ورود به اتاق معاملات مستقل صرافی‌ها</button><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
@@ -1021,6 +1041,15 @@ function toggleTheme(){
  try{localStorage.setItem("dany-social-theme",dark?"dark":"light");}catch(e){}
 }
 (function(){
- try{if(localStorage.getItem("dany-social-theme")==="dark")toggleTheme();}catch(e){}
+ let saved="dark";
+ try{saved=localStorage.getItem("dany-social-theme")||"dark";}catch(e){}
+ const dark=saved!=="light";
+ document.body.classList.toggle("dark-theme",dark);
+ const label=document.getElementById("themeToggleText");
+ const btn=document.getElementById("themeToggle");
+ const icon=document.getElementById("themeToggleIcon");
+ if(label)label.textContent=dark?"حالت روز":"حالت شب";
+ if(btn)btn.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+ if(icon&&dark)icon.innerHTML='<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/>';
 })();
 </script></body></html>
