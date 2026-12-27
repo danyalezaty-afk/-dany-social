@@ -828,7 +828,28 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <div id="danyOfficeFeeList" class="muted">در حال دریافت فهرست دفاتر…</div>
 </section>
 
-</div><div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden">
+</div><div id="publicProfile" class="hidden"><section><button type="button" class="alt" onclick="page('search')">بازگشت به جستجو</button><div id="publicContent">پروفایل عمومی کاربر</div></section></div>
+<div id="miniApps" class="hidden">
+<section><h2>برنامه‌های کوچک</h2><p class="muted">برنامه‌های تأییدشده را ببینید و برنامهٔ خود را برای بررسی ثبت کنید.</p><div id="miniAppsCatalog">در حال دریافت برنامه‌ها…</div><div id="myMiniApps"></div></section>
+<section><h3>ثبت برنامهٔ کوچک</h3><label for="miniAppName">نام برنامه</label><input id="miniAppName" maxlength="80" placeholder="نام برنامه">
+<label for="miniAppDescription">توضیحات</label><textarea id="miniAppDescription" maxlength="1500" placeholder="حداقل ۲۰ نویسه"></textarea>
+<label for="miniAppCategory">دسته‌بندی</label><select id="miniAppCategory"><option value="social">اجتماعی</option><option value="education">آموزشی</option><option value="productivity">بهره‌وری</option><option value="entertainment">سرگرمی</option><option value="other">سایر</option></select>
+<label for="miniAppUrl">نشانی برنامه (HTTPS)</label><input id="miniAppUrl" type="url" placeholder="https://">
+<label for="miniAppIcon">نشانی آیکون (اختیاری)</label><input id="miniAppIcon" type="url" placeholder="https://">
+<button id="submitMiniAppBtn" type="button" onclick="submitMiniApp()">ارسال برای بررسی</button><p id="miniAppSubmitMsg" class="muted"></p>
+</section></div>
+<div id="marketplace" class="hidden">
+<section><h2>بازار کالا</h2><p class="muted">آگهی‌ها و درخواست‌ها در این بخش نمایش داده می‌شوند. پرداخت آنلاین در این نسخه فعال نیست.</p>
+<h3>ثبت آگهی کالا</h3><label for="marketTitle">نام کالا</label><input id="marketTitle" maxlength="100" placeholder="نام کالا">
+<label for="marketDescription">توضیحات</label><textarea id="marketDescription" maxlength="2000" placeholder="توضیحات کالا"></textarea>
+<label for="marketPrice">قیمت پیشنهادی</label><input id="marketPrice" type="number" min="0" step="0.01" placeholder="قیمت">
+<label for="marketCurrency">واحد پول</label><select id="marketCurrency"><option value="AFN">AFN — افغانی</option><option value="USD">USD — دالر</option><option value="EUR">EUR — یورو</option></select>
+<label for="marketImage">عکس کالا (اختیاری)</label><input id="marketImage" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="marketPublishBtn" type="button" onclick="createMarketProduct()">ثبت آگهی</button><p id="marketMsg" class="muted"></p></section>
+<section><h3>آگهی‌های فعال</h3><div id="marketProducts">در حال دریافت کالاها…</div></section>
+<section><h3>درخواست‌های من</h3><div id="myMarketOrders">در حال دریافت سفارش‌ها…</div></section>
+</div>
+<div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden">
 <section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
 <section id="chatPanel" class="hidden">
 <button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
@@ -861,7 +882,7 @@ function ensureAdminPanel(){
   panel.className="hidden";
   $("app").appendChild(panel);
  }
- panel.innerHTML='<section><h2>پنل مدیریت</h2><p class="muted">گزارش‌ها و رویدادهای مدیریتی</p><button type="button" class="alt" onclick="loadAdminAudit();loadExchangeAdminAudit();loadAdminReports()">به‌روزرسانی گزارش‌ها</button></section><section><h3>تاریخچه فعالیت مدیر</h3><div id="adminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>رویدادهای بازار صرافی</h3><div id="exchangeAdminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>گزارش‌های کاربران</h3><div id="adminReports">در انتظار بارگذاری…</div></section>';
+ panel.innerHTML='<section><h2>پنل مدیریت</h2><p class="muted">گزارش‌ها و رویدادهای مدیریتی</p><button type="button" class="alt" onclick="loadAdminAudit();loadExchangeAdminAudit();loadAdminReports();loadMiniAppReview()">به‌روزرسانی گزارش‌ها</button></section><section><h3>تاریخچه فعالیت مدیر</h3><div id="adminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>رویدادهای بازار صرافی</h3><div id="exchangeAdminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>گزارش‌های کاربران</h3><div id="adminReports">در انتظار بارگذاری…</div></section><section><h3>بررسی برنامه‌های کوچک</h3><div id="miniAppReview">در انتظار بارگذاری…</div></section>';
 }
 async function loadExchangeAdminAudit(){
  const box=$("exchangeAdminAudit");if(!box)return;
@@ -884,7 +905,7 @@ function closeAppMenu(){const panel=$("navMenuPanel"),button=$("navMenuToggle");
 document.addEventListener("click",event=>{const shell=document.querySelector(".nav-shell");if(shell&&!shell.contains(event.target))closeAppMenu();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAppMenu();});
 function navPage(p){closeAppMenu();page(p)}
-function page(p){closeAppMenu();if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
+function page(p){closeAppMenu();if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function closePrivacyPolicy(){const p=$("privacyPolicy");if(p)p.classList.add("hidden");if(user){visible(true);page("home")}else{visible(false);$("auth").classList.remove("hidden")}}
 function openIndependentExchange(){$("app").classList.add("exchange-only");visible(true);page("exchangeMarket");}
