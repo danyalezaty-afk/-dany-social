@@ -556,10 +556,6 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 .dany-story-ring{width:66px!important;height:66px!important;padding:3px!important;background:linear-gradient(135deg,#83c98c,#d7b5e8,#f2c1a7)!important;box-shadow:0 3px 10px rgba(76,111,76,.12)}
 .dany-story-ring.seen{background:#d3d8d0!important}
 .dany-story-name{font-size:11px!important;color:#536b56!important}
-.dany-story-sticker-bar{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:8px 2px 5px;scrollbar-width:none}
-.dany-story-sticker-bar span{font-size:11px;color:#718173;white-space:nowrap}
-.dany-story-sticker-bar button{flex:0 0 auto;min-width:34px;height:34px;padding:3px!important;margin:0!important;border-radius:50%!important;background:#fff!important;border:1px solid #e0e9dc!important;font-size:17px!important;box-shadow:none!important}
-.dany-story-caption-input{margin:4px 0 2px!important;min-height:42px!important;font-size:13px!important;background:#fff!important}
 @media(max-width:520px){.dany-digital-clock{font-size:25px!important;min-width:104px}.dany-story-rail{padding:10px!important}.dany-story-ring{width:62px!important;height:62px!important}}
 </style></head>
 <body><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
@@ -2720,7 +2716,7 @@ body.dark-theme .dany-clock-minute{background:#a88bcf!important}
   if(!card.querySelector(".dany-story-progress")){const bar=document.createElement("div");bar.className="dany-story-progress";bar.innerHTML="<span></span>";card.prepend(bar);}
   stopStoryPlayback();const story=danyStoriesCache[danyStoryIndex];if(!story)return;
   const video=card.querySelector("video");
-  if(video){video.autoplay=true;video.playsInline=true;video.play().catch(()=>{});video.onended=()=>stepDanyStory(1);}
+  if(video){video.muted=true;video.autoplay=true;video.playsInline=true;video.play().catch(()=>{});video.onended=()=>stepDanyStory(1);}
   else{
    const start=performance.now(),duration=5000,fill=card.querySelector(".dany-story-progress span");
    const animate=now=>{const ratio=Math.min(1,(now-start)/duration);if(fill)fill.style.width=(ratio*100)+"%";if(ratio<1)storyProgressFrame=requestAnimationFrame(animate);};
