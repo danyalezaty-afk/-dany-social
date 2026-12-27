@@ -579,7 +579,33 @@ let exchangeUser=null,exchangeTraderAccount=null;
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
-function page(p){if(p==="home")loadTrendingTopics();["home","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports();if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk();}}
+function ensureAdminPanel(){
+ let panel=$("admin");
+ if(!panel){
+  panel=document.createElement("div");
+  panel.id="admin";
+  panel.className="hidden";
+  $("app").appendChild(panel);
+ }
+ panel.innerHTML='<section><h2>پنل مدیریت</h2><p class="muted">گزارش‌ها و رویدادهای مدیریتی</p><button type="button" class="alt" onclick="loadAdminAudit();loadExchangeAdminAudit();loadAdminReports()">به‌روزرسانی گزارش‌ها</button></section><section><h3>تاریخچه فعالیت مدیر</h3><div id="adminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>رویدادهای بازار صرافی</h3><div id="exchangeAdminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>گزارش‌های کاربران</h3><div id="adminReports">در انتظار بارگذاری…</div></section>';
+}
+async function loadExchangeAdminAudit(){
+ const box=$("exchangeAdminAudit");if(!box)return;
+ box.textContent="در حال دریافت گزارش‌های بازار صرافی…";
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
+ const r=await db.rpc("admin_list_exchange_audit_logs",{p_limit:100});
+ if(r.error){box.textContent="خطا در دریافت گزارش‌ها: "+r.error.message;return}
+ const logs=r.data||[];
+ if(!logs.length){box.textContent="هنوز رویداد ثبت‌شده‌ای وجود ندارد.";return}
+ const labels={exchange_trader_status_changed:"تغییر وضعیت حساب کارمند",exchange_company_status_changed:"تغییر وضعیت شرکت صرافی",exchange_union_license_status_changed:"تغییر وضعیت جواز اتحادیه"};
+ box.innerHTML=logs.map(x=>{
+  const d=x.details||{};
+  const oldStatus=esc(d.old_status||"—"),newStatus=esc(d.new_status||"—");
+  const subject=esc(d.company_name||d.union_name||d.account_id||"—");
+  return '<article class="post"><b>'+esc(labels[x.action]||x.action)+'</b><p>شناسه مدیر: '+esc(x.actor_id)+'</p><p>مورد: '+subject+'</p><p>وضعیت قبلی: '+oldStatus+' ← وضعیت جدید: '+newStatus+'</p><p class="muted">'+esc(new Date(x.created_at).toLocaleString("fa-IR"))+'</p></article>';
+ }).join("");
+}
+function page(p){if(p==="admin")ensureAdminPanel();if(p==="home")loadTrendingTopics();["home","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk();}}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function openIndependentExchange(){$("app").classList.add("exchange-only");visible(true);page("exchangeMarket");}
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
