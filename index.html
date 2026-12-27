@@ -211,6 +211,42 @@ a:hover{text-decoration:underline}
 #dany-glass-dock button small{font-size:9px}
 @media(max-width:430px){#marketplace .trade-form-grid{grid-template-columns:1fr}#marketplace .trade-field-wide{grid-column:auto}#dany-glass-dock button span{font-size:21px}#dany-glass-dock button small{font-size:8px}}
 </style>
+<style id="dany-completed-template-adaptation">
+:root{
+ --nova-bg:#0b1120;--nova-card:#1e293b;--nova-input:#0f172a;
+ --nova-text:#f8fafc;--nova-muted:#94a3b8;
+ --nova-cyan:#06b6d4;--nova-violet:#10b981;
+ --nova-border:rgba(255,255,255,.10);
+ --nova-shadow:0 12px 34px rgba(0,0,0,.22);--nova-radius:18px;
+}
+html,body{background-color:#0b1120}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.10),transparent 36%),radial-gradient(ellipse at 88% 4%,rgba(6,182,212,.09),transparent 34%),#0b1120;color:#f8fafc}
+body:not(.dark-theme){color-scheme:dark;--nova-bg:#0b1120;--nova-card:#1e293b;--nova-input:#0f172a;--nova-text:#f8fafc;--nova-muted:#94a3b8;--nova-border:rgba(255,255,255,.10);--nova-shadow:0 12px 34px rgba(0,0,0,.22)}
+.dany-brand-header{position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 860px)/2));background:rgba(15,23,42,.91);border-bottom:1px solid var(--nova-border);backdrop-filter:blur(16px)}
+.dany-title{margin:0;background:linear-gradient(100deg,#10b981,#06b6d4);background-clip:text;-webkit-background-clip:text;color:transparent;font-size:clamp(18px,4vw,23px);font-weight:900;letter-spacing:-.3px}
+.dany-digital-clock{color:#6ee7b7;font-variant-numeric:tabular-nums;font-size:13px;font-weight:800}
+#app section,.post,.feed-post,.video-feed-card{border-radius:18px}
+#app section{border-color:rgba(255,255,255,.09);background:rgba(30,41,59,.94)}
+#auth,#privacyPolicy{background:#1e293b;border-color:rgba(255,255,255,.10)}
+#auth input,#app input:not([type=file]),#app textarea,#app select{background:#0f172a;border-color:rgba(255,255,255,.10);color:#f8fafc}
+#auth button:not(.alt),#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):not(.nova-call-control):not(.nova-call-end){background:linear-gradient(110deg,#10b981,#06b6d4);color:#042f2e;box-shadow:none}
+#auth button.alt,#app button.alt{background:#0f172a;color:#e2e8f0}
+#dany-glass-dock{background:rgba(15,23,42,.96);border-color:rgba(255,255,255,.12);border-radius:19px}
+#dany-glass-dock .dock-create{background:linear-gradient(120deg,#10b981,#06b6d4)!important;color:#042f2e!important}
+#dany-glass-dock button:hover{background:rgba(16,185,129,.10)!important;color:#6ee7b7!important}
+.dany-story-rail{background:#1e293b!important}
+.dany-story-items{scrollbar-color:#10b981 #0f172a}
+#calls .nova-call-page{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.14),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(6,182,212,.12),transparent 36%),#0b1120}
+.nova-call-logo,.nova-call-avatar{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.nova-call-quality{background:rgba(16,185,129,.12);color:#6ee7b7}
+.nova-call-live{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#a7f3d0}
+@media(max-width:640px){
+ .dany-brand-header{padding:10px 14px}
+ #app section{padding:15px}
+ #dany-glass-dock{width:calc(100% - 14px);bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){#app *,#dany-glass-dock *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
 <section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
