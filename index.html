@@ -852,7 +852,6 @@ function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCu
 window.addEventListener("popstate",event=>{if(document.getElementById("danyStoryViewer")){window.closeDanyStoryViewer?.(true);return;}if(activeChatId){showInbox();return;}const target=event.state?.danyPage||"home";page(target,{fromPop:true});if(target==="home")history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);});
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function closePrivacyPolicy(){const p=$("privacyPolicy");if(p)p.classList.add("hidden");if(user){visible(true);page("home")}else{visible(false);$("auth").classList.remove("hidden")}}
-function openIndependentExchange(){$("app").classList.add("exchange-only");visible(true);page("exchangeMarket");}
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
 
 async function ensureProfile(){let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)throw r.error;if(r.data){profile=r.data;return}let username="user_"+user.id.replaceAll("-","").slice(0,16);r=await db.from("profiles").upsert({id:user.id,username,display_name:"New User",language:"en"},{onConflict:"id"}).select().single();if(r.error)throw r.error;profile=r.data}
