@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "33311531902",
+    "project_id": "dany-social-eeedd",
+    "storage_bucket": "dany-social-eeedd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33311531902:android:3319dd9787f40e252ac92f",
+        "android_client_info": {
+          "package_name": "com.danysocial.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyDR6ELS-5Pxrk8hbRpLzIZL4IlbteSoO3c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
