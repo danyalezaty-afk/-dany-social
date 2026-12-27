@@ -1943,4 +1943,53 @@ body.dark-theme button.alt{background:var(--dany-brand-soft)!important;color:var
 }
 </style>
 
+
+<style id="dany-top-navigation-brand">
+/* Dany Social: move the five-item navigation panel to the top */
+body{padding-top:calc(76px + env(safe-area-inset-top))!important;padding-bottom:18px!important}
+.nav-shell{
+ position:fixed!important;top:0!important;bottom:auto!important;
+ left:0!important;right:0!important;width:100%!important;
+ padding:calc(8px + env(safe-area-inset-top)) 12px 9px!important;
+ background:rgba(250,248,253,.97)!important;
+ border-top:0!important;border-bottom:1px solid #e5deef!important;
+ border-left:0!important;border-right:0!important;
+ border-radius:0 0 17px 17px!important;
+ box-shadow:0 5px 22px rgba(66,45,91,.09)!important;
+ backdrop-filter:blur(14px)
+}
+.nav-primary{max-width:620px;margin:0 auto!important}
+.nav-primary button{
+ background:#eee7f6!important;color:#5d4380!important;
+ border:1px solid #ded2ed!important;box-shadow:none!important
+}
+.nav-primary button:active,.nav-primary button:focus-visible{
+ background:#dfd0f0!important;color:#4d3275!important
+}
+.nav-more{
+ position:absolute!important;top:calc(100% + 8px)!important;bottom:auto!important;
+ left:12px!important;right:12px!important;margin:0 auto!important;
+ max-width:620px!important;background:#fff!important;
+ border:1px solid #e5deef!important;
+ box-shadow:0 8px 25px rgba(66,45,91,.13)!important
+}
+.nav-more summary{color:#5d3d89!important}
+.nav-secondary{background:#fff!important;border-top:1px solid #eee8f4!important}
+.nav-secondary button{background:#f5f0fa!important;color:#5d4380!important}
+@media(min-width:700px){
+ .nav-shell{
+  left:50%!important;right:auto!important;transform:translateX(-50%);
+  width:min(100%,760px)!important;border:1px solid #e5deef!important;
+  border-top:0!important;border-radius:0 0 18px 18px!important
+ }
+}
+.exchange-only .nav-shell{display:none!important}
+body.dark-theme .nav-shell,body.dark-theme .nav-more{
+ background:#fff!important;border-color:#e5deef!important
+}
+body.dark-theme .nav-primary button{
+ background:#eee7f6!important;color:#5d4380!important;border-color:#ded2ed!important
+}
+</style>
+
 </body></html>
