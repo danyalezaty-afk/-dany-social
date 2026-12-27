@@ -15,6 +15,151 @@ window.addEventListener('unhandledrejection',function(e){const m=document.getEle
 .hidden{display:none!important}
 [aria-hidden="true"]{pointer-events:none}
 </style>
+
+<style id="dany-modern-social-v17">
+:root{color-scheme:light;--ds-bg:#f3f6fa;--ds-surface:#fff;--ds-surface-2:#f7f9fc;--ds-text:#172334;--ds-muted:#718096;--ds-line:#e5eaf1;--ds-primary:#2478df;--ds-primary-2:#155fc0;--ds-shadow:0 12px 34px rgba(25,48,79,.07);--ds-radius:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--ds-bg)}
+body{margin:0;min-height:100vh;background:var(--ds-bg);color:var(--ds-text);font-family:"Vazirmatn",system-ui,sans-serif;font-size:15px;line-height:1.65;padding:0 0 108px}
+body.dark-theme{color-scheme:dark;--ds-bg:#101722;--ds-surface:#182332;--ds-surface-2:#202d3d;--ds-text:#edf3fb;--ds-muted:#a1b0c2;--ds-line:#2b3a4d;--ds-primary:#69a9ff;--ds-primary-2:#8abaff;--ds-shadow:0 14px 36px rgba(0,0,0,.22)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(36,120,223,.22);outline-offset:2px}
+a{color:var(--ds-primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.hidden{display:none!important}
+main{width:min(100% - 32px,1240px);margin:0 auto}
+.dany-brand-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 -16px 18px;padding:12px max(16px,calc((100vw - 1240px)/2));background:color-mix(in srgb,var(--ds-bg) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid color-mix(in srgb,var(--ds-line) 75%,transparent)}
+.dany-title{margin:0;color:var(--ds-text);font-size:23px;font-weight:800;letter-spacing:-.6px}
+.dany-digital-clock{font-variant-numeric:tabular-nums;color:var(--ds-muted);font-size:12px;font-weight:700}
+.dany-clock-stage{display:none}
+#auth,#privacyPolicy{width:min(100%,480px);margin:42px auto;padding:28px;background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:28px;box-shadow:var(--ds-shadow)}
+#auth h3,#privacyPolicy h2{margin:0 0 20px;font-size:22px;font-weight:800}
+#auth input,#auth textarea,#app input:not([type=file]),#app textarea,#app select,#privacyPolicy input{display:block;width:100%;min-height:48px;margin:8px 0 14px;padding:12px 15px;border:1px solid var(--ds-line);border-radius:14px;background:var(--ds-surface-2);color:var(--ds-text)}
+#auth button,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone),#privacyPolicy button{min-height:42px;padding:9px 17px;border:1px solid var(--ds-primary);border-radius:13px;background:var(--ds-primary);color:#fff;font-weight:700}
+#auth button:hover,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):hover,#privacyPolicy button:hover{background:var(--ds-primary-2);box-shadow:0 7px 18px rgba(36,120,223,.18)}
+#auth button.alt,#app button.alt{background:var(--ds-surface);color:var(--ds-text);border-color:var(--ds-line)}
+#auth button.alt:hover,#app button.alt:hover{background:var(--ds-surface-2);border-color:var(--ds-primary)}
+#auth p,#app .muted,.muted{color:var(--ds-muted)}
+#authMsg,#postMsg,#profileMsg,#messageStatus{overflow-wrap:anywhere}
+#app{width:min(100%,900px);margin:0 auto}
+#app>div:not(.hidden){width:100%}
+#app section{margin:0 0 18px;padding:22px;background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--ds-radius);box-shadow:var(--ds-shadow)}
+#app h2,#app h3,#app h4{color:var(--ds-text);line-height:1.35}
+#app h2{font-size:23px;font-weight:800}
+#app h3{font-size:19px;font-weight:800}
+#app label{display:block;margin:10px 0 5px;color:var(--ds-muted);font-size:13px;font-weight:700}
+#app textarea{min-height:110px;resize:vertical}
+#app input[type=file]{max-width:100%;color:var(--ds-muted)}
+#app .dany-story-rail{padding:16px 18px;overflow:hidden}
+.dany-story-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.dany-story-heading strong{font-size:16px}
+.dany-story-heading span{font-size:12px;color:var(--ds-muted)}
+.dany-story-items{display:flex;gap:12px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin}
+.dany-story-items>*{flex:0 0 auto}
+.dany-story-loading{color:var(--ds-muted)}
+#home{width:100%;max-width:780px;margin:0 auto}
+#feed{display:grid;gap:16px}
+.post,.feed-post,.video-feed-card{min-width:0;padding:20px;background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:22px;box-shadow:var(--ds-shadow);overflow:hidden}
+.post-author{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.avatar{width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:50%;background:var(--ds-surface-2);border:2px solid var(--ds-line)}
+.avatar-placeholder{display:grid;place-items:center}
+.avatar-placeholder svg{width:24px;height:24px;fill:none;stroke:var(--ds-muted);stroke-width:1.7}
+.post-author-info{min-width:0;flex:1}
+.author-name{padding:0!important;border:0!important;background:transparent!important;color:var(--ds-text)!important;font-weight:800}
+.post-content{margin:8px 0 14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.post-media-stage{margin:12px -20px;overflow:hidden;background:var(--ds-surface-2)}
+.post-media-stage img,.post-media-stage video,.post-media-stage iframe{display:block;width:100%;max-height:680px;object-fit:contain;background:#0b1018}
+.post-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--ds-line)}
+.post-actions button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 11px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ds-muted)}
+.post-actions button:hover{background:var(--ds-surface-2);color:var(--ds-primary)}
+.post-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.post-owner-tools{position:relative;margin-inline-start:auto}
+.post-more-button{width:38px;height:38px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-surface);color:var(--ds-muted);font-size:22px}
+.post-more-menu{position:absolute;z-index:20;inset-inline-end:0;top:42px;min-width:150px;padding:7px;background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:14px;box-shadow:var(--ds-shadow)}
+.post-more-menu button{display:block;width:100%;text-align:start;background:transparent!important;color:var(--ds-text)!important;border:0!important}
+.feed-empty{padding:35px 20px;text-align:center;background:var(--ds-surface);border:1px dashed var(--ds-line);border-radius:20px;color:var(--ds-muted)}
+#createPost{width:100%;max-width:900px;margin:0 auto}
+#createPost .composer-card{min-height:calc(100dvh - 150px);display:flex;flex-direction:column;gap:12px;padding:clamp(20px,4vw,38px);border-radius:26px}
+#createPost .composer-card h3{margin:0}
+#createPost #postText{flex:1;min-height:240px;font-size:17px;line-height:1.9}
+.post-media-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.media-picker-label{display:grid!important;place-items:center;width:48px;height:48px;margin:0!important;border:1px solid var(--ds-line);border-radius:15px;background:var(--ds-surface-2);cursor:pointer}
+.media-picker-label svg{width:25px;height:25px;fill:none;stroke:var(--ds-primary);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.post-media-preview img,.post-media-preview video{max-width:100%;max-height:280px;border-radius:15px}
+#publishBtn{width:100%;min-height:52px!important;font-size:16px}
+#profile{display:grid;gap:16px}
+#profile .profile-hero{padding:0;overflow:hidden}
+.profile-cover{height:125px;background:linear-gradient(120deg,#dcecff,#eff5ff 52%,#dce9f8);position:relative}
+body.dark-theme .profile-cover{background:linear-gradient(120deg,#263e5a,#1c2d43 52%,#304b6b)}
+.profile-cover-mark{position:absolute;inset-inline-end:20px;bottom:12px;color:#49729d;font-size:12px;font-weight:800;letter-spacing:2px}
+.profile-identity{display:flex;align-items:end;gap:14px;padding:0 22px 14px;margin-top:-38px;position:relative}
+.profile-avatar-frame{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border:4px solid var(--ds-surface);border-radius:50%;background:var(--ds-surface-2);overflow:hidden}
+.profile-avatar-frame img{width:100%;height:100%;object-fit:cover}
+.profile-title{min-width:0;flex:1;padding-bottom:5px}
+.profile-title h2{margin:0;font-size:21px}
+.profile-badge,.profile-posts-count{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--ds-primary);background:var(--ds-surface-2);padding:6px 9px;border-radius:20px}
+.profile-stats{display:flex;justify-content:space-around;gap:8px;padding:14px 18px;border-top:1px solid var(--ds-line);color:var(--ds-muted)}
+.profile-edit-card,.profile-connections-card,.profile-posts-section{padding:22px!important}
+.profile-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.profile-section-heading h3{margin:0}
+.profile-section-heading p{margin:4px 0 12px}
+.profile-save-button{width:100%}
+#myPosts{display:grid;gap:12px;margin-top:12px}
+#search .user-search-controls{display:flex;gap:8px;flex-wrap:wrap}
+#search .user-search-controls input{flex:1;min-width:180px}
+#users{display:grid;gap:10px;margin-top:14px}
+#users>*{padding:13px;border:1px solid var(--ds-line);border-radius:15px;background:var(--ds-surface-2)}
+#notifications .activity-center-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.activity-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--ds-primary)}
+#alerts{display:grid;gap:10px}
+#alerts>*{padding:15px;border:1px solid var(--ds-line);border-radius:15px;background:var(--ds-surface)}
+#messages #inboxList{display:grid;gap:9px}
+.inbox-contact{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px!important;border:1px solid var(--ds-line)!important;border-radius:15px!important;background:var(--ds-surface-2)!important;color:var(--ds-text)!important;text-align:start}
+.chat-message-list{display:flex;flex-direction:column;gap:9px;max-height:58dvh;overflow:auto;padding:12px;background:var(--ds-surface-2);border:1px solid var(--ds-line);border-radius:16px}
+.chat-composer{margin-top:12px}
+.chat-composer-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chat-attach-button{display:inline-flex!important;align-items:center;min-height:40px;padding:7px 12px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-surface-2);cursor:pointer}
+.chat-call-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#dany-glass-dock{position:fixed;z-index:80;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;width:min(calc(100% - 24px),520px);padding:8px;background:color-mix(in srgb,var(--ds-surface) 86%,transparent);border:1px solid color-mix(in srgb,var(--ds-line) 85%,transparent);border-radius:24px;box-shadow:0 14px 42px rgba(20,40,70,.18);backdrop-filter:blur(22px)}
+#dany-glass-dock button{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:54px;padding:5px 4px!important;border:0!important;border-radius:16px!important;background:transparent!important;color:var(--ds-muted)!important}
+#dany-glass-dock button:hover{background:var(--ds-surface-2)!important;color:var(--ds-primary)!important;box-shadow:none!important}
+#dany-glass-dock button span{font-size:24px;line-height:1.1}
+#dany-glass-dock button small{font-size:10px;font-weight:700}
+#dany-glass-dock .dock-create{background:var(--ds-primary)!important;color:#fff!important;box-shadow:0 6px 16px rgba(36,120,223,.25)}
+#dany-glass-dock .dock-create:hover{background:var(--ds-primary-2)!important;color:#fff!important}
+#danyPullRefresh{position:fixed;z-index:100;top:8px;left:50%;transform:translate(-50%,-150%);padding:9px 16px;border-radius:30px;background:var(--ds-surface);border:1px solid var(--ds-line);box-shadow:var(--ds-shadow);color:var(--ds-text);transition:transform .2s}
+#danyPullRefresh.active{transform:translate(-50%,0)}
+#danyPullRefresh .dany-pull-spinner{display:inline-block;width:12px;height:12px;margin-inline-end:8px;border:2px solid var(--ds-line);border-top-color:var(--ds-primary);border-radius:50%;animation:ds-spin .8s linear infinite}
+@keyframes ds-spin{to{transform:rotate(360deg)}}
+#privacyPolicy{width:min(100%,900px);line-height:1.9}
+#privacyPolicy p,#privacyPolicy li{overflow-wrap:anywhere}
+#privacyPolicy hr{border:0;border-top:1px solid var(--ds-line);margin:22px 0}
+#app .fx-calculator,#app .general-settings-panel{max-width:100%}
+#app img{max-width:100%}
+@media(min-width:980px){#app{max-width:860px}#home{max-width:780px}}
+@media(max-width:640px){
+ main{width:100%;padding:0 12px}
+ .dany-brand-header{margin:0 -12px 12px;padding:10px 14px}
+ .dany-title{font-size:20px}
+ #app section{padding:16px;border-radius:18px}
+ #auth,#privacyPolicy{margin:22px auto;padding:20px;border-radius:22px}
+ .post,.feed-post,.video-feed-card{padding:15px;border-radius:18px}
+ .post-media-stage{margin:10px -15px}
+ .profile-identity{gap:10px;padding-inline:15px}
+ .profile-avatar-frame{width:72px;height:72px;flex-basis:72px}
+ .profile-badge{display:none}
+ #createPost .composer-card{min-height:calc(100dvh - 138px);padding:18px}
+ #createPost #postText{min-height:38dvh}
+ #dany-glass-dock{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 18px);gap:2px;padding:6px;border-radius:20px}
+ #dany-glass-dock button{min-height:50px}
+ #dany-glass-dock button span{font-size:22px}
+ #dany-glass-dock button small{font-size:9px}
+ body{padding-bottom:88px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
 <section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
