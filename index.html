@@ -996,6 +996,7 @@ async function registerDanyPush(){
    if(peer.data)await selectCallContact(conversationId,peer.data);
    await joinCall(data.mode==="video"?"video":"audio",conversationId);
   });
+  await PushNotifications.createChannel({id:"dany_calls",name:"تماس‌های Dany Social",description:"اعلان تماس ورودی",importance:5,visibility:1,sound:"default",vibration:true});
   await PushNotifications.register();
  }catch(error){
   danyPushInitialized=false;
