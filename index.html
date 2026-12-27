@@ -298,6 +298,55 @@ input,textarea,select,#app input,#app textarea,#app select{background:#fff!impor
 .nav-primary button svg{filter:none!important}
 @media(max-width:600px){#home .composer-card{padding:12px!important}}
 
+
+/* Universal 2D layout: remove rectangular cards and use open, flat page sections */
+#app>div[id]>section,#app>div[id] section,
+#home .composer-card,#feed .feed-post,#feed .feed-empty,
+#app .post,.post,.preview-wrap,.profile-hero,.profile-edit-card,
+.video-page-heading,.nav-more,.fx-calculator,.fx-field,.fx-result,
+.rate-sticker,#app>div[id] .post{
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#app>div[id]>section,#app>div[id] section{padding:16px 4px!important;margin:14px 0!important;border-bottom:1px solid #e1e6dd!important}
+#home .composer-card{padding:14px 4px!important;border-bottom:1px solid #e1e6dd!important}
+#feed .feed-post{padding:14px 4px!important;border-bottom:1px solid #dfe5dc!important}
+#feed .post-media-stage{background:transparent!important;border-radius:0!important}
+#feed .feed-empty{border:0!important;padding:24px 4px!important}
+.nav-more{border:0!important;border-top:1px solid #e1e6dd!important}
+.nav-secondary{border:0!important}
+#app button,.nav button,button,.media-picker-label{
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#426d47!important;transform:none!important;filter:none!important;
+}
+#app button.alt,button.alt{background:transparent!important;border:0!important}
+#app button:hover,button:hover{background:#edf5eb!important;box-shadow:none!important}
+#app input,#app textarea,#app select,input,textarea,select{
+ border:0!important;border-bottom:1px solid #b9cdb9!important;
+ border-radius:0!important;box-shadow:none!important;background:transparent!important;
+}
+#feed .post-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;border-top:1px solid #e5e9e2!important;padding:9px 0 0!important}
+#feed .post-actions button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:row!important;gap:7px!important;min-width:0!important;width:100%!important;
+ padding:7px 3px!important;margin:0!important;background:transparent!important;
+ border:0!important;border-radius:0!important;color:#56745a!important;
+}
+#feed .post-actions button:hover{background:#edf5eb!important}
+#feed .action-heart svg,#feed .action-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#feed .action-heart svg{width:25px;height:25px}
+#feed .action-like{color:#5c965f!important}
+#feed .action-like.liked,#feed .action-like[aria-pressed="true"]{color:#d65c67!important}
+#feed .action-like.liked .action-heart svg{fill:#d65c67!important}
+#feed .post-actions button span:last-child{font-size:12px}
+#feed .post-author .avatar,.avatar,.profile-avatar-frame{border-radius:50%!important;box-shadow:none!important}
+#feed .post-content{padding:9px 0!important}
+#app .stats{background:transparent!important;border-radius:0!important}
+#app .profile-cover{background:#eaf2e8!important;border-radius:0!important;box-shadow:none!important}
+#app .call-grid video{border-radius:0!important;box-shadow:none!important}
+@media(max-width:520px){#feed .post-actions button{gap:4px!important;font-size:11px!important}#feed .action-heart svg,#feed .action-icon svg{width:21px;height:21px}}
+
 </style></head>
 <body><main><h1>Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
@@ -407,7 +456,7 @@ function loadPostDraft(){if(!user)return;try{const draft=localStorage.getItem(po
 function clearPostDraft(){if(!user)return;localStorage.removeItem(postDraftKey());say("postMsg","پیش‌نویس پاک شد.","success");}
 async function publish(){let content=$("postText").value.trim(),file=$("media").files[0];if(!content&&!file)return say("postMsg","متن یا عکس/ویدیو لازم است.","error");$("publishBtn").disabled=true;try{let media_url=file?await upload("posts-media",file,10*1024*1024):null;let r=await db.from("posts").insert({user_id:user.id,content,media_url});if(r.error)throw r.error;$("postText").value="";$("media").value="";localStorage.removeItem(postDraftKey());updatePostPreview();say("postMsg","پست منتشر شد.","success");await loadFeed()}catch(e){say("postMsg","خطای انتشار: "+e.message,"error")}finally{$("publishBtn").disabled=false}}
 async function loadVideoFeed(){const box=$("videoFeed");if(!box)return;box.textContent="Loading videos…";const r=await db.from("posts").select("id,user_id,content,media_url,created_at,profiles!posts_user_id_fkey(username,display_name,avatar_url)").not("media_url","is",null).order("created_at",{ascending:false}).limit(80);if(r.error){box.textContent="Could not load videos: "+r.error.message;return;}const rows=(r.data||[]).filter(p=>/\.(mp4|webm)(\?|$)/i.test(p.media_url||""));box.innerHTML="";for(const p of rows){const card=document.createElement("article");card.className="video-feed-card";const name=document.createElement("b");name.textContent=p.profiles?.display_name||p.profiles?.username||"Member";const video=document.createElement("video");video.src=p.media_url;video.controls=true;video.playsInline=true;video.preload="metadata";const caption=document.createElement("p");caption.textContent=p.content||"";card.append(name,video,caption);box.append(card);}if(!rows.length)box.textContent="No videos have been shared yet.";}
-async function loadFeed(){const blocked=await db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id);if(blocked.error)return $("feed").textContent="خطا در فهرست مسدودها: "+blocked.error.message;const blockedIds=(blocked.data||[]).map(x=>x.blocked_id);let query=db.from("posts").select("id,user_id,content,media_url,created_at,profiles!posts_user_id_fkey(username,display_name,avatar_url),likes(user_id),comments(id),saved_posts(user_id)").order("created_at",{ascending:false}).limit(40);if(blockedIds.length)query=query.not("user_id","in","("+blockedIds.join(",")+")");let r=await query;if(r.error)return $("feed").textContent="خطا: "+r.error.message;$("feed").innerHTML=(r.data||[]).map(p=>'<article class="post feed-post" id="post-'+esc(p.id)+'"><div class="post-author">'+(p.profiles?.avatar_url?'<img class="avatar" loading="lazy" alt="" src="'+esc(p.profiles.avatar_url)+'">':'<div class="avatar avatar-placeholder">د</div>')+'<div class="post-author-info"><b><button class="alt author-name" onclick="openUser(\''+esc(p.user_id)+'\')">'+esc(p.profiles?.display_name||p.profiles?.username||"کاربر")+'</button></b><div class="muted post-date">'+esc(new Date(p.created_at).toLocaleString())+'</div></div></div>'+(p.content.trim()?'<div class="rich-preview post-content">'+renderRichContent(p.content)+'</div>':'')+(p.media_url?'<div class="post-media-stage">'+media(p.media_url)+'</div>':'')+'<div class="post-actions"><button class="alt action-like" aria-label="Like" onclick="likePost(\''+esc(p.id)+'\')"><span class="action-heart">♥</span><span>'+(p.likes||[]).length+'</span></button><button class="alt" aria-label="Comments" onclick="comments(\''+esc(p.id)+'\')"><span class="action-icon">▢</span><span>'+(p.comments||[]).length+'</span></button><button class="alt" aria-label="Share" onclick="sharePost(\''+esc(p.id)+'\')"><span class="action-icon">↗</span><span>Share</span></button><button class="alt" aria-label="Save" onclick="toggleSave(\''+esc(p.id)+'\')"><span class="action-icon">▱</span><span>'+((p.saved_posts||[]).length?"Saved":"Save")+'</span></button></div>'+(p.user_id===user.id?'<button class="alt owner-delete" onclick="deletePost(\''+esc(p.id)+'\')">Delete</button>':'')+'<div id="c-'+esc(p.id)+'"></div></article>').join("")||'<div class="feed-empty">هنوز پستی منتشر نشده است.</div>';if(location.hash.startsWith("#post-"))document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"start"})}
+async function loadFeed(){const blocked=await db.from("user_blocks").select("blocked_id").eq("blocker_id",user.id);if(blocked.error)return $("feed").textContent="خطا در فهرست مسدودها: "+blocked.error.message;const blockedIds=(blocked.data||[]).map(x=>x.blocked_id);let query=db.from("posts").select("id,user_id,content,media_url,created_at,profiles!posts_user_id_fkey(username,display_name,avatar_url),likes(user_id),comments(id),saved_posts(user_id)").order("created_at",{ascending:false}).limit(40);if(blockedIds.length)query=query.not("user_id","in","("+blockedIds.join(",")+")");let r=await query;if(r.error)return $("feed").textContent="خطا: "+r.error.message;$("feed").innerHTML=(r.data||[]).map(p=>'<article class="post feed-post" id="post-'+esc(p.id)+'"><div class="post-author">'+(p.profiles?.avatar_url?'<img class="avatar" loading="lazy" alt="" src="'+esc(p.profiles.avatar_url)+'">':'<div class="avatar avatar-placeholder">د</div>')+'<div class="post-author-info"><b><button class="alt author-name" onclick="openUser(\''+esc(p.user_id)+'\')">'+esc(p.profiles?.display_name||p.profiles?.username||"کاربر")+'</button></b><div class="muted post-date">'+esc(new Date(p.created_at).toLocaleString())+'</div></div></div>'+(p.content.trim()?'<div class="rich-preview post-content">'+renderRichContent(p.content)+'</div>':'')+(p.media_url?'<div class="post-media-stage">'+media(p.media_url)+'</div>':'')+'<div class="post-actions"><button class="alt action-like" aria-label="Like" onclick="likePost(\''+esc(p.id)+'\')"><span class="action-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></span><span>'+(p.likes||[]).length+'</span></button><button class="alt" aria-label="Comments" onclick="comments(\''+esc(p.id)+'\')"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8M8 13h5"/></svg></span><span>'+(p.comments||[]).length+'</span></button><button class="alt" aria-label="Share" onclick="sharePost(\''+esc(p.id)+'\')"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5 10 14"/><path d="M18 13v5H5V5h5"/></svg></span><span>Share</span></button><button class="alt" aria-label="Save" onclick="toggleSave(\''+esc(p.id)+'\')"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg></span><span>'+((p.saved_posts||[]).length?"Saved":"Save")+'</span></button></div>'+(p.user_id===user.id?'<button class="alt owner-delete" onclick="deletePost(\''+esc(p.id)+'\')">Delete</button>':'')+'<div id="c-'+esc(p.id)+'"></div></article>').join("")||'<div class="feed-empty">هنوز پستی منتشر نشده است.</div>';if(location.hash.startsWith("#post-"))document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:"smooth",block:"start"})}
 async function deletePost(id){if(!user)return;if(!confirm("این پست حذف شود؟ این کار برگشت‌پذیر نیست."))return;let r=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);if(r.error)return alert("حذف پست ناموفق بود: "+r.error.message);await loadFeed();await loadMyPosts();alert("پست حذف شد.")}
 async function sharePost(id){const url=location.origin+location.pathname+"#post-"+encodeURIComponent(id);const title="Dany Social";try{if(navigator.share){await navigator.share({title,text:"مشاهده این پست در Dany Social",url})}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert("پیوند پست کپی شد؛ می‌توانید آن را به اشتراک بگذارید.")}else{prompt("پیوند پست را کپی کنید:",url)}}catch(e){if(e.name!=="AbortError")alert("اشتراک‌گذاری انجام نشد: "+e.message)}}
 async function toggleSave(id){
