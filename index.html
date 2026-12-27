@@ -611,10 +611,10 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <select id="danyOfficePresidentVisibility"><option value="offices">فقط دفاتر تأییدشده</option><option value="public">همگانی</option><option value="private">خصوصی</option></select>
 <label>مدیر دفتر</label><input id="danyOfficeManager" placeholder="نام مدیر دفتر">
 <select id="danyOfficeManagerVisibility"><option value="offices">فقط دفاتر تأییدشده</option><option value="public">همگانی</option><option value="private">خصوصی</option></select>
-<label>وضعیت جواز</label><select id="danyOfficeHasLicense"><option value="true">دارای جواز</option><option value="false">بدون جواز</option></select>
+<label>وضعیت جواز</label><select id="danyOfficeHasLicense"><option value="true">دارای جواز</option><option value="false">بدون جواز</option></select><select id="danyOfficeHasLicenseVisibility"><option value="offices">فقط دفاتر تأییدشده</option><option value="public">همگانی</option><option value="private">خصوصی</option></select>
 <label>شماره جواز</label><input id="danyOfficeLicenseNumber" placeholder="شماره جواز">
 <select id="danyOfficeLicenseVisibility"><option value="offices">فقط دفاتر تأییدشده</option><option value="public">همگانی</option><option value="private">خصوصی</option></select>
-<label>تاریخ صدور جواز</label><input id="danyOfficeLicenseDate" type="date">
+<label>تاریخ صدور جواز</label><input id="danyOfficeLicenseDate" type="date"><select id="danyOfficeLicenseDateVisibility"><option value="offices">فقط دفاتر تأییدشده</option><option value="public">همگانی</option><option value="private">خصوصی</option></select>
 <button type="button" onclick="createDanyOffice()">ثبت دفتر صرافی</button>
 <p id="danyOfficeCreateMessage" class="muted"></p>
 <h4>افزودن حساب بانکی دفتر</h4>
@@ -1235,9 +1235,9 @@ async function createDanyOffice(){
   danyField("phone_secondary",$("danyOfficePhone2").value,$("danyOfficePhone2Visibility").value),
   danyField("president_name",$("danyOfficePresident").value,$("danyOfficePresidentVisibility").value),
   danyField("manager_name",$("danyOfficeManager").value,$("danyOfficeManagerVisibility").value),
-  danyField("has_license",$("danyOfficeHasLicense").value,"private"),
+  danyField("has_license",$("danyOfficeHasLicense").value,$("danyOfficeHasLicenseVisibility").value),
   danyField("license_number",$("danyOfficeLicenseNumber").value,$("danyOfficeLicenseVisibility").value),
-  danyField("license_issued_on",$("danyOfficeLicenseDate").value,"private")
+  danyField("license_issued_on",$("danyOfficeLicenseDate").value,$("danyOfficeLicenseDateVisibility").value)
  ].filter(x=>x.field_value!=="");
  const d=await exchangeDb.from("exchange_office_details").insert(details.map(x=>({...x,office_id:r.data.id})));
  if(d.error){await exchangeDb.from("exchange_offices").delete().eq("id",r.data.id);return danyMarketMsg("danyOfficeCreateMessage","ذخیره مشخصات دفتر ناموفق: "+d.error.message,true);}
@@ -1258,8 +1258,29 @@ async function requestDanyRelation(){
  const r=await exchangeDb.from("exchange_office_relationships").insert({from_office_id:from,to_office_id:to,requested_by:exchangeUser.id});
  if(r.error)return danyMarketMsg("danyRelationMessage","ارسال درخواست ناموفق: "+r.error.message,true);
  danyMarketMsg("danyRelationMessage","درخواست ارتباط ارسال شد؛ پس از تأیید دفتر مقصد، ارتباط متصل می‌شود.");
- await loadDanyRelations();
+ await loadDanyRelationsV2();
 }
+
+async function reviewDanyRelation(id,status){
+ const r=await exchangeDb.from("exchange_office_relationships").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(r.error)return alert("تغییر وضعیت ارتباط ناموفق: "+r.error.message);
+ await loadDanyRelationsV2();
+}
+async function loadDanyRelationsV2(){
+ const box=$("danyRelationList");if(!box)return;
+ const [r,own]=await Promise.all([
+  exchangeDb.from("exchange_office_relationships").select("id,from_office_id,to_office_id,status,created_at").order("created_at",{ascending:false}).limit(50),
+  exchangeDb.from("exchange_offices").select("id").eq("owner_id",exchangeUser.id)
+ ]);
+ if(r.error){box.textContent="دریافت ارتباط‌ها ناموفق بود: "+r.error.message;return;}
+ const ownIds=new Set((own.data||[]).map(x=>x.id));box.innerHTML="";
+ for(const x of r.data||[]){const row=document.createElement("article");row.className="post";const p=document.createElement("p");p.textContent=x.from_office_id.slice(0,8)+" ← "+x.to_office_id.slice(0,8)+" · "+({pending:"در انتظار تأیید",connected:"متصل",rejected:"ردشده",blocked:"مسدود"}[x.status]||x.status);row.append(p);
+  if(x.status==="pending"&&ownIds.has(x.to_office_id)){for(const [status,label] of [["connected","تأیید ارتباط"],["rejected","رد درخواست"]]){const b=document.createElement("button");b.className="alt";b.textContent=label;b.onclick=()=>reviewDanyRelation(x.id,status);row.append(b);}}
+  box.append(row);
+ }
+ if(!(r.data||[]).length)box.textContent="هنوز ارتباطی ثبت نشده است.";
+}
+
 async function loadDanyRelations(){
  const box=$("danyRelationList");if(!box)return;
  const r=await exchangeDb.from("exchange_office_relationships").select("id,from_office_id,to_office_id,status,created_at").order("created_at",{ascending:false}).limit(50);
@@ -1398,7 +1419,7 @@ async function initDanyMarketModules(){
  if(!exchangeUser){danyMarketMsg("danyOfficeAuthHint","برای ثبت دفتر و استفاده از امکانات اختصاصی، ابتدا وارد حساب معاملاتی شوید.",true);return;}
  danyMarketMsg("danyOfficeAuthHint","حساب معاملاتی وارد شده است: "+(exchangeUser.email||"حساب تأییدشده"));
  const admin=await exchangeDb.rpc("is_dany_admin");$("danyClosureAdmin")?.classList.toggle("hidden",admin.error||admin.data!==true);
- await Promise.all([loadDanyOffices(),loadDanyRelations(),loadDanyTransactionsV2(),loadDanyClosures(),loadDanyNewsV2(),loadDanyReportsV2()]);
+ await Promise.all([loadDanyOffices(),loadDanyRelationsV2(),loadDanyTransactionsV2(),loadDanyClosures(),loadDanyNewsV2(),loadDanyReportsV2()]);
 }
 
 async function initExchangeDesk(){const admin=await db.rpc("is_dany_admin");const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",admin.error||admin.data!==true);if(!admin.error&&admin.data===true){loadAdminExchangeCompanies();loadAdminExchangeUnions();loadAdminManagerAccounts();}}const s=await exchangeDb.auth.getSession();exchangeUser=s.data.session?.user||null;if(exchangeUser)await refreshExchangeAccount();else{ $("fxPrivateTerminal").classList.add("hidden");$("fxExchangeAuthBox").classList.remove("hidden");$("fxExchangeApplication").classList.add("hidden");$("fxExchangeLogout").classList.add("hidden");$("fxExchangeAccountStatus").textContent="برای ورود به اتاق اختصاصی، حساب معاملاتی مستقل بسازید یا وارد شوید.";}}
