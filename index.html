@@ -1152,8 +1152,9 @@ async function hangupCall(notify=true){
 }
 let danyChatVoiceRecorder=null,danyChatVoiceStream=null,danyChatVoiceChunks=[],danyChatVoiceTimer=null,danyChatPendingFile=null;
 function previewChatAttachment(){
- const input=$("messageFileInput"),file=input?.files?.[0]||null;
- danyChatPendingFile=file;
+ const input=$("messageFileInput"),selected=input?.files?.[0]||null;
+ if(selected)danyChatPendingFile=selected;
+ const file=selected||danyChatPendingFile||null;
  const box=$("chatAttachmentPreview");
  if(box)box.textContent=file?("فایل انتخاب‌شده: "+file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB"):"حداکثر اندازه فایل: ۲۰ مگابایت";
 }
@@ -1235,7 +1236,7 @@ async function sendMessage(){
   let payload={conversation_id:activeChatId,sender_id:user.id,content:content||"پیوست",message_type:"text"};
   if(file){
    if(file.size>20*1024*1024)throw Error("حجم فایل نباید بیشتر از ۲۰ مگابایت باشد.");
-   const mime=file.type||"";
+   const mime=(file.type||"").split(";")[0].trim().toLowerCase();
    const imageTypes=["image/jpeg","image/png","image/webp","image/gif"];
    const videoTypes=["video/mp4","video/webm"];
    const audioTypes=["audio/webm","audio/mp4","audio/ogg","audio/mpeg","audio/wav"];
