@@ -619,7 +619,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <p id="danyOfficeCreateMessage" class="muted"></p>
 <h4>افزودن حساب بانکی دفتر</h4>
 <p class="muted">شماره حساب کامل فقط برای مالک دفتر قابل مشاهده است و در فهرست عمومی نشان داده نمی‌شود.</p>
-<input id="danyBankName" placeholder="نام بانک (د افغانستان بانک، عزیزی بانک، بانک اسلامی و ...)">
+<select id="danyBankOffice"><option value="">دفتر صاحب حساب</option></select><input id="danyBankName" placeholder="نام بانک (د افغانستان بانک، عزیزی بانک، بانک اسلامی و ...)">
 <input id="danyBankHolder" placeholder="نام صاحب حساب">
 <input id="danyBankNumber" placeholder="شماره حساب بانکی">
 <button type="button" class="alt" onclick="addDanyBankAccount()">ذخیره حساب بانکی خصوصی</button>
@@ -1195,7 +1195,7 @@ async function loadDanyOfficeReview(){
 }
 async function reviewDanyOffice(id,status){
  const admin=await exchangeDb.rpc("is_dany_admin");if(admin.error||admin.data!==true)return alert("فقط مالک مارکیت اجازه بررسی دفتر را دارد.");
- const r=await exchangeDb.from("exchange_offices").update({verification_status:status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(status==="verified"){const d=await exchangeDb.from("exchange_office_details").select("field_key,field_value").eq("office_id",id).in("field_key",["has_license","license_number"]);const fields=Object.fromEntries((d.data||[]).map(x=>[x.field_key,x.field_value]));if(d.error||fields.has_license!=="true"||!fields.license_number)return alert("برای تأیید دفتر، داشتن جواز و شماره جواز باید بررسی و ثبت شده باشد.");}\n const r=await exchangeDb.from("exchange_offices").update({verification_status:status,updated_at:new Date().toISOString()}).eq("id",id);
  if(r.error)return alert("تغییر وضعیت ناموفق: "+r.error.message);
  await loadDanyOffices();await loadDanyOfficeReview();
 }
@@ -1209,7 +1209,7 @@ async function loadDanyOffices(){
   const r=await q;if(r.error)throw r.error;
   const rows=r.data||[];box.innerHTML="";await loadDanyOfficeReview();
   const own=rows.filter(x=>exchangeUser&&x.owner_id===exchangeUser.id);
-  for(const id of ["danyRelationFrom","danyTradeSender","danyNewsOffice"]){const sel=$(id);if(!sel)continue;const first=sel.options[0];sel.innerHTML="";sel.append(first);for(const o of own){const op=document.createElement("option");op.value=o.id;op.textContent=o.office_name+" · "+o.province;sel.append(op);}}
+  for(const id of ["danyRelationFrom","danyTradeSender","danyNewsOffice","danyBankOffice"]){const sel=$(id);if(!sel)continue;const first=sel.options[0];sel.innerHTML="";sel.append(first);for(const o of own){const op=document.createElement("option");op.value=o.id;op.textContent=o.office_name+" · "+o.province;sel.append(op);}}
   const target=$("danyRelationTo"),recipient=$("danyTradeRecipient");for(const sel of [target,recipient]){if(!sel)continue;const first=sel.options[0];sel.innerHTML="";sel.append(first);for(const o of rows){const op=document.createElement("option");op.value=o.id;op.textContent=o.office_name+" · "+o.province+" · "+o.district;sel.append(op);}}
   if(!rows.length){box.textContent="هنوز دفتری ثبت نشده است.";return;}
   const detailIds=rows.map(x=>x.id);const d=await exchangeDb.from("exchange_office_details").select("office_id,field_key,field_value,visibility").in("office_id",detailIds);if(d.error)throw d.error;
@@ -1245,7 +1245,7 @@ async function createDanyOffice(){
 }
 async function addDanyBankAccount(){
  if(!exchangeUser)return danyMarketMsg("danyBankMessage","ابتدا وارد حساب معاملاتی شوید.",true);
- const office=$("danyRelationFrom").value||$("danyTradeSender").value,bank=$("danyBankName").value.trim(),holder=$("danyBankHolder").value.trim(),number=$("danyBankNumber").value.trim();
+ const office=$("danyBankOffice").value,bank=$("danyBankName").value.trim(),holder=$("danyBankHolder").value.trim(),number=$("danyBankNumber").value.trim();
  if(!office||!bank||!holder||number.length<4)return danyMarketMsg("danyBankMessage","دفتر، نام بانک، صاحب حساب و شماره حساب را کامل کنید.",true);
  const r=await exchangeDb.from("exchange_office_bank_accounts").insert({office_id:office,bank_name:bank,account_holder:holder,account_number:number});
  if(r.error)return danyMarketMsg("danyBankMessage","ذخیره حساب بانکی ناموفق: "+r.error.message,true);
