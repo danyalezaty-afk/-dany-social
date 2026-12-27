@@ -878,7 +878,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <section><h3>آگهی‌های فعال</h3><div id="marketProducts">در حال دریافت کالاها…</div></section>
 <section><h3>درخواست‌های من</h3><div id="myMarketOrders">در حال دریافت سفارش‌ها…</div></section>
 </div>
-<div id="notifications" class="hidden"><div id="alerts"></div></div><div id="messages" class="hidden">
+<div id="notifications" class="hidden"><section class="activity-center-head"><div><span class="activity-kicker">DANY SOCIAL</span><h2>مرکز اعلان‌ها</h2><p>تازه‌ترین واکنش‌ها و فعالیت‌های حساب شما</p></div><button type="button" class="activity-refresh" onclick="loadNotifications()">به‌روزرسانی</button></section><div id="alerts" aria-live="polite"></div></div><div id="messages" class="hidden">
 <section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
 <section id="chatPanel" class="hidden">
 <button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
@@ -3366,4 +3366,26 @@ hr{border:0;border-top:1px solid var(--dany-line)!important}
 }
 </style>
 
+
+<style id="dany-notifications-experience-v7">
+/* Activity center: compact, readable and mobile-first */
+#notifications{max-width:760px;margin:14px auto;padding:0 10px 24px;color:#244b3c}
+#notifications .activity-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:17px 16px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#f4faf5,#fffdf7);box-shadow:0 5px 18px rgba(25,75,54,.06)}
+#notifications .activity-kicker{display:block;margin-bottom:4px;color:#8a9f8e;font-size:10px;font-weight:800;letter-spacing:1.4px}
+#notifications .activity-center-head h2{margin:0;color:#075b43;font-size:21px;line-height:1.35}
+#notifications .activity-center-head p{margin:5px 0 0;color:#718579;font-size:12px;line-height:1.6}
+#notifications .activity-refresh{flex:0 0 auto;min-height:40px;padding:8px 13px!important;border:1px solid #b9d6c4!important;border-radius:12px!important;background:#eaf5ed!important;color:#075b43!important;font-size:12px;font-weight:700;box-shadow:none!important}
+#notifications #alerts{display:grid;gap:9px;min-width:0}
+#notifications #alerts .notification-item{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:13px!important;border:1px solid #e3ebe4!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 12px rgba(28,67,48,.045)!important;overflow-wrap:anywhere}
+#notifications #alerts .notification-item:has(.notification-row) {border-inline-start:3px solid #dce8df!important}
+#notifications #alerts .notification-item:has(.notification-row):has(button:not(.notification-avatar)) { }
+#notifications #alerts .notification-row{display:flex;align-items:center;gap:11px;min-width:0}
+#notifications #alerts .notification-avatar{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px;padding:0!important;border:2px solid #e0eee3!important;border-radius:50%!important;overflow:hidden;display:grid;place-items:center;background:#eaf5ed!important;color:#075b43!important;font-size:16px;font-weight:800}
+#notifications #alerts .notification-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#notifications #alerts .notification-text{margin:0!important;flex:1;min-width:0;color:#304c3e;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+#notifications #alerts .notification-item button:not(.notification-avatar){align-self:flex-start;min-height:38px;padding:7px 12px!important;border-radius:11px!important;font-size:12px!important}
+#notifications #alerts:empty{min-height:20px}
+#notifications #alerts:not(:has(.notification-item)){color:#718579;text-align:center;font-size:13px;line-height:1.8}
+@media(max-width:520px){#notifications{margin:8px auto;padding:0 8px 18px}#notifications .activity-center-head{padding:14px 12px;border-radius:15px}#notifications .activity-center-head h2{font-size:19px}#notifications .activity-center-head p{max-width:210px;font-size:11px}#notifications .activity-refresh{min-height:40px;padding:7px 10px!important;font-size:11px}#notifications #alerts .notification-item{padding:12px!important;border-radius:13px!important}#notifications #alerts .notification-text{font-size:13px}}
+</style>
 </body></html>
