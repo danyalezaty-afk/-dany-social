@@ -665,7 +665,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 </div>
 <div class="fx-result"><div class="fx-result-label">مبلغ تبدیل‌شده</div><div id="fxCalcResult" class="fx-result-value">در حال دریافت نرخ‌ها…</div><div id="fxCalcDetail" class="fx-result-sub muted"></div></div>
 <p id="fxCalcUpdated" class="fx-note muted">نرخ‌ها از جدول نرخ واحد پول برنامه خوانده می‌شوند.</p>
-<button class="alt" type="button" onclick="loadPublicFxRates()">به‌روزرسانی نرخ‌ها</button>
+<p id="fxCalcRefreshStatus" class="fx-note muted" aria-live="polite">برای دریافت تازه‌ترین نرخ، دکمه به‌روزرسانی را بزنید.</p><button class="alt" type="button" onclick="refreshExchangeRates()">دریافت نرخ تازه از منبع بازار</button>
 </section>
 <section id="fxPublicExchangeSection"><h3>پیشنهادهای عمومی صرافی‌های تأییدشده</h3><p class="muted">این فهرست برای مشاهده عمومی است؛ فقط پیشنهادهای دارای جواز تأییدشده نمایش داده می‌شوند.</p><div id="fxPublicExchangeOffers" class="muted">در حال دریافت پیشنهادهای عمومی…</div><button class="alt" type="button" onclick="loadPublicExchangeOffers()">به‌روزرسانی پیشنهادها</button></section>
 <section id="fxVerifiedDirectory"><h3>فهرست صرافی‌ها و اتحادیه‌های تأییدشده</h3><p class="muted">فقط نهادهایی نمایش داده می‌شوند که وضعیت جوازشان در سامانه «تأییدشده» باشد.</p><div class="call-grid"><input id="fxDirectoryProvince" type="search" placeholder="جستجو بر اساس ولایت"><button class="alt" type="button" onclick="loadVerifiedExchangeDirectory()">جستجو / تازه‌سازی</button></div><div id="fxVerifiedDirectoryList" class="muted">در حال دریافت فهرست نهادهای تأییدشده…</div></section>
@@ -2044,17 +2044,19 @@ async function publishExchangeOffer(){
  }catch(e){say("fxOfferMessage","انتشار پیشنهاد ناموفق بود: "+(e.message||String(e)),"error");}
 }
 async function refreshExchangeRates(){
- const status=$("exchangeRatesStatus");
- if(status)status.textContent="در حال بررسی نرخ‌های تازه…";
+ const statuses=[$("exchangeRatesStatus"),$("fxCalcRefreshStatus")].filter(Boolean);
+ statuses.forEach(el=>el.textContent="در حال دریافت نرخ تازه از منبع بازار…");
+ let refreshMessage="نرخ‌ها تازه‌سازی نشدند؛ نرخ ذخیره‌شده نمایش داده می‌شود.";
  try{
   const result=await db.functions.invoke("refresh-exchange-rates");
   if(result.error)throw result.error;
-  if(status)status.textContent=result.data?.skipped?"نرخ‌های ذخیره‌شده هنوز تازه هستند.":"چهار نرخ با موفقیت به‌روزرسانی شدند.";
+  refreshMessage=result.data?.skipped?"نرخ ذخیره‌شده هنوز در بازه تازگی منبع است.":(result.data?.refreshed?String(result.data.refreshed)+" نرخ تازه دریافت و ذخیره شد.":"درخواست تازه‌سازی انجام شد؛ نتیجه را بررسی کنید.");
  }catch(e){
   console.warn("Exchange-rate refresh failed:",e.message||String(e));
-  if(status)status.textContent="دریافت نرخ تازه انجام نشد؛ نرخ‌های ذخیره‌شده نمایش داده می‌شوند.";
+  refreshMessage="به‌روزرسانی ناموفق بود؛ نرخ قبلی ممکن است قدیمی باشد.";
  }
- await loadExchangeRates();
+ await Promise.all([loadExchangeRates(),loadPublicFxRates()]);
+ statuses.forEach(el=>el.textContent=refreshMessage);
 }
 async function loadMarketplace(){await Promise.all([loadMarketProducts(),loadMyMarketOrders()]);}
 async function loadExchangeRates(){
