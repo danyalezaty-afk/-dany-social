@@ -74,7 +74,7 @@ jobs:
           clients = config.get("client", [])
           if not clients or clients[0].get("client_info", {}).get("android_client_info", {}).get("package_name") != "com.danysocial.app":
               raise SystemExit("Firebase package name must be com.danysocial.app")
-          Path("android/app/google-services.json").write_text(json.dumps(config, indent=2) + "\\n")
+          Path("android/app/google-services.json").write_text(json.dumps(config, indent=2) + "\n")
           root_gradle = Path("android/build.gradle")
           root_text = root_gradle.read_text()
           if "com.google.gms:google-services" not in root_text:
@@ -87,7 +87,7 @@ jobs:
           app_gradle = Path("android/app/build.gradle")
           app_text = app_gradle.read_text()
           if "com.google.gms.google-services" not in app_text:
-              app_gradle.write_text(app_text + "\\napply plugin: 'com.google.gms.google-services'\\n")
+              app_gradle.write_text(app_text + "\napply plugin: 'com.google.gms.google-services'\n")
           print("Firebase Android configuration installed.")
           PY
       - name: Add Android calling permissions
@@ -101,6 +101,7 @@ jobs:
               "android.permission.CAMERA",
               "android.permission.RECORD_AUDIO",
               "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.POST_NOTIFICATIONS",
           ]
           closing = manifest.find(">")
           if closing < 0:
