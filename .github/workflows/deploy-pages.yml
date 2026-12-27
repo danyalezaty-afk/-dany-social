@@ -5,7 +5,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"\n      - "manifest.json"\n      - "sw.js"\n      - "dany-social-icon.svg"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "dany-social-icon.svg"
       - ".github/workflows/deploy-pages.yml"
 
 permissions:
