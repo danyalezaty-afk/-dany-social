@@ -1138,7 +1138,7 @@ function toggleTheme(){
 </script>
 <style>
 /* Persian-only interface with a fixed five-icon bottom navigation */
-html{direction:rtl!important}body{padding-bottom:92px!important}#app{padding-bottom:18px!important}
+html{direction:rtl!important}body{direction:rtl!important;padding-bottom:92px!important}#app{padding-bottom:18px!important}
 .nav-shell{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;z-index:1000!important;padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;background:rgba(29,22,42,.97)!important;border-top:1px solid #58456f!important;border-bottom:0!important;box-shadow:0 -7px 24px rgba(0,0,0,.28)!important;backdrop-filter:blur(14px)}
 .nav-primary{max-width:620px;margin:0 auto!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-around!important;gap:9px!important}
 .nav-primary button{flex:1 1 0!important;min-width:0!important;width:auto!important;height:54px!important;padding:10px!important;border-radius:16px!important;background:#332744!important;border:1px solid #715991!important;color:#f3eaff!important;box-shadow:0 3px 0 #21182d!important}
@@ -1148,7 +1148,7 @@ html{direction:rtl!important}body{padding-bottom:92px!important}#app{padding-bot
 @media(min-width:700px){.nav-shell{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(100%,760px)!important;border:1px solid #58456f!important;border-bottom:0!important;border-radius:18px 18px 0 0}}
 .exchange-only .nav-shell{display:none!important}
 </style>
-</body></html><style>
+<style>
 body.dark-theme{background:#15111f!important;color:#f4efff!important}body.dark-theme main{background:#15111f!important;color:#f4efff!important}
 body.dark-theme .dany-title{color:#e5d5ff!important;text-shadow:0 2px 14px rgba(157,112,220,.22)!important}
 body.dark-theme .nav-shell{background:#20182d!important;border-color:#4d3c65!important}
@@ -1161,4 +1161,6 @@ body.dark-theme h1,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4,body
 body:not(.dark-theme) .general-settings-panel{background:#fff!important;border-color:#e5d9f3!important}
 .general-settings-panel{max-width:640px;margin:16px auto!important}.general-settings-panel select{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px}
 @media(max-width:520px){.nav-primary{gap:4px!important}.nav-primary button{width:42px!important;min-width:42px!important;height:42px!important}}
+
 </style>
+</body></html>
