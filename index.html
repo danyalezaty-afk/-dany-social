@@ -2042,4 +2042,58 @@ body.dark-theme .nav-primary button{
  .nav-secondary button{font-size:10px!important;padding:4px 8px!important}
 }
 </style>
+
+<style id="dany-scroll-hide-navigation">
+/* Keep navigation compact and slide it away while the reader scrolls down. */
+.nav-shell{
+ min-height:46px!important;
+ padding:3px 8px 4px!important;
+ transition:transform .22s ease,opacity .22s ease!important;
+ will-change:transform;
+}
+.nav-primary{gap:7px!important}
+.nav-primary button{height:34px!important;width:34px!important;min-width:34px!important;padding:4px!important}
+.nav-primary button svg{width:20px!important;height:20px!important}
+.nav-shell.dany-nav-hidden{
+ transform:translateY(calc(-100% - 8px))!important;
+ opacity:0!important;
+ pointer-events:none!important;
+}
+@media(max-width:520px){
+ body{padding-top:calc(51px + env(safe-area-inset-top))!important}
+ .nav-shell{min-height:43px!important;padding:2px 7px 3px!important}
+ .nav-primary{gap:5px!important}
+ .nav-primary button{height:32px!important;width:32px!important;min-width:32px!important}
+ .nav-primary button svg{width:19px!important;height:19px!important}
+}
+@media(prefers-reduced-motion:reduce){.nav-shell{transition:none!important}}
+</style>
+<script id="dany-scroll-hide-navigation-script">
+(function(){
+ if(window.__danyNavScrollBound)return;
+ window.__danyNavScrollBound=true;
+ let lastY=Math.max(0,window.scrollY||0);
+ let ticking=false;
+ function updateNav(){
+  const shell=document.querySelector(".nav-shell");
+  if(!shell){ticking=false;return}
+  const y=Math.max(0,window.scrollY||0);
+  const menu=shell.querySelector(".nav-more");
+  if(y<24 || (menu&&menu.open)){
+   shell.classList.remove("dany-nav-hidden");
+  }else if(y>lastY+3){
+   shell.classList.add("dany-nav-hidden");
+  }else if(y<lastY-3){
+   shell.classList.remove("dany-nav-hidden");
+  }
+  lastY=y;
+  ticking=false;
+ }
+ window.addEventListener("scroll",function(){
+  if(!ticking){ticking=true;window.requestAnimationFrame(updateNav)}
+ },{passive:true});
+ window.addEventListener("resize",function(){const shell=document.querySelector(".nav-shell");if(shell)shell.classList.remove("dany-nav-hidden")},{passive:true});
+})();
+</script>
+
 </body></html>
