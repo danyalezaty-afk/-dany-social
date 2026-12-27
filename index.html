@@ -2770,4 +2770,81 @@ body.dark-theme .dany-clock-minute{background:#a88bcf!important}
 #navMenuPanel .dany-menu-primary-item svg{width:20px;height:20px;flex:0 0 20px}
 #navMenuPanel .dany-menu-primary-label{font-size:12px;font-weight:700}
 </style>
+
+<style id="dany-modern-dark-purple-blue">
+:root{
+ --dany-bg:#101116;--dany-surface:#1b1d27;--dany-surface-2:#222531;
+ --dany-line:#303443;--dany-text:#f3f4fa;--dany-muted:#a5a9ba;
+ --dany-purple:#7657f6;--dany-blue:#2799f5;
+}
+html,body{background:var(--dany-bg)!important;color:var(--dany-text)!important}
+body{color-scheme:dark}
+main{background:transparent!important}
+.nav-shell,.nav{background:rgba(16,17,22,.97)!important;border-color:var(--dany-line)!important;box-shadow:0 5px 22px #0005}
+.nav-primary button,.nav-secondary button,#navMenuPanel button{
+ background:linear-gradient(135deg,#29233f,#202b40)!important;color:#e9e7ff!important;
+ border:1px solid #484064!important;box-shadow:none!important
+}
+.nav-more,.dany-menu-group{background:var(--dany-surface)!important;border-color:var(--dany-line)!important}
+.nav-more summary,.dany-menu-group-title{color:#c4b7ff!important}
+#app>div[id]>section,#app>div[id] section,section,.post,.preview-wrap,
+#home .composer-card,#feed .feed-post,#feed .feed-empty{
+ background:var(--dany-surface)!important;color:var(--dany-text)!important;
+ border:1px solid var(--dany-line)!important;box-shadow:0 8px 24px #0003!important
+}
+#app h2,#app h3,#app h4,h1,h2,h3,h4,h5,h6,
+#home .composer-card h3,#feed .author-name{color:#e4ddff!important}
+#app input,#app textarea,#app select,input,textarea,select,
+#home .composer-card #postText,#home #media{
+ background:#151722!important;color:var(--dany-text)!important;
+ border:1px solid #3a3e50!important
+}
+input::placeholder,textarea::placeholder{color:#858a9e!important}
+.muted,#app .muted,.post-date{color:var(--dany-muted)!important}
+button,#app button,#home #publishBtn{
+ background:linear-gradient(135deg,var(--dany-purple),#5540c9)!important;
+ color:#fff!important;border:1px solid #8c79ff!important;
+ box-shadow:0 4px 13px #7657f633!important
+}
+button.alt,#app button.alt{
+ background:#292d3b!important;color:#dce5ff!important;border:1px solid #41485d!important;box-shadow:none!important
+}
+a{color:#8dbdff!important}
+.success{color:#8de0b0!important}.error{color:#ff9caa!important}
+.comment,.post-actions{border-color:var(--dany-line)!important}
+#feed .post-content{color:#e6e7ef!important}
+#feed .post-media-stage{background:#0c0e14!important}
+#feed .post-actions button{
+ background:#25283a!important;color:#d9d3ff!important;border:1px solid #3c3d57!important;box-shadow:none!important
+}
+#app .stats{background:#202332!important;color:var(--dany-text)!important}
+.rich-preview blockquote{background:#242638!important;color:#d6d8e7!important;border-right-color:var(--dany-purple)!important}
+.rich-preview code{background:#11131c!important;color:#e7e2ff!important}
+.rate-sticker,.fx-calculator,.fx-field,.fx-result,#fxPrivateTerminal .post{
+ background:linear-gradient(145deg,#222536,#191c27)!important;color:var(--dany-text)!important;
+ border-color:#3a4055!important;box-shadow:0 8px 24px #0004!important
+}
+.rate-sticker-top,.rate-sticker-unit,.rate-sticker-source,.fx-field label,.fx-result-label,.fx-result-sub{color:#b4b9ca!important}
+.rate-sticker-code,.fx-heading h2,.fx-heading h3{color:#e7e3ff!important}
+.rate-sticker-value,.fx-result-value{color:#9fc9ff!important}
+.fx-field input,.fx-field select{background:#11141e!important;color:#fff!important}
+.fx-tag{color:#c7baff!important;border-color:#6555a4!important}
+#exchangeMarket section{border-color:#34394b!important}
+#exchangeMarket input,#exchangeMarket select,#exchangeMarket textarea{background:#151722!important;color:#f3f4fa!important;border-color:#3a3e50!important}
+.dany-digital-clock{background:#211d35!important;color:#d7caff!important;border-color:#55477d!important;box-shadow:none!important}
+.dany-brand-header .dany-title{color:#c7baff!important;text-shadow:none!important}
+.post-options-tools .post-more-menu{background:#1b1d27!important;border-color:#45405e!important}
+.post-options-tools .post-more-menu button{background:#29243b!important;color:#e8e2ff!important}
+#danyStoryViewer .dany-story-viewer-card{background:#11131b!important}
+.dany-story-owner-menu-pop{background:#1b1d27!important;border-color:#45405e!important}
+.dany-story-owner-menu-pop button{background:#292d3b!important;color:#f3f4fa!important}
+#app button:focus-visible,button:focus-visible,input:focus,textarea:focus,select:focus,summary:focus-visible{
+ outline:2px solid var(--dany-blue)!important;outline-offset:2px!important;border-color:var(--dany-blue)!important
+}
+@media(prefers-reduced-motion:no-preference){
+ button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+ button:active{transform:translateY(1px)}
+}
+</style>
+
 </body></html>
