@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
+      - "google-services.json"
       - ".github/workflows/main.yml"
 
 permissions:
@@ -63,6 +64,32 @@ jobs:
           test -s www/index.html
       - name: Add Android platform
         run: npx cap add android
+      - name: Configure Firebase for Android
+        run: |
+          test -s google-services.json || { echo "::error::google-services.json is missing"; exit 1; }
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("google-services.json").read_text())
+          clients = config.get("client", [])
+          if not clients or clients[0].get("client_info", {}).get("android_client_info", {}).get("package_name") != "com.danysocial.app":
+              raise SystemExit("Firebase package name must be com.danysocial.app")
+          Path("android/app/google-services.json").write_text(json.dumps(config, indent=2) + "\\n")
+          root_gradle = Path("android/build.gradle")
+          root_text = root_gradle.read_text()
+          if "com.google.gms:google-services" not in root_text:
+              root_text = """buildscript {
+              repositories { google(); mavenCentral() }
+              dependencies { classpath 'com.google.gms:google-services:4.4.2' }
+          }
+          """ + root_text
+              root_gradle.write_text(root_text)
+          app_gradle = Path("android/app/build.gradle")
+          app_text = app_gradle.read_text()
+          if "com.google.gms.google-services" not in app_text:
+              app_gradle.write_text(app_text + "\\napply plugin: 'com.google.gms.google-services'\\n")
+          print("Firebase Android configuration installed.")
+          PY
       - name: Add Android calling permissions
         run: |
           python3 - <<'PY'
