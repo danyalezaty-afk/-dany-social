@@ -940,6 +940,7 @@ async function openChat(id,p){
 
 async function loadCallContacts(){
  const box=$("callContacts");box.textContent="در حال دریافت مخاطبان…";
+ try{await prepareCallRealtimeAuth();}catch(e){box.textContent="احراز هویت تماس ناموفق بود: "+(e?.message||String(e));return;}
  const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});
  if(r.error){box.textContent="خطا در دریافت مخاطبان تماس: "+r.error.message;return;}
  const rows=r.data||[],ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];
@@ -993,9 +994,9 @@ function subscribeCallChannel(conversationId){
    }
   }).on("broadcast",{event:"end"},({payload})=>{
    if(payload?.from!==user.id&&activeCallConversationId===conversationId&&activeCallRoom)hangupCall(false);
-  }).subscribe(status=>{
+  }).subscribe((status,error)=>{
    if(status==="SUBSCRIBED")finish();
-   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")finish(Error("اتصال Realtime تماس ناموفق بود: "+status));
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")finish(Error("اتصال Realtime تماس ناموفق بود: "+status+(error?.message?" — "+error.message:"")));
   });
  });
  return channel;
@@ -1003,15 +1004,15 @@ function subscribeCallChannel(conversationId){
 async function selectCallContact(conversationId,p){
  activeCallConversationId=conversationId;
  $("selectedCallContact").textContent="مخاطب انتخاب‌شده: "+(p?.display_name||p?.username||"کاربر");
- callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
- try{await callSignalReady[conversationId];}
- catch(e){say("selectedCallContact","اتصال تماس برقرار نشد: "+e.message,"error");}
+ try{await prepareCallRealtimeAuth();callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);await callSignalReady[conversationId];}
+ catch(e){say("selectedCallContact","اتصال تماس برقرار نشد: "+(e?.message||String(e)),"error");}
 }
 async function startCall(mode){
  if(!activeCallConversationId)return say("selectedCallContact","ابتدا مخاطب تماس را انتخاب کنید.","error");
  if(activeCallRoom)return say("callStatus","یک تماس از قبل فعال است.","error");
  const conversationId=activeCallConversationId;
  try{
+  await prepareCallRealtimeAuth();
   callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
   await callSignalReady[conversationId];
   const pushResult=await db.functions.invoke("send-call-push",{body:{conversation_id:conversationId,mode}});
