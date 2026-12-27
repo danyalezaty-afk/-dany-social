@@ -1,0 +1,19 @@
+{
+  "name": "دانی سوشیال | شبکه اجتماعی و بازار صادرات",
+  "short_name": "دانی سوشیال",
+  "description": "شبکه اجتماعی مدرن دانی سوشیال",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./dany-social-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
