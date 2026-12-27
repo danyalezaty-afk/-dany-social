@@ -577,7 +577,7 @@ let exchangeUser=null,exchangeTraderAccount=null;
 const $=id=>document.getElementById(id);let user=null,profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
-function page(p){if(p==="home")loadTrendingTopics();["home","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports();if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();initExchangeDesk();}}
+function page(p){if(p==="home")loadTrendingTopics();["home","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","calls","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>$(x).classList.toggle("hidden",x!==p));if(p==="videos")loadVideoFeed();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="calls")loadCallContacts();if(p==="admin")loadAdminReports();if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadExchangeOffers();initExchangeDesk();}}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function openIndependentExchange(){$("app").classList.add("exchange-only");visible(true);page("exchangeMarket");}
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
@@ -1034,10 +1034,10 @@ async function submitExchangeLicense(){if(!exchangeUser)return say("fxExchangeAp
 exchangeDb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user){exchangeUser=session.user;setTimeout(()=>refreshExchangeAccount(),0);}if(event==="SIGNED_OUT"){exchangeUser=null;exchangeTraderAccount=null;$("fxPrivateTerminal")?.classList.add("hidden");}});
 async function loadExchangeOffers(){
  const box=$("exchangeOffersList");if(!box)return;
- if(!exchangeUser||!exchangeTraderAccount||exchangeTraderAccount.status!=="approved"){box.textContent="برای مشاهده پیشنهادها باید با حساب معاملاتی مستقل وارد شوید و جواز شما تأیید شده باشد.";return;}
- box.textContent="در حال جستجوی پیشنهادها…";
+ box.textContent="در حال جستجوی پیشنهادهای عمومی صرافی‌های دارای جواز تأییدشده…";
  try{
-  let q=exchangeDb.from("exchange_offers").select("id,company_id,union_license_id,created_by,province,side,base_currency,quote_currency,amount,rate,note,created_at,expires_at,exchange_companies(legal_name,license_number,status),exchange_union_licenses(union_name,license_number,status)").eq("status","published").order("created_at",{ascending:false}).limit(100);
+  let q=exchangeDb.from("exchange_offers").select("id,company_id,union_license_id,province,side,base_currency,quote_currency,amount,rate,note,created_at,expires_at,exchange_companies(legal_name,license_number,status),exchange_union_licenses(union_name,license_number,status)").order("created_at",{ascending:false}).limit(100);
+  q=q.or("expires_at.is.null,expires_at.gt."+new Date().toISOString());
   const province=$("fxSearchProvince").value.trim(),currency=$("fxSearchCurrency").value,amount=Number($("fxSearchAmount").value),rate=Number($("fxSearchRate").value);
   if(province)q=q.ilike("province","%"+province+"%");
   if(currency)q=q.or("base_currency.eq."+currency+",quote_currency.eq."+currency);
