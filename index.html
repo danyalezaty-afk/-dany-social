@@ -1131,11 +1131,27 @@ async function reportUser(id){
 async function loadOwnStats(){try{const [posts,followers,following]=await Promise.all([countRows("posts","user_id",user.id),countRows("follows","following_id",user.id),countRows("follows","follower_id",user.id)]);$("profileHeading").textContent=profile?.display_name||"My Profile";$("profileHandle").textContent="@"+(profile?.username||"member");$("myStats").innerHTML='<div class="profile-stat"><b>'+posts+'</b><span>Posts</span></div><button id="ownFollowers" class="profile-stat"><b>'+followers+'</b><span>Followers</span></button><button id="ownFollowing" class="profile-stat"><b>'+following+'</b><span>Following</span></button>';$("ownFollowers").onclick=()=>showConnections(user.id,"followers");$("ownFollowing").onclick=()=>showConnections(user.id,"following")}catch(e){$("myStats").textContent="Stats unavailable: "+e.message}}
 async function openUser(id){page("publicProfile");$("publicContent").textContent="در حال بارگذاری…";let p=await db.from("profiles").select("id,username,display_name,bio,avatar_url,profile_visibility").eq("id",id).maybeSingle();if(p.error||!p.data)return $("publicContent").textContent=p.error?.message||"کاربر پیدا نشد";try{const [followers,following,followState]=await Promise.all([countRows("follows","following_id",id),countRows("follows","follower_id",id),id===user.id?Promise.resolve({data:null}):db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle()]);if(followState.error)throw followState.error;const isFollowing=!!followState.data,visibility=p.data.profile_visibility||"public",canView=id===user.id||visibility==="public"||(visibility==="followers"&&isFollowing);if(!canView){$("publicContent").innerHTML='<h2>'+esc(p.data.display_name||p.data.username)+'</h2><p>این پروفایل خصوصی است و جزئیات آن برای شما قابل نمایش نیست.</p>'+(id!==user.id?'<button onclick="follow(\''+id+'\')">دنبال‌کردن</button>':"");return;}const posts=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(30);if(posts.error)throw posts.error;$("publicContent").innerHTML=(p.data.avatar_url?'<img class="avatar public-avatar-large" src="'+esc(p.data.avatar_url)+'" onclick="showAvatarPreview(\''+esc(p.data.avatar_url)+'\')" role="button" tabindex="0">':"")+'<h2>'+esc(p.data.display_name||p.data.username)+'</h2><p>@'+esc(p.data.username)+'</p><p>'+esc(p.data.bio||"")+'</p><div class="stats muted"><span><b>'+posts.data.length+'</b> پست</span><button id="publicFollowers" class="alt"><b>'+followers+'</b> دنبال‌کننده</button><button id="publicFollowing" class="alt"><b>'+following+'</b> دنبال‌شونده</button></div><div id="connectionsList"></div>'+(id!==user.id?'<button onclick="follow(\''+id+'\')">'+(isFollowing?"لغو دنبال‌کردن":"دنبال‌کردن")+'</button><button class="alt" onclick="toggleBlock(\''+id+'\')">مسدودسازی / رفع مسدودیت</button><button class="alt" onclick="reportUser(\''+id+'\')">گزارش کاربر</button>':"")+(posts.data||[]).map(x=>'<article class="post"><p>'+esc(x.content)+'</p>'+media(x.media_url)+'</article>').join("");$("publicFollowers").onclick=()=>showConnections(id,"followers");$("publicFollowing").onclick=()=>showConnections(id,"following")}catch(e){$("publicContent").textContent="خطا در بارگذاری صفحه عمومی: "+e.message}}
 async function loadMyPosts(){let r=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",user.id).order("created_at",{ascending:false});$("myPosts").innerHTML=r.error?r.error.message:(r.data||[]).map(p=>'<article class="post" id="my-post-'+esc(p.id)+'"><p>'+esc(p.content)+'</p>'+media(p.media_url)+'<button class="alt" onclick="sharePost(\''+esc(p.id)+'\')">اشتراک‌گذاری</button><button class="alt" onclick="deletePost(\''+esc(p.id)+'\')">حذف پست</button></article>').join("")||"هنوز پستی منتشر نکرده‌اید"}
-let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null,activeCallConversationId=null;let callSignalChannels={};
-function showInbox(){$("chatPanel").classList.add("hidden");$("inboxPanel").classList.remove("hidden");activeChatId=null;if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}if(callSignalChannel){db.removeChannel(callSignalChannel);callSignalChannel=null;}if(activeCallRoom)hangupCall(false);loadInbox();}
+let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null,activeCallConversationId=null;let callSignalChannels={},callSignalReady={};
+function showInbox(){$("chatPanel").classList.add("hidden");$("inboxPanel").classList.remove("hidden");activeChatId=null;if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}if(activeCallRoom)hangupCall(false);loadInbox();}
 async function loadInbox(){const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});if(r.error){$("inboxList").textContent=r.error.message;return;}const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};$("inboxList").innerHTML="";for(const conv of rows){const other=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===other);const b=document.createElement("button");b.className="inbox-contact inbox-contact-text-only";const label=document.createElement("span");label.className="inbox-contact-name";label.textContent=p?.display_name||p?.username||"Conversation";const arrow=document.createElement("span");arrow.className="inbox-arrow";arrow.textContent="›";b.append(label,arrow);b.onclick=()=>openChat(conv.id,p);$("inboxList").append(b);}if(!rows.length)$("inboxList").textContent="هنوز گفتگویی ندارید. از جستجوی کاربران برای شروع گفتگو استفاده کنید.";}
 async function startMessage(otherId){if(otherId===user.id)return;const q=await db.from("conversations").select("id,user_one,user_two").or("and(user_one.eq."+user.id+",user_two.eq."+otherId+"),and(user_one.eq."+otherId+",user_two.eq."+user.id+")").limit(1).maybeSingle();if(q.error)return alert(q.error.message);let conv=q.data;if(!conv){const n=await db.from("conversations").insert({created_by:user.id,user_one:user.id,user_two:otherId}).select("id,user_one,user_two").single();if(n.error)return alert(n.error.message);conv=n.data;}const p=await db.from("profiles").select("id,username,display_name").eq("id",otherId).maybeSingle();openChat(conv.id,p.data);}
-async function openChat(id,p){if(!activeChatId)history.pushState({danyPage:"messages",danyChat:true},"",location.pathname+location.search);activeChatId=id;$("inboxPanel").classList.add("hidden");$("chatPanel").classList.remove("hidden");$("chatTitle").textContent=p?.display_name||p?.username||"گفتگو";say("messageStatus","در حال اتصال به پیام‌رسان زنده…");await loadChat();if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}const chatId=id;chatChannel=db.channel("dm:"+chatId).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+chatId},()=>{if(activeChatId===chatId)loadChat();}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:"conversation_id=eq."+chatId},()=>{if(activeChatId===chatId)loadChat();}).subscribe((status,error)=>{if(activeChatId!==chatId)return;if(status==="SUBSCRIBED")say("messageStatus","اتصال زنده برقرار است؛ پیام‌های تازه خودکار می‌رسند.","success");else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")say("messageStatus","اتصال زنده برقرار نشد؛ گفتگو را دوباره باز کنید. "+(error?.message||""),"error");});if(callSignalChannel)await db.removeChannel(callSignalChannel);callSignalChannel=db.channel("call:"+chatId).on("broadcast",{event:"invite"},async({payload})=>{if(payload?.from===user.id||activeCallRoom)return;const mode=payload?.mode==="video"?"video":"audio";if(confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟")){try{await joinCall(mode)}catch(e){say("callStatus","اتصال تماس ناموفق بود: "+e.message,"error")}}}).on("broadcast",{event:"end"},()=>{if(activeCallRoom)hangupCall(false)}).subscribe();}
+async function openChat(id,p){
+ if(!activeChatId)history.pushState({danyPage:"messages",danyChat:true},"",location.pathname+location.search);
+ activeChatId=id;$("inboxPanel").classList.add("hidden");$("chatPanel").classList.remove("hidden");
+ $("chatTitle").textContent=p?.display_name||p?.username||"گفتگو";say("messageStatus","در حال اتصال به پیام‌رسان زنده…");
+ await loadChat();
+ if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
+ const chatId=id;
+ chatChannel=db.channel("dm:"+chatId)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+chatId},()=>{if(activeChatId===chatId)loadChat();})
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:"conversation_id=eq."+chatId},()=>{if(activeChatId===chatId)loadChat();})
+  .subscribe((status,error)=>{
+   if(activeChatId!==chatId)return;
+   if(status==="SUBSCRIBED")say("messageStatus","اتصال زنده برقرار است؛ پیام‌های تازه خودکار می‌رسند.","success");
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")say("messageStatus","اتصال زنده برقرار نشد؛ گفتگو را دوباره باز کنید. "+(error?.message||""),"error");
+  });
+ callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);
+}
 
 async function loadCallContacts(){
  const box=$("callContacts");box.textContent="در حال دریافت مخاطبان…";
@@ -1153,37 +1169,72 @@ async function loadCallContacts(){
  if(!rows.length)box.textContent="هنوز مخاطبی برای تماس ندارید. ابتدا از بخش کاربران گفتگو بسازید.";
 }
 function subscribeCallChannel(conversationId){
+ if(callSignalChannels[conversationId])return callSignalChannels[conversationId];
  const channel=db.channel("call:"+conversationId);
  callSignalChannels[conversationId]=channel;
- channel.on("broadcast",{event:"invite"},async({payload})=>{
-  if(payload?.from===user.id||activeCallRoom)return;
-  activeCallConversationId=conversationId;callSignalChannel=channel;
-  const mode=payload?.mode==="video"?"video":"audio";
-  const answer=confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟");
-  if(answer){try{await joinCall(mode,conversationId)}catch(e){$("callPanel").classList.remove("hidden");say("callStatus","اتصال تماس ناموفق بود: "+e.message,"error");}}
-  else {await channel.send({type:"broadcast",event:"decline",payload:{from:user.id}});}
- }).on("broadcast",{event:"end"},()=>{if(activeCallRoom)hangupCall(false)})
- .subscribe(status=>{if(status==="SUBSCRIBED")callSignalChannels[conversationId]=channel;});
+ callSignalReady[conversationId]=new Promise((resolve,reject)=>{
+  let settled=false;
+  const timer=setTimeout(()=>{
+   if(!settled){settled=true;reject(Error("اتصال به کانال تماس برقرار نشد؛ دوباره تلاش کنید."));}
+  },12000);
+  const finish=(error)=>{
+   if(settled)return;
+   settled=true;clearTimeout(timer);
+   if(error)reject(error);else resolve(channel);
+  };
+  channel.on("broadcast",{event:"invite"},async({payload})=>{
+   if(payload?.from===user.id)return;
+   if(activeCallRoom){
+    await channel.send({type:"broadcast",event:"busy",payload:{from:user.id}});
+    return;
+   }
+   activeCallConversationId=conversationId;callSignalChannel=channel;
+   const mode=payload?.mode==="video"?"video":"audio";
+   const answer=confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟");
+   if(answer){
+    try{await joinCall(mode,conversationId);}
+    catch(e){$("callPanel").classList.remove("hidden");say("callStatus","اتصال تماس ناموفق بود: "+(e.message||String(e)),"error");}
+   }else{
+    await channel.send({type:"broadcast",event:"decline",payload:{from:user.id}});
+   }
+  }).on("broadcast",{event:"decline"},({payload})=>{
+   if(payload?.from!==user.id&&activeCallConversationId===conversationId){
+    say("callStatus","مخاطب تماس را رد کرد.","error");
+   }
+  }).on("broadcast",{event:"busy"},({payload})=>{
+   if(payload?.from!==user.id&&activeCallConversationId===conversationId){
+    say("callStatus","مخاطب اکنون در تماس دیگری است.","error");
+   }
+  }).on("broadcast",{event:"end"},({payload})=>{
+   if(payload?.from!==user.id&&activeCallConversationId===conversationId&&activeCallRoom)hangupCall(false);
+  }).subscribe(status=>{
+   if(status==="SUBSCRIBED")finish();
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")finish(Error("اتصال Realtime تماس ناموفق بود: "+status));
+  });
+ });
  return channel;
 }
 async function selectCallContact(conversationId,p){
  activeCallConversationId=conversationId;
  $("selectedCallContact").textContent="مخاطب انتخاب‌شده: "+(p?.display_name||p?.username||"کاربر");
  callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
+ try{await callSignalReady[conversationId];}
+ catch(e){say("selectedCallContact","اتصال تماس برقرار نشد: "+e.message,"error");}
 }
 async function startCall(mode){
  if(!activeCallConversationId)return say("selectedCallContact","ابتدا مخاطب تماس را انتخاب کنید.","error");
+ if(activeCallRoom)return say("callStatus","یک تماس از قبل فعال است.","error");
+ const conversationId=activeCallConversationId;
  try{
-  callSignalChannel=callSignalChannels[activeCallConversationId]||subscribeCallChannel(activeCallConversationId);
-  if(!callSignalChannels[activeCallConversationId]){
-   await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error("اتصال به کانال تماس برقرار نشد؛ دوباره تلاش کنید.")),10000);
-    callSignalChannel.subscribe(status=>{if(status==="SUBSCRIBED"){clearTimeout(timer);callSignalChannels[activeCallConversationId]=callSignalChannel;resolve();}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(Error("اتصال Realtime ناموفق بود: "+status));}});
-   });
-  }
-  await callSignalChannel.send({type:"broadcast",event:"invite",payload:{mode,from:user.id}});
-  await joinCall(mode,activeCallConversationId);
- }catch(e){say("callStatus","شروع تماس ناموفق بود: "+(e.message||String(e)),"error");$("callPanel").classList.remove("hidden");}
+  callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
+  await callSignalReady[conversationId];
+  const sent=await callSignalChannel.send({type:"broadcast",event:"invite",payload:{mode,from:user.id}});
+  if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد؛ وضعیت کانال: "+String(sent));
+  await joinCall(mode,conversationId);
+ }catch(e){
+  say("callStatus","شروع تماس ناموفق بود: "+(e.message||String(e)),"error");
+  $("callPanel").classList.remove("hidden");
+ }
 }
 async function joinCall(mode,conversationId=activeChatId){
  if(activeCallRoom)return;
