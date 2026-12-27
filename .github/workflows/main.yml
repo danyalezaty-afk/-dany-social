@@ -5,7 +5,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"\n      - "manifest.json"\n      - "sw.js"\n      - "dany-social-icon.svg"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "dany-social-icon.svg"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -62,6 +65,8 @@ jobs:
           mkdir -p www
           cp index.html manifest.json sw.js dany-social-icon.svg www/
           test -s www/index.html
+          test -s www/manifest.json
+          test -s www/sw.js
           test -s www/manifest.json
           test -s www/sw.js
       - name: Add Android platform
