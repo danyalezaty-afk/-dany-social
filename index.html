@@ -2610,4 +2610,74 @@ async function shareDanyStory(){const story=danyStoriesCache[danyStoryIndex];if(
 function stepDanyStory(direction){const story=danyStoriesCache[danyStoryIndex];if(!story)return;const group=danyStoriesCache.filter(x=>x.user_id===story.user_id);const local=group.findIndex(x=>x.id===story.id);const next=group[local+direction];if(next){danyStoryIndex=danyStoriesCache.findIndex(x=>x.id===next.id);renderDanyStoryViewer();return;}const groups=[...new Set(danyStoriesCache.map(x=>x.user_id))];const gi=groups.indexOf(story.user_id)+direction;if(gi<0||gi>=groups.length)return closeDanyStoryViewer();const target=danyStoriesCache.find(x=>x.user_id===groups[gi]);danyStoryIndex=danyStoriesCache.findIndex(x=>x.id===target.id);renderDanyStoryViewer();}
 function closeDanyStoryViewer(){document.getElementById("danyStoryViewer")?.remove();}
 async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===id);if(!story||story.user_id!==user.id)return;if(!confirm("این استوری حذف شود؟"))return;const r=await db.from("stories").delete().eq("id",id);if(r.error)return alert("حذف استوری ناموفق بود: "+r.error.message);await db.storage.from("dany-stories").remove([story.media_path]);closeDanyStoryViewer();await loadDanyStories();}
-</script><script id="dany-pull-to-refresh">let danyPullStartY=0,danyPullBusy=false;document.addEventListener("touchstart",e=>{if(window.scrollY<=2&&!document.getElementById("danyStoryViewer"))danyPullStartY=e.touches[0].clientY;else danyPullStartY=0},{passive:true});document.addEventListener("touchend",async e=>{if(!danyPullStartY||danyPullBusy||!user)return;const distance=e.changedTouches[0].clientY-danyPullStartY;danyPullStartY=0;if(distance<95||window.scrollY>2||document.getElementById("danyStoryViewer"))return;danyPullBusy=true;const indicator=document.getElementById("danyPullRefresh");indicator?.classList.add("active");try{await Promise.all([loadFeed(),loadDanyStories()]);}finally{indicator?.classList.remove("active");danyPullBusy=false;}},{passive:true});</script></body></html>
+</script><script id="dany-pull-to-refresh">let danyPullStartY=0,danyPullBusy=false;document.addEventListener("touchstart",e=>{if(window.scrollY<=2&&!document.getElementById("danyStoryViewer"))danyPullStartY=e.touches[0].clientY;else danyPullStartY=0},{passive:true});document.addEventListener("touchend",async e=>{if(!danyPullStartY||danyPullBusy||!user)return;const distance=e.changedTouches[0].clientY-danyPullStartY;danyPullStartY=0;if(distance<95||window.scrollY>2||document.getElementById("danyStoryViewer"))return;danyPullBusy=true;const indicator=document.getElementById("danyPullRefresh");indicator?.classList.add("active");try{await Promise.all([loadFeed(),loadDanyStories()]);}finally{indicator?.classList.remove("active");danyPullBusy=false;}},{passive:true});</script>
+<style id="dany-final-navigation-clock">
+/* Three-dimensional brand clock */
+.dany-clock-stage{display:flex;align-items:center;justify-content:center;gap:13px;margin:8px auto 4px;perspective:700px}
+.dany-clock-face{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0,#f5faef 38%,#c8ddc3 100%);border:3px solid #fff;box-shadow:inset 0 0 0 2px #7eaa7b,0 7px 0 #789675,0 11px 18px #29472c35;transform:rotateX(13deg);transform-style:preserve-3d}
+.dany-clock-face:before{content:"";position:absolute;inset:5px;border:1px solid #a6c6a2;border-radius:50%;background:repeating-conic-gradient(from 0deg,#527e55 0deg 2deg,transparent 2deg 30deg)}
+.dany-clock-face:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#315d37;transform:translate(-50%,-50%);box-shadow:0 1px 2px #142b17}
+.dany-clock-hand{position:absolute;left:50%;bottom:50%;z-index:2;transform-origin:50% 100%;border-radius:4px;background:#426e48;box-shadow:0 1px 2px #203a24}
+.dany-clock-hour{width:3px;height:15px;margin-left:-1.5px}
+.dany-clock-minute{width:2px;height:21px;margin-left:-1px;background:#759b70}
+.dany-clock-second{width:1px;height:23px;margin-left:-.5px;background:#b15d50}
+.dany-clock-brand{font-size:9px;font-weight:900;letter-spacing:1px;color:#547653;position:absolute;left:0;right:0;top:17px;text-align:center}
+.dany-clock-stage .dany-digital-clock{min-width:100px}
+#navMenuPanel.dany-menu-organized{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+.dany-menu-group{min-width:0;padding:8px;border:1px solid #e4ebdf;border-radius:13px;background:linear-gradient(145deg,#fffefa,#f4f8f1)}
+.dany-menu-group-title{display:block;margin:0 2px 7px;padding-bottom:5px;border-bottom:1px solid #e7ede3;color:#648064;font-size:11px;font-weight:800}
+#navMenuPanel.dany-menu-organized button{width:100%;min-height:39px;margin:3px 0;padding:8px 9px;text-align:right;white-space:normal;font-size:12px;border-radius:9px}
+@media(max-width:430px){#navMenuPanel.dany-menu-organized{grid-template-columns:1fr;max-height:62vh;overflow:auto}.dany-clock-face{width:53px;height:53px;flex-basis:53px}}
+.dany-story-owner-menu{position:relative;margin-right:auto}
+.dany-story-owner-menu-pop{position:absolute;top:42px;left:0;z-index:20;min-width:185px;padding:7px;border:1px solid #ffffff35;border-radius:13px;background:rgba(24,22,29,.96);box-shadow:0 8px 24px #0008}
+.dany-story-owner-menu-pop button{display:block;width:100%;margin:3px 0;padding:10px 12px!important;text-align:right!important;border:1px solid #ffffff20!important;border-radius:9px!important;background:#ffffff12!important;color:#fff!important;font-size:12px!important}
+.dany-story-owner-menu-pop button.dany-story-delete{color:#ffd5d1!important;background:#7d302d55!important}
+.dany-story-viewer-top{justify-content:flex-end}
+</style>
+<script id="dany-final-ui-adjustments">
+(function(){
+ function install3DClock(){
+  const digital=document.getElementById("danyDigitalClock");if(!digital||document.getElementById("danyClockStage"))return;
+  const stage=document.createElement("div");stage.id="danyClockStage";stage.className="dany-clock-stage";
+  const face=document.createElement("div");face.className="dany-clock-face";face.setAttribute("role","img");face.setAttribute("aria-label","ساعت سه‌بعدی");
+  face.innerHTML='<span class="dany-clock-brand">DANY</span><i class="dany-clock-hand dany-clock-hour"></i><i class="dany-clock-hand dany-clock-minute"></i><i class="dany-clock-hand dany-clock-second"></i>';
+  digital.parentNode.insertBefore(stage,digital);stage.append(face,digital);
+  function tick(){const d=new Date(),sec=d.getSeconds(),min=d.getMinutes()+sec/60,hour=(d.getHours()%12)+min/60;face.querySelector(".dany-clock-hour").style.transform="rotate("+(hour*30)+"deg)";face.querySelector(".dany-clock-minute").style.transform="rotate("+(min*6)+"deg)";face.querySelector(".dany-clock-second").style.transform="rotate("+(sec*6)+"deg)";}
+  tick();setInterval(tick,1000);
+ }
+ function organizeMenu(){
+  const panel=document.getElementById("navMenuPanel");if(!panel||panel.dataset.organized==="1")return;
+  const groups=[
+   ["ایجاد و کشف",["ایجاد پست","کاربران","ذخیره‌شده‌ها","برنامه‌های کوچک","بازار کالا"]],
+   ["ارتباطات و بازار",["نرخ واحد پول","دانی مارکیت"]],
+   ["حساب و تنظیمات",["امنیت و حریم خصوصی","سیاست حفظ حریم خصوصی","کتابخانهٔ من","حافظ شیرازی","مولانا جلال‌الدین","خروج از حساب","مدیریت"]]
+  ];
+  const buttons=[...panel.querySelectorAll("button")];panel.innerHTML="";
+  for(const [heading,labels] of groups){
+   const group=document.createElement("section");group.className="dany-menu-group";
+   const title=document.createElement("strong");title.className="dany-menu-group-title";title.textContent=heading;group.append(title);
+   for(const label of labels){const b=buttons.find(x=>x.textContent.trim()===label);if(b)group.append(b);}
+   if(group.querySelector("button"))panel.append(group);
+  }
+  panel.classList.add("dany-menu-organized");panel.dataset.organized="1";
+ }
+ window.renderDanyStoryViewer=function(){
+  const story=danyStoriesCache[danyStoryIndex];if(!story)return closeDanyStoryViewer();
+  let layer=document.getElementById("danyStoryViewer");
+  if(!layer){layer=document.createElement("div");layer.id="danyStoryViewer";layer.className="dany-story-viewer";layer.addEventListener("click",e=>{if(e.target===layer)closeDanyStoryViewer()});document.body.append(layer);}
+  const url=db.storage.from("dany-stories").getPublicUrl(story.media_path).data.publicUrl;
+  const avatar=story.profiles?.avatar_url?'<img src="'+esc(story.profiles.avatar_url)+'" alt="عکس پروفایل">':'<span>●</span>';
+  const media=story.media_type==="video"?'<video src="'+esc(url)+'" controls autoplay playsinline></video>':'<img src="'+esc(url)+'" alt="استوری">';
+  const own=story.user_id===user.id;
+  layer.innerHTML='<div class="dany-story-viewer-card"><div class="dany-story-viewer-top"><div class="dany-story-owner-avatar">'+avatar+'</div><div class="dany-story-owner-menu"><button type="button" class="dany-story-menu-button" aria-label="گزینه‌های استوری" title="گزینه‌ها" onclick="toggleDanyStoryMenu(event)">⋯</button><div id="danyStoryOwnerMenu" class="dany-story-owner-menu-pop hidden"><button type="button" onclick="shareDanyStory();document.getElementById(\'danyStoryOwnerMenu\')?.classList.add(\'hidden\')">ارسال / اشتراک‌گذاری استوری</button><button type="button" onclick="copyDanyStoryLink();document.getElementById(\'danyStoryOwnerMenu\')?.classList.add(\'hidden\')">کپی پیوند استوری</button>'+(own?'<button type="button" class="dany-story-delete" onclick="deleteDanyStory(\''+story.id+'\')">حذف استوری</button>':'')+'</div></div></div>'+media+(story.caption?'<div class="dany-story-viewer-caption">'+esc(story.caption)+'</div>':'')+'<button class="dany-story-tap-zone prev" aria-label="استوری قبلی" onclick="stepDanyStory(-1)"></button><button class="dany-story-tap-zone next" aria-label="استوری بعدی" onclick="stepDanyStory(1)"></button><div class="dany-story-interactions"><div id="danyStoryRecent" class="dany-story-recent">در حال دریافت نظریات…</div><div class="dany-story-reactions">'+["❤️","😂","🔥","👏","😍","✨"].map(x=>'<button type="button" aria-label="واکنش '+x+'" onclick="reactDanyStory(\''+x+'\')">'+x+'</button>').join("")+'</div><div class="dany-story-reply"><input id="danyStoryReplyInput" maxlength="220" placeholder="نظر خود را بنویسید…"><button type="button" onclick="sendDanyStoryComment()">ارسال نظر</button></div></div></div>';
+  loadDanyStoryInteractions(story.id);
+  const card=layer.querySelector(".dany-story-viewer-card");let sx=0,sy=0;
+  card.ontouchstart=e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY};
+  card.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2)stepDanyStory(dx<0?1:-1)};
+ };
+ window.copyDanyStoryLink=async function(){const story=danyStoriesCache[danyStoryIndex];if(!story)return;const url=db.storage.from("dany-stories").getPublicUrl(story.media_path).data.publicUrl;try{await navigator.clipboard.writeText(url);alert("پیوند استوری کپی شد.");}catch(e){alert("کپی پیوند در این مرورگر پشتیبانی نمی‌شود.");}};
+ function init(){install3DClock();organizeMenu();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+</body></html>
