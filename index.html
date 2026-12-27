@@ -646,11 +646,15 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 </section>
 <section id="danyOfficeCreate">
 <h3>🏢 ایجاد دفتر صرافی</h3>
-<p class="muted">ابتدا دفتر ثبت می‌شود و وضعیت آن «در انتظار بررسی» خواهد بود. ثبت دفتر به‌معنای تأیید جواز نیست.</p>
+<p class="muted">برای حضور دیجیتالی، دکان فیزیکی لازم نیست؛ اما جواز معتبر و تأیید مدیریت مارکیت الزامی است. ثبت درخواست به‌معنای تأیید جواز یا اجازه انجام تبادلات مالی نیست.</p>
 <div id="danyOfficeAuthHint" class="muted">در حال بررسی حساب معاملاتی…</div>
 <input id="danyOfficeName" maxlength="160" placeholder="نام دفتر صرافی">
 <input id="danyOfficeProvince" maxlength="80" placeholder="ولایت">
-<input id="danyOfficeDistrict" maxlength="100" placeholder="ولسوالی">
+<input id="danyOfficeDistrict" maxlength="100" placeholder="ولسوالی (برای فعالیت کاملاً آنلاین بنویسید: آنلاین)">
+<label for="danyOfficeServiceMode">نوع حضور صرافی</label><select id="danyOfficeServiceMode"><option value="physical">دارای دفتر فیزیکی</option><option value="digital">صرافی دیجیتالی بدون دکان</option><option value="hybrid">دیجیتالی و دارای دفتر</option></select>
+<label for="danyOfficeWebsite">وب‌سایت یا صفحه رسمی (اختیاری)</label><input id="danyOfficeWebsite" type="url" placeholder="https://example.com">
+<label for="danyOfficeDigitalServices">خدمات دیجیتالی قابل ارائه</label><textarea id="danyOfficeDigitalServices" maxlength="1200" placeholder="مثلاً: پاسخ‌گویی آنلاین، اعلام نرخ، پیگیری درخواست و پشتیبانی مشتری"></textarea>
+<p class="muted">این بخش فقط برای معرفی خدمات و ارتباط آنلاین است؛ ثبت سفارش خریدوفروش، دریافت سپرده یا پرداخت آنلاین در این مرحله فعال نمی‌شود.</p>
 <h4>مشخصات و سطح نمایش هر مورد</h4>
 <div class="muted">برای هر مورد تعیین کنید چه کسانی آن را ببینند.</div>
 <label>آدرس دفتر</label><input id="danyOfficeAddress" placeholder="آدرس کامل دفتر">
@@ -1263,18 +1267,22 @@ async function loadDanyOffices(){
    const card=document.createElement("article");card.className="post";
    const title=document.createElement("b");title.textContent=office.office_name;card.append(title);
    const meta=document.createElement("p");meta.textContent=office.province+" · "+(office.district||"ولسوالی ثبت نشده")+" · وضعیت: "+({pending:"در انتظار بررسی",verified:"تأییدشده",rejected:"ردشده",suspended:"تعلیق‌شده"}[office.verification_status]||office.verification_status);card.append(meta);
-   for(const x of (d.data||[]).filter(y=>y.office_id===office.id)){const p=document.createElement("p");const labels={address:"آدرس",phone_primary:"تماس",phone_secondary:"تماس دوم",president_name:"رئیس",manager_name:"مدیر",has_license:"وضعیت جواز",license_number:"شماره جواز",license_issued_on:"تاریخ جواز"};p.textContent=(labels[x.field_key]||x.field_key)+": "+(x.field_key==="has_license"?(x.field_value==="true"?"دارای جواز":"بدون جواز"):x.field_value);card.append(p);}
+   for(const x of (d.data||[]).filter(y=>y.office_id===office.id&&(y.visibility==="public"||(exchangeUser&&office.owner_id===exchangeUser.id)))){const p=document.createElement("p");const labels={address:"آدرس",phone_primary:"تماس",phone_secondary:"تماس دوم",president_name:"رئیس",manager_name:"مدیر",has_license:"وضعیت جواز",license_number:"شماره جواز",license_issued_on:"تاریخ جواز",service_mode:"نوع حضور",website:"وب‌سایت رسمی",digital_services:"خدمات دیجیتالی"};const value=x.field_key==="has_license"?(x.field_value==="true"?"دارای جواز":"بدون جواز"):x.field_key==="service_mode"?({physical:"دارای دفتر فیزیکی",digital:"صرافی دیجیتالی",hybrid:"دیجیتالی و دارای دفتر"}[x.field_value]||x.field_value):x.field_value;p.textContent=(labels[x.field_key]||x.field_key)+": "+value;card.append(p);}
    box.append(card);
   }
  }catch(e){box.textContent="خطا در دریافت دفترها: "+(e.message||String(e));}
 }
 async function createDanyOffice(){
  if(!exchangeUser)return danyMarketMsg("danyOfficeCreateMessage","ابتدا وارد حساب معاملاتی مستقل شوید.",true);
- const name=$("danyOfficeName").value.trim(),province=$("danyOfficeProvince").value.trim(),district=$("danyOfficeDistrict").value.trim();
+ const name=$("danyOfficeName").value.trim(),province=$("danyOfficeProvince").value.trim(),district=$("danyOfficeDistrict").value.trim()||($("danyOfficeServiceMode").value==="digital"?"آنلاین":"");
  if(name.length<2||province.length<2)return danyMarketMsg("danyOfficeCreateMessage","نام دفتر و ولایت الزامی است.",true);
  const r=await exchangeDb.from("exchange_offices").insert({owner_id:exchangeUser.id,office_name:name,province,district,verification_status:"pending"}).select("id").single();
  if(r.error)return danyMarketMsg("danyOfficeCreateMessage","ثبت دفتر ناموفق: "+r.error.message,true);
+ const website=$("danyOfficeWebsite").value.trim();if(website&&!/^https:\/\//i.test(website))return danyMarketMsg("danyOfficeCreateMessage","پیوند وب‌سایت باید با https:// آغاز شود.",true);
  const details=[
+  danyField("service_mode",$("danyOfficeServiceMode").value,"public"),
+  danyField("website",website,"public"),
+  danyField("digital_services",$("danyOfficeDigitalServices").value.trim(),"public"),
   danyField("address",$("danyOfficeAddress").value,$("danyOfficeAddressVisibility").value),
   danyField("phone_primary",$("danyOfficePhone1").value,$("danyOfficePhone1Visibility").value),
   danyField("phone_secondary",$("danyOfficePhone2").value,$("danyOfficePhone2Visibility").value),
