@@ -2649,7 +2649,7 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
    ["حساب و تنظیمات",["امنیت و حریم خصوصی","سیاست حفظ حریم خصوصی","کتابخانهٔ من","حافظ شیرازی","مولانا جلال‌الدین","خروج از حساب","مدیریت"]]
   ];
   const buttons=[...panel.querySelectorAll("button")];const primary=[...document.querySelectorAll(".nav-primary button:not(#navMenuToggle)")];panel.innerHTML="";
-  if(primary.length){const group=document.createElement("section");group.className="dany-menu-group";const title=document.createElement("strong");title.className="dany-menu-group-title";title.textContent="بخش‌های اصلی";group.append(title);primary.forEach(b=>group.append(b));panel.append(group);}
+  if(primary.length){const group=document.createElement("section");group.className="dany-menu-group";const title=document.createElement("strong");title.className="dany-menu-group-title";title.textContent="بخش‌های اصلی";group.append(title);primary.forEach(b=>{b.classList.add("dany-menu-primary-item");const label=document.createElement("span");label.className="dany-menu-primary-label";label.textContent=b.getAttribute("aria-label")||b.title||"بخش";b.append(label);group.append(b);});panel.append(group);}
   for(const [heading,labels] of groups){
    const group=document.createElement("section");group.className="dany-menu-group";
    const title=document.createElement("strong");title.className="dany-menu-group-title";title.textContent=heading;group.append(title);
@@ -2744,4 +2744,8 @@ body.dark-theme .dany-clock-minute{background:#a88bcf!important}
 #feed .post-actions .post-owner-tools .post-more-button{width:40px!important;height:40px!important;min-width:40px!important}
 #feed .post-actions .post-owner-tools .post-more-menu{right:auto;left:0}
 @media(max-width:520px){.dany-digital-clock{min-width:126px;font-size:21px;padding:6px 9px}.dany-brand-header{gap:8px}#feed .post-actions{gap:5px!important}#feed .post-actions .post-owner-tools{flex-basis:38px!important}#feed .post-actions .post-owner-tools .post-more-button{width:36px!important;height:36px!important;min-width:36px!important}}
+
+#navMenuPanel .dany-menu-primary-item{display:flex!important;align-items:center;justify-content:flex-start!important;gap:9px;text-align:right!important;min-height:43px!important}
+#navMenuPanel .dany-menu-primary-item svg{width:20px;height:20px;flex:0 0 20px}
+#navMenuPanel .dany-menu-primary-label{font-size:12px;font-weight:700}
 </body></html>
