@@ -3015,4 +3015,44 @@ main{width:100%;max-width:980px;margin-inline:auto;padding:12px var(--dany-page-
 }
 </style>
 
+
+<style id="dany-compact-menu-v1">
+/* Compact menu: keep the feed visible and avoid oversized repeated buttons */
+.nav-more{position:relative!important;overflow:visible!important;max-height:none!important}
+#navMenuPanel.dany-menu-organized{
+ position:absolute!important;top:calc(100% + 8px)!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;width:min(94vw,680px)!important;max-width:calc(100vw - 20px)!important;
+ max-height:min(66dvh,560px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;
+ gap:8px!important;padding:10px!important;margin:0!important;background:#fff!important;
+ border:1px solid #e1e4ef!important;border-radius:16px!important;
+ box-shadow:0 14px 36px rgba(35,39,65,.18)!important;z-index:60!important
+}
+#navMenuPanel.dany-menu-organized.hidden{display:none!important}
+#navMenuPanel.dany-menu-organized .dany-menu-group{
+ min-width:0!important;padding:8px!important;margin:0!important;border:1px solid #e8e8f1!important;
+ border-radius:12px!important;background:#f8f8fc!important;box-shadow:none!important
+}
+#navMenuPanel.dany-menu-organized .dany-menu-group-title{
+ display:block!important;margin:0 2px 6px!important;padding:0 2px 5px!important;
+ font-size:11px!important;color:#6653a4!important;border-bottom:1px solid #e8e5f1!important
+}
+#navMenuPanel.dany-menu-organized button{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;min-height:36px!important;height:auto!important;margin:3px 0!important;
+ padding:7px 9px!important;border-radius:9px!important;background:#f0eff8!important;
+ color:#51447d!important;border:1px solid #e3dfef!important;box-shadow:none!important;
+ font-size:12px!important;font-weight:600!important;line-height:1.4!important;text-align:right!important
+}
+#navMenuPanel.dany-menu-organized button:hover{background:#e9e5f7!important}
+@media(max-width:520px){
+ #navMenuPanel.dany-menu-organized{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:8px!important}
+ #navMenuPanel.dany-menu-organized .dany-menu-group{padding:7px!important}
+ #navMenuPanel.dany-menu-organized button{min-height:34px!important;padding:6px 7px!important;font-size:11px!important}
+}
+@media(max-width:360px){
+ #navMenuPanel.dany-menu-organized{grid-template-columns:1fr!important}
+}
+</style>
+
 </body></html>
