@@ -3143,4 +3143,59 @@ body:has(#app:not(.hidden)){padding-bottom:calc(82px + env(safe-area-inset-botto
   transform:none!important;
 }
 </style>
-\n</body></html>
+\n
+<style id="dany-color-harmony-v16">
+/* One consistent Dany Social palette: forest green, pearl white, soft gold. */
+:root{
+ --dany-brand:#075b43!important;--dany-brand-deep:#06432f!important;
+ --ds-forest:#075b43!important;--ds-green:#0d7657!important;--ds-green-2:#168866!important;
+ --ds-ink:#18372d!important;--ds-muted:#718279!important;
+ --ds-paper:#f3f7f4!important;--ds-card:#ffffff!important;--ds-soft:#eaf3ed!important;
+ --ds-line:#dce8e0!important;--ds-gold:#d7a34b!important;
+ --ds-icon-bg:#eaf3ed!important;--ds-icon-bg-2:#f3f7f4!important;
+ --ds-icon-line:#dce8e0!important;--ds-icon-ink:#075b43!important;
+ --ds-panel:#ffffff!important;
+ color-scheme:light;
+}
+html,body,main{background:#f3f7f4!important;color:#18372d!important}
+#app{background:transparent!important;color:#18372d!important}
+#app :is(h1,h2,h3,h4,h5,strong,b,label,legend){color:#075b43}
+#app :is(p,small,.muted,.subtitle,.description,.secondary-text){color:#718279}
+#app :is(section,.post,.feed-post,.card,.panel,.preview-wrap,.inbox-contact,
+ .notification-item,.profile-hero,.profile-edit-card,.profile-connections-card,
+ .profile-posts-section,.activity-center-head,.user-search-panel,.video-feed-card,
+ #inboxPanel,#chatPanel,#auth,.market-panel,.market-card,.exchange-card){
+ background:#ffffff!important;color:#18372d!important;
+ border-color:#dce8e0!important;box-shadow:0 8px 24px rgba(15,65,44,.055)!important;
+}
+#app :is(input,textarea,select){
+ background:#fbfdfb!important;color:#18372d!important;border-color:#dce8e0!important;
+}
+#app :is(input,textarea,select)::placeholder{color:#91a198!important}
+#app button{
+ background:#075b43!important;color:#ffffff!important;border-color:#075b43!important;
+ box-shadow:none!important;
+}
+#app button.alt,
+#app :is(.secondary,.btn-secondary,.tab-button,.market-tabs button,.nav-flat-icon,
+ .action-icon,.filter-chip,.chip,button[aria-pressed="false"]){
+ background:#eaf3ed!important;color:#075b43!important;border-color:#dce8e0!important;
+}
+#app :is(button[aria-current="page"],button.active,.active>button,
+ .tab-button.active,.market-tabs button.active,.selected){
+ background:#075b43!important;color:#ffffff!important;border-color:#075b43!important;
+}
+#app a{color:#0d7657!important}
+#app :is(.dany-brand-header,.brand-header){
+ background:linear-gradient(112deg,#06432f 0%,#075b43 68%,#0d7657 100%)!important;
+ color:#ffffff!important;
+}
+#app :is(.dany-brand-header,.brand-header) :is(h1,h2,h3,.dany-title){color:#ffffff!important}
+#app :is(.dany-story-ring,.avatar-ring,.profile-avatar-ring){border-color:#0d7657!important}
+#app :is(.success,.status-success,.online){color:#0d7657!important}
+#app :is(.error,.status-error,.danger){color:#b4534b!important}
+#app :is(.warning,.status-warning){color:#9a6b22!important}
+#app svg{accent-color:#075b43}
+</style>
+
+</body></html>
