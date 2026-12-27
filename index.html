@@ -542,6 +542,12 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 
 </head>
 <body><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
+<section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
+ <div class="dany-story-heading"><strong>استوری‌ها</strong><span>نمایش تا ۲۴ ساعت</span></div>
+ <div id="danyStoryItems" class="dany-story-items"><div class="dany-story-loading">در حال دریافت استوری‌ها…</div></div>
+ <input id="danyStoryFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" class="hidden" onchange="publishDanyStory(this)">
+ <input id="danyStoryCaption" type="hidden">
+</section>
 
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
 <button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><button class="alt" onclick="openIndependentExchange()">ورود به دانی مارکیت</button><p class="muted"><button type="button" class="alt" onclick="page('privacyPolicy')">سیاست حفظ حریم خصوصی / Privacy Policy</button></p><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
@@ -917,7 +923,7 @@ function openIndependentExchange(){$("app").classList.add("exchange-only");visib
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
 
 async function ensureProfile(){let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)throw r.error;if(r.data){profile=r.data;return}let username="user_"+user.id.replaceAll("-","").slice(0,16);r=await db.from("profiles").upsert({id:user.id,username,display_name:"New User",language:"en"},{onConflict:"id"}).select().single();if(r.error)throw r.error;profile=r.data}
-async function start(u){user=u;try{await ensureProfile();history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
+async function start(u){user=u;try{await ensureProfile();history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
 function validAuthEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
 async function login(){const btn=$("loginBtn");const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(!password)return say("authMsg","رمز عبور را وارد کنید.","error");btn.disabled=true;say("authMsg","در حال ورود…");try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;const role=await db.rpc("is_dany_admin");if(!role.error&&role.data===true){const audit=await db.functions.invoke("admin-user-control",{body:{action:"admin_login"}});if(audit.error)console.warn("Admin login audit failed",audit.error.message)}await start(r.data.user)}catch(e){say("authMsg","ورود ناموفق: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
 async function signup(){const btn=document.querySelector('#auth button[onclick="signup()"]');const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(password.length<8)return say("authMsg","رمز باید حداقل ۸ نویسه باشد.","error");if(btn)btn.disabled=true;say("authMsg","در حال ساخت حساب…");try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else say("authMsg","حساب ساخته شد؛ برای فعال‌شدن، ایمیل تأیید را باز کنید. پوشه هرزنامه را هم بررسی کنید.","success")}catch(e){say("authMsg","ثبت‌نام ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
@@ -2466,4 +2472,78 @@ async function deleteLibraryEntry(id){
 #chatPanel .avatar,#chatPanel img.inbox-avatar,#calls .avatar{display:none!important}
 .dany-library-entry{margin:12px 0}.dany-library-date{display:block;margin:8px 0 12px}
 </style>
-\n<style id="dany-share-feed-nav-refinement">\n/* Share sheet rises slightly from the bottom; no automatic copy or black link toast. */\n.dany-share-backdrop{position:fixed;inset:0;z-index:100500;background:rgba(30,24,38,.28);display:flex;align-items:flex-end;justify-content:center;padding:0 10px env(safe-area-inset-bottom)}\n.dany-share-sheet{width:min(100%,620px);margin:0 auto 8px;padding:10px 18px 18px;border:1px solid #e5dced;border-radius:22px;background:#fffefa;color:#382d48;box-shadow:0 10px 35px rgba(45,30,65,.2);text-align:center;animation:danyShareRise .22s ease-out}\n.dany-share-handle{width:42px;height:4px;border-radius:8px;background:#cfc4d9;margin:0 auto 13px}\n.dany-share-heading{font-size:17px;font-weight:800;color:#49365f}\n.dany-share-hint{font-size:12px;color:#776b83;margin:5px 0 12px}\n.dany-share-sheet .dany-share-launch,.dany-share-sheet .dany-share-cancel{display:block;width:100%;min-height:44px;margin:7px 0;border-radius:12px}\n.dany-share-sheet .dany-share-launch{background:#8e6bb8!important;color:#fff!important}\n.dany-share-sheet .dany-share-cancel{background:#f1ebf7!important;color:#594477!important;border:1px solid #e4d9ef!important}\n@keyframes danyShareRise{from{transform:translateY(35px);opacity:.6}to{transform:translateY(0);opacity:1}}\n/* Only video media gets a download control. */\n.dany-media-wrap img+.media-download-icon{display:none!important}\n.media-download-icon{background:#fff!important;color:#4d3a63!important;border-color:#e1d6eb!important}\n/* One full-width, single-row top navigation. */\n.nav-shell{width:100vw!important;max-width:none!important;margin-inline:calc(50% - 50vw)!important;padding-inline:max(7px,env(safe-area-inset-left))!important}\n.nav-primary{width:100%!important;max-width:none!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;gap:3px!important}\n.nav-primary .nav-main{flex:1 1 0!important;min-width:0!important}\n#feed .post-date,.post-date{display:none!important}\n@media(max-width:420px){.nav-shell{padding-inline:4px!important}.nav-primary{gap:1px!important}.nav-primary .nav-main{padding-inline:0!important}}\n</style>\n</body></html>
+\n<style id="dany-share-feed-nav-refinement">\n/* Share sheet rises slightly from the bottom; no automatic copy or black link toast. */\n.dany-share-backdrop{position:fixed;inset:0;z-index:100500;background:rgba(30,24,38,.28);display:flex;align-items:flex-end;justify-content:center;padding:0 10px env(safe-area-inset-bottom)}\n.dany-share-sheet{width:min(100%,620px);margin:0 auto 8px;padding:10px 18px 18px;border:1px solid #e5dced;border-radius:22px;background:#fffefa;color:#382d48;box-shadow:0 10px 35px rgba(45,30,65,.2);text-align:center;animation:danyShareRise .22s ease-out}\n.dany-share-handle{width:42px;height:4px;border-radius:8px;background:#cfc4d9;margin:0 auto 13px}\n.dany-share-heading{font-size:17px;font-weight:800;color:#49365f}\n.dany-share-hint{font-size:12px;color:#776b83;margin:5px 0 12px}\n.dany-share-sheet .dany-share-launch,.dany-share-sheet .dany-share-cancel{display:block;width:100%;min-height:44px;margin:7px 0;border-radius:12px}\n.dany-share-sheet .dany-share-launch{background:#8e6bb8!important;color:#fff!important}\n.dany-share-sheet .dany-share-cancel{background:#f1ebf7!important;color:#594477!important;border:1px solid #e4d9ef!important}\n@keyframes danyShareRise{from{transform:translateY(35px);opacity:.6}to{transform:translateY(0);opacity:1}}\n/* Only video media gets a download control. */\n.dany-media-wrap img+.media-download-icon{display:none!important}\n.media-download-icon{background:#fff!important;color:#4d3a63!important;border-color:#e1d6eb!important}\n/* One full-width, single-row top navigation. */\n.nav-shell{width:100vw!important;max-width:none!important;margin-inline:calc(50% - 50vw)!important;padding-inline:max(7px,env(safe-area-inset-left))!important}\n.nav-primary{width:100%!important;max-width:none!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;gap:3px!important}\n.nav-primary .nav-main{flex:1 1 0!important;min-width:0!important}\n#feed .post-date,.post-date{display:none!important}\n@media(max-width:420px){.nav-shell{padding-inline:4px!important}.nav-primary{gap:1px!important}.nav-primary .nav-main{padding-inline:0!important}}\n</style>\n<style id="dany-story-ui">
+.dany-brand-header .dany-title{font-size:clamp(24px,5vw,29px)!important;font-weight:850!important;letter-spacing:.2px!important}
+.dany-digital-clock{font-size:25px!important;line-height:1.5!important;letter-spacing:2px!important;font-weight:800!important;margin-top:6px!important}
+.dany-story-rail{display:block!important;margin:2px 0 12px!important;padding:10px 9px 12px!important;border:1px solid #e7deef!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 13px rgba(80,55,110,.06)!important;overflow:hidden}
+.dany-story-heading{display:flex;align-items:center;justify-content:space-between;padding:0 3px 8px;color:#503b69;font-size:13px}
+.dany-story-heading span{font-size:10px;color:#8c8197;font-weight:500}
+.dany-story-items{display:flex;gap:13px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 5px;scrollbar-width:none}
+.dany-story-items::-webkit-scrollbar{display:none}
+.dany-story-item{flex:0 0 68px;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;color:#51445f!important}
+.dany-story-ring{width:62px;height:62px;padding:3px;border-radius:50%;background:linear-gradient(135deg,#a77bce,#e5a4bf,#8467bb);display:grid;place-items:center}
+.dany-story-ring.seen{background:#c9c4ce}
+.dany-story-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#eee7f5;display:grid;place-items:center;color:#644b80;font-size:19px;font-weight:800}
+.dany-story-plus{position:relative}
+.dany-story-plus:after{content:"+";position:absolute;right:-1px;bottom:-1px;width:21px;height:21px;border-radius:50%;background:#8059a8;color:#fff;border:2px solid #fff;font-size:17px;line-height:17px}
+.dany-story-name{width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:10px;color:#62566d}
+.dany-story-viewer{position:fixed;inset:0;z-index:100700;background:rgba(12,10,17,.96);display:flex;align-items:center;justify-content:center;padding:14px}
+.dany-story-viewer-card{width:min(100%,520px);height:min(92dvh,850px);position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border-radius:18px;background:#17131d;color:white}
+.dany-story-viewer-card img,.dany-story-viewer-card video{width:100%;height:100%;max-height:100%;object-fit:contain;background:#08070a}
+.dany-story-viewer-top{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dany-story-viewer-top button,.dany-story-viewer-nav button,.dany-story-delete{background:rgba(25,20,32,.76)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
+.dany-story-viewer-caption{position:absolute;bottom:18px;left:14px;right:14px;text-align:center;color:white;text-shadow:0 1px 4px #000;font-size:14px}
+.dany-story-viewer-nav{position:absolute;inset:50% 8px auto;display:flex;justify-content:space-between;pointer-events:none}
+.dany-story-viewer-nav button{pointer-events:auto;border-radius:50%;width:40px;height:40px;padding:0;font-size:20px}
+@media(max-width:520px){.dany-brand-header .dany-title{font-size:26px!important}.dany-digital-clock{font-size:26px!important}.dany-story-rail{margin-inline:-3px!important}}
+body.dark-theme .dany-story-rail{background:#17131d!important;border-color:#3d3348!important}
+body.dark-theme .dany-story-heading,body.dark-theme .dany-story-name{color:#eee!important}
+body.dark-theme .dany-story-heading span{color:#c5b8d0!important}
+</style><script id="dany-social-stories">
+let danyStoriesCache=[];
+let danyStoryIndex=0;
+function danyStoryAvatar(p){return p?.avatar_url?'<img class="dany-story-avatar" alt="" src="'+esc(p.avatar_url)+'">':'<span class="dany-story-avatar">'+esc((p?.display_name||p?.username||"D").slice(0,1).toUpperCase())+'</span>'}
+async function loadDanyStories(){
+ const rail=$("danyStoryRail"),items=$("danyStoryItems");if(!rail||!items)return;
+ if(!user){rail.classList.add("hidden");return;}
+ rail.classList.remove("hidden");items.innerHTML='<div class="dany-story-loading">در حال دریافت استوری‌ها…</div>';
+ const r=await db.from("stories").select("id,user_id,media_path,media_type,caption,created_at,expires_at,profiles!stories_user_id_fkey(display_name,username,avatar_url)").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:true}).limit(150);
+ if(r.error){items.innerHTML='<span class="dany-story-loading">استوری‌ها بارگذاری نشدند.</span>';console.warn("Stories load failed",r.error.message);return;}
+ danyStoriesCache=r.data||[];
+ const groups=[];for(const story of danyStoriesCache){let group=groups.find(g=>g.user_id===story.user_id);if(!group){group={user_id:story.user_id,profile:story.profiles,stories:[]};groups.push(group);}group.stories.push(story);}
+ const own=groups.find(g=>g.user_id===user.id);
+ let html='<button class="dany-story-item" type="button" onclick="document.getElementById(\'danyStoryFile\').click()"><span class="dany-story-ring dany-story-plus">'+danyStoryAvatar(profile)+'</span><span class="dany-story-name">استوری شما</span></button>';
+ html+=groups.filter(g=>g.user_id!==user.id).map(g=>'<button class="dany-story-item" type="button" onclick="openDanyStory(\''+g.stories[0].id+'\')"><span class="dany-story-ring">'+danyStoryAvatar(g.profile)+'</span><span class="dany-story-name">'+esc(g.profile?.display_name||g.profile?.username||"کاربر")+'</span></button>').join("");
+ if(own)html+='<button class="dany-story-item" type="button" onclick="openDanyStory(\''+own.stories[0].id+'\')"><span class="dany-story-ring">'+danyStoryAvatar(own.profile)+'</span><span class="dany-story-name">استوری‌های من</span></button>';
+ items.innerHTML=html;
+}
+async function publishDanyStory(input){
+ const file=input?.files?.[0];if(!file)return;
+ const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm"};
+ if(!allowed[file.type]){alert("فقط عکس یا ویدئوی مجاز انتخاب کنید.");input.value="";return;}
+ if(file.size>20*1024*1024){alert("حجم هر استوری حداکثر ۲۰ مگابایت است.");input.value="";return;}
+ const rail=$("danyStoryItems");rail.innerHTML="در حال بارگذاری استوری…";
+ const path=user.id+"/"+crypto.randomUUID()+"."+allowed[file.type];
+ try{
+  const up=await db.storage.from("dany-stories").upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;
+  const row={user_id:user.id,media_path:path,media_type:file.type.startsWith("video/")?"video":"image",caption:"",expires_at:new Date(Date.now()+24*60*60*1000).toISOString()};
+  const ins=await db.from("stories").insert(row);if(ins.error){await db.storage.from("dany-stories").remove([path]);throw ins.error;}
+  input.value="";await loadDanyStories();
+ }catch(e){rail.textContent="انتشار استوری ناموفق بود: "+(e.message||String(e));}
+}
+function openDanyStory(id){
+ const index=danyStoriesCache.findIndex(x=>x.id===id);if(index<0)return;
+ danyStoryIndex=index;renderDanyStoryViewer();
+}
+function renderDanyStoryViewer(){
+ const story=danyStoriesCache[danyStoryIndex];if(!story)return closeDanyStoryViewer();
+ let layer=document.getElementById("danyStoryViewer");if(!layer){layer=document.createElement("div");layer.id="danyStoryViewer";layer.className="dany-story-viewer";layer.addEventListener("click",e=>{if(e.target===layer)closeDanyStoryViewer()});document.body.append(layer);}
+ const url=db.storage.from("dany-stories").getPublicUrl(story.media_path).data.publicUrl;
+ const profileName=story.profiles?.display_name||story.profiles?.username||"کاربر";
+ const media=story.media_type==="video"?'<video src="'+esc(url)+'" controls autoplay playsinline></video>':'<img src="'+esc(url)+'" alt="استوری">';
+ layer.innerHTML='<div class="dany-story-viewer-card"><div class="dany-story-viewer-top"><strong>'+esc(profileName)+'</strong><button type="button" onclick="closeDanyStoryViewer()">بستن ×</button></div>'+media+(story.caption?'<div class="dany-story-viewer-caption">'+esc(story.caption)+'</div>':'')+'<div class="dany-story-viewer-nav"><button type="button" aria-label="استوری قبلی" onclick="stepDanyStory(-1)">‹</button><button type="button" aria-label="استوری بعدی" onclick="stepDanyStory(1)">›</button></div>'+(story.user_id===user.id?'<button class="dany-story-delete" style="position:absolute;bottom:12px;left:12px" onclick="deleteDanyStory(\''+story.id+'\')">حذف استوری</button>':'')+'</div>';
+}
+function stepDanyStory(direction){const story=danyStoriesCache[danyStoryIndex];if(!story)return;const group=danyStoriesCache.filter(x=>x.user_id===story.user_id);const local=group.findIndex(x=>x.id===story.id);const next=group[local+direction];if(next){danyStoryIndex=danyStoriesCache.findIndex(x=>x.id===next.id);renderDanyStoryViewer();return;}const groups=[...new Set(danyStoriesCache.map(x=>x.user_id))];const gi=groups.indexOf(story.user_id)+direction;if(gi<0||gi>=groups.length)return closeDanyStoryViewer();const target=danyStoriesCache.find(x=>x.user_id===groups[gi]);danyStoryIndex=danyStoriesCache.findIndex(x=>x.id===target.id);renderDanyStoryViewer();}
+function closeDanyStoryViewer(){document.getElementById("danyStoryViewer")?.remove();}
+async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===id);if(!story||story.user_id!==user.id)return;if(!confirm("این استوری حذف شود؟"))return;const r=await db.from("stories").delete().eq("id",id);if(r.error)return alert("حذف استوری ناموفق بود: "+r.error.message);await db.storage.from("dany-stories").remove([story.media_path]);closeDanyStoryViewer();await loadDanyStories();}
+</script></body></html>
