@@ -821,7 +821,7 @@ function subscribeCallChannel(conversationId){
    const answer=confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟");
    if(answer){
     try{await joinCall(mode,conversationId);}
-    catch(e){$("callPanel").classList.remove("hidden");say("callStatus","اتصال تماس ناموفق بود: "+(e.message||String(e)),"error");}
+    catch(e){say("callStatus","اتصال تماس ناموفق بود: "+(e.message||String(e)),"error");}
    }else{
     await channel.send({type:"broadcast",event:"decline",payload:{from:user.id}});
    }
@@ -863,13 +863,13 @@ async function startCall(mode){
   await joinCall(mode,conversationId);
  }catch(e){
   say("callStatus","شروع تماس ناموفق بود: "+(e.message||String(e)),"error");
-  $("callPanel").classList.remove("hidden");
+  
  }
 }
 async function joinCall(mode,conversationId=activeChatId){
  if(activeCallRoom)return;
  if(!conversationId)throw Error("مخاطب تماس انتخاب نشده است.");
- $("callPanel").classList.remove("hidden");$("callVideoGrid").innerHTML="";
+ $("callVideoGrid").innerHTML="";
  say("callStatus","در حال آماده‌سازی تماس…");
  const result=await db.functions.invoke("livekit-token",{body:{conversation_id:conversationId}});
  if(result.error){
@@ -891,9 +891,9 @@ async function joinCall(mode,conversationId=activeChatId){
  };
  room.on(RoomEvent.ParticipantConnected,updateCallStatus);
  room.on(RoomEvent.ParticipantDisconnected,updateCallStatus);
- room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
+ room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const placeholder=$("callVideoGrid").querySelector(".nova-call-placeholder");if(placeholder)placeholder.remove();const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
  room.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
- room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;$("callPanel").classList.add("hidden");$("callVideoGrid").innerHTML="";syncCallControls();});
+ room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;$("callVideoGrid").innerHTML='<div class="nova-call-placeholder"><div class="nova-call-avatar">DS</div><h2>تماس پایان یافت</h2><p>برای تماس بعدی، مخاطب را انتخاب کنید.</p></div>';$("novaCallMode").textContent="در انتظار تماس";say("callStatus","آماده برقراری تماس");syncCallControls();});
  try{await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);danyCallMicEnabled=true;
  if(mode==="video"){
   await room.localParticipant.setCameraEnabled(true);danyCallCameraEnabled=true;
@@ -924,7 +924,7 @@ async function hangupCall(notify=true){
  if(notify&&callSignalChannel)try{await callSignalChannel.send({type:"broadcast",event:"end",payload:{from:user?.id}});}catch(error){console.warn("Call end signal failed",error);}
  const room=activeCallRoom;activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;
  if(room)try{await room.disconnect();}catch(error){console.warn("Call disconnect failed",error);}
- $("callVideoGrid").innerHTML="";$("callPanel").classList.add("hidden");syncCallControls();
+ $("callVideoGrid").innerHTML="";syncCallControls();
 }
 let danyChatVoiceRecorder=null,danyChatVoiceStream=null,danyChatVoiceChunks=[],danyChatVoiceTimer=null,danyChatPendingFile=null;
 function previewChatAttachment(){
