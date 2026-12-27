@@ -1274,7 +1274,7 @@ async function createDanyTransaction(){
  const r=await exchangeDb.from("exchange_transactions").insert(payload);
  if(r.error)return danyMarketMsg("danyTradeMessage","ثبت مبادله انجام نشد: "+r.error.message,true);
  danyMarketMsg("danyTradeMessage","سابقه مبادله ثبت شد. ادامه مراحل باید توسط دفتر مقابل تأیید شود.");
- await loadDanyTransactions();await loadDanyReports();
+ await loadDanyTransactionsV2();await loadDanyReportsV2();
 }
 async function loadDanyTransactions(){
  const box=$("danyTransactionList");if(!box)return;
@@ -1288,7 +1288,7 @@ async function publishDanyNews(){
  const body=$("danyNewsBody").value.trim();if(!body)return danyMarketMsg("danyNewsMessage","متن خبر را وارد کنید.",true);
  const r=await exchangeDb.from("exchange_market_news").insert({author_id:exchangeUser.id,office_id:$("danyNewsOffice").value||null,body,visibility:$("danyNewsVisibility").value,status:"published"});
  if(r.error)return danyMarketMsg("danyNewsMessage","نشر خبر ناموفق بود: "+r.error.message,true);
- $("danyNewsBody").value="";danyMarketMsg("danyNewsMessage","خبر نشر شد.");await loadDanyNews();
+ $("danyNewsBody").value="";danyMarketMsg("danyNewsMessage","خبر نشر شد.");await loadDanyNewsV2();
 }
 async function loadDanyNews(){
  const box=$("danyNewsFeed");if(!box)return;
@@ -1319,11 +1319,85 @@ async function loadDanyReports(){
  const rows=r.data||[],completed=rows.filter(x=>x.status==="completed");
  box.textContent="تعداد سوابق قابل مشاهده: "+rows.length+" · تعداد تکمیل‌شده: "+completed.length+" · گزارش بر اساس سوابقی است که حساب فعلی اجازه مشاهده آن را دارد.";
 }
+
+async function recordDanyTransactionEvent(transactionId,officeId,eventType){
+ if(!exchangeUser)return;
+ const r=await exchangeDb.from("exchange_transaction_events").insert({transaction_id:transactionId,office_id:officeId,actor_id:exchangeUser.id,event_type:eventType});
+ if(r.error)return alert("ثبت رویداد ناموفق: "+r.error.message);
+ await loadDanyTransactionsV2();await loadDanyReportsV2();
+}
+async function loadDanyTransactionsV2(){
+ const box=$("danyTransactionList");if(!box)return;
+ const r=await exchangeDb.from("exchange_transactions").select("id,sender_office_id,recipient_office_id,from_currency,from_amount,to_currency,to_amount,trade_date,payment_method,status,created_at").order("created_at",{ascending:false}).limit(50);
+ if(r.error){box.textContent="دریافت سوابق مبادله ناموفق بود: "+r.error.message;return;}
+ const own=await exchangeDb.from("exchange_offices").select("id").eq("owner_id",exchangeUser.id);
+ const ownIds=new Set((own.data||[]).map(x=>x.id));
+ box.innerHTML="";
+ for(const x of r.data||[]){
+  const card=document.createElement("article");card.className="post";
+  const title=document.createElement("b");title.textContent=x.from_amount+" "+x.from_currency+" ← "+x.to_amount+" "+x.to_currency+" · "+x.trade_date;card.append(title);
+  const ev=await exchangeDb.from("exchange_transaction_events").select("event_type,created_at,note").eq("transaction_id",x.id).order("created_at",{ascending:true});
+  for(const e of ev.data||[]){const p=document.createElement("p");p.className="muted";p.textContent=({accepted:"درخواست پذیرفته شد",payment_sent:"پرداخت ارسال شد",received:"دریافت تأیید شد",completed:"مبادله تکمیل شد",cancelled:"لغو شد",disputed:"مورد اختلاف",note:"یادداشت"}[e.event_type]||e.event_type)+" · "+new Date(e.created_at).toLocaleString("fa-AF");card.append(p);}
+  const actions=[];
+  if(ownIds.has(x.sender_office_id))actions.push(["payment_sent","ثبت پرداخت ارسال‌شده"],["cancelled","لغو مبادله"],["disputed","ثبت اختلاف"]);
+  if(ownIds.has(x.recipient_office_id))actions.push(["accepted","تأیید درخواست"],["received","تأیید دریافت"],["completed","تکمیل مبادله"],["disputed","ثبت اختلاف"]);
+  for(const [type,label] of actions){const b=document.createElement("button");b.className="alt";b.textContent=label;b.onclick=()=>recordDanyTransactionEvent(x.id,ownIds.has(x.sender_office_id)?x.sender_office_id:x.recipient_office_id,type);card.append(b);}
+  box.append(card);
+ }
+ if(!(r.data||[]).length)box.textContent="هنوز سابقه مبادله‌ای برای این دفترها ثبت نشده است.";
+}
+async function toggleDanyNewsLike(newsId){
+ if(!exchangeUser)return alert("برای لایک وارد حساب شوید.");
+ const old=await exchangeDb.from("exchange_market_news_likes").select("news_id").eq("news_id",newsId).eq("user_id",exchangeUser.id).maybeSingle();
+ if(old.data){const r=await exchangeDb.from("exchange_market_news_likes").delete().eq("news_id",newsId).eq("user_id",exchangeUser.id);if(r.error)return alert(r.error.message);}
+ else{const r=await exchangeDb.from("exchange_market_news_likes").insert({news_id:newsId,user_id:exchangeUser.id});if(r.error)return alert(r.error.message);}
+ await loadDanyNewsV2();
+}
+async function addDanyNewsComment(newsId,inputId){
+ if(!exchangeUser)return alert("برای نظر دادن وارد حساب شوید.");
+ const content=$(inputId).value.trim();if(!content)return;
+ const r=await exchangeDb.from("exchange_market_news_comments").insert({news_id:newsId,user_id:exchangeUser.id,content});
+ if(r.error)return alert("ثبت نظر ناموفق: "+r.error.message);
+ $(inputId).value="";await loadDanyNewsV2();
+}
+async function shareDanyNews(newsId){
+ const url=location.origin+location.pathname+"#market-news-"+newsId;
+ try{if(navigator.share)await navigator.share({title:"دانی مارکیت صرافی‌های افغانستان",url});else{await navigator.clipboard.writeText(url);alert("پیوند خبر کپی شد.");}}
+ catch(e){if(e.name!=="AbortError")alert("اشتراک‌گذاری در این دستگاه در دسترس نیست.");}
+}
+async function loadDanyNewsV2(){
+ const box=$("danyNewsFeed");if(!box)return;
+ const r=await exchangeDb.from("exchange_market_news").select("id,title,body,visibility,created_at,office_id").eq("status","published").order("created_at",{ascending:false}).limit(40);
+ if(r.error){box.textContent="دریافت فید ناموفق بود: "+r.error.message;return;}
+ box.innerHTML="";
+ for(const x of r.data||[]){
+  const card=document.createElement("article");card.className="post";card.id="market-news-"+x.id;
+  const p=document.createElement("p");p.textContent=x.body;card.append(p);
+  const meta=document.createElement("small");meta.className="muted";meta.textContent=new Date(x.created_at).toLocaleString("fa-AF")+" · "+({public:"همگانی",offices:"دفاتر تأییدشده",private:"خصوصی"}[x.visibility]||"");card.append(meta);
+  const likes=await exchangeDb.from("exchange_market_news_likes").select("user_id",{count:"exact"}).eq("news_id",x.id);
+  const like=document.createElement("button");like.className="alt";like.textContent="♥ لایک ("+(likes.count||0)+")";like.onclick=()=>toggleDanyNewsLike(x.id);card.append(like);
+  const share=document.createElement("button");share.className="alt";share.textContent="اشتراک";share.onclick=()=>shareDanyNews(x.id);card.append(share);
+  const comments=await exchangeDb.from("exchange_market_news_comments").select("id,content,audio_url,created_at").eq("news_id",x.id).order("created_at",{ascending:true}).limit(30);
+  for(const c of comments.data||[]){const line=document.createElement("p");line.className="comment";line.textContent=c.content||"کمنت صوتی";card.append(line);if(c.audio_url){const audio=document.createElement("audio");audio.controls=true;audio.src=c.audio_url;card.append(audio);}}
+  if(exchangeUser){const input=document.createElement("input");input.id="dany-comment-"+x.id;input.placeholder="نوشتن کمنت";card.append(input);const send=document.createElement("button");send.textContent="ثبت کمنت";send.onclick=()=>addDanyNewsComment(x.id,input.id);card.append(send);}
+  box.append(card);
+ }
+ if(!(r.data||[]).length)box.textContent="هنوز خبری نشر نشده است.";
+}
+async function loadDanyReportsV2(){
+ const box=$("danyReportsSummary");if(!box)return;
+ const r=await exchangeDb.from("exchange_transactions").select("id,from_amount,from_currency,created_at").order("created_at",{ascending:false}).limit(500);
+ if(r.error){box.textContent="گزارش فقط برای دفاتر مجاز قابل مشاهده است: "+r.error.message;return;}
+ const ids=(r.data||[]).map(x=>x.id);let completed=0;
+ if(ids.length){const e=await exchangeDb.from("exchange_transaction_events").select("id",{count:"exact",head:true}).in("transaction_id",ids).eq("event_type","completed");completed=e.count||0;}
+ box.textContent="تعداد سوابق قابل مشاهده: "+(r.data||[]).length+" · تعداد رویدادهای تکمیل‌شده: "+completed+" · اطلاعات بر اساس دسترسی دفترهای واردشده محاسبه شده است.";
+}
+
 async function initDanyMarketModules(){
  if(!exchangeUser){danyMarketMsg("danyOfficeAuthHint","برای ثبت دفتر و استفاده از امکانات اختصاصی، ابتدا وارد حساب معاملاتی شوید.",true);return;}
  danyMarketMsg("danyOfficeAuthHint","حساب معاملاتی وارد شده است: "+(exchangeUser.email||"حساب تأییدشده"));
  const admin=await exchangeDb.rpc("is_dany_admin");$("danyClosureAdmin")?.classList.toggle("hidden",admin.error||admin.data!==true);
- await Promise.all([loadDanyOffices(),loadDanyRelations(),loadDanyTransactions(),loadDanyClosures(),loadDanyNews(),loadDanyReports()]);
+ await Promise.all([loadDanyOffices(),loadDanyRelations(),loadDanyTransactionsV2(),loadDanyClosures(),loadDanyNewsV2(),loadDanyReportsV2()]);
 }
 
 async function initExchangeDesk(){const admin=await db.rpc("is_dany_admin");const adminPanel=$("fxAdminCompanyPanel");if(adminPanel){adminPanel.classList.toggle("hidden",admin.error||admin.data!==true);if(!admin.error&&admin.data===true){loadAdminExchangeCompanies();loadAdminExchangeUnions();loadAdminManagerAccounts();}}const s=await exchangeDb.auth.getSession();exchangeUser=s.data.session?.user||null;if(exchangeUser)await refreshExchangeAccount();else{ $("fxPrivateTerminal").classList.add("hidden");$("fxExchangeAuthBox").classList.remove("hidden");$("fxExchangeApplication").classList.add("hidden");$("fxExchangeLogout").classList.add("hidden");$("fxExchangeAccountStatus").textContent="برای ورود به اتاق اختصاصی، حساب معاملاتی مستقل بسازید یا وارد شوید.";}}
