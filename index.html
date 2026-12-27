@@ -541,7 +541,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 </style>
 
 </head>
-<body><main><h1 class="dany-title">Dany Social</h1><p class="muted">شبکه اجتماعی دنی</p>
+<body><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
 
 <section id="auth"><h3>ورود / ثبت‌نام</h3><input id="email" type="email" placeholder="ایمیل"><input id="password" type="password" placeholder="رمز عبور">
 <button id="loginBtn" onclick="login()">ورود</button><button onclick="signup()">ثبت‌نام</button><button class="alt" onclick="recover()">بازیابی رمز</button><p id="authMsg"></p><button class="alt" onclick="openIndependentExchange()">ورود به دانی مارکیت</button><p class="muted"><button type="button" class="alt" onclick="page('privacyPolicy')">سیاست حفظ حریم خصوصی / Privacy Policy</button></p><div id="passwordRecoveryBox" class="hidden"><h3>تعیین رمز جدید</h3><input id="newPassword" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button id="saveNewPasswordBtn" onclick="saveNewPassword()">ذخیره رمز جدید</button><p id="passwordRecoveryMsg"></p></div></section>
@@ -605,7 +605,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <button role="menuitem" onclick="navPage('generalSettings')">تنظیمات عمومی</button>
 <button id="adminNav" class="hidden" role="menuitem" onclick="navPage('admin')">مدیریت</button>
 </div></div></div>
-<div id="generalSettings" class="hidden"><section class="general-settings-panel"><h3>تنظیمات عمومی</h3><p class="muted">تنظیمات نمایش برنامه</p><h4>حالت نمایش</h4><button type="button" id="themeToggle" class="theme-toggle-2d" onclick="toggleTheme()" aria-label="Switch theme" title="تغییر حالت شب و روز"><svg id="themeToggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg><span id="themeToggleText">حالت روز</span></button></section></div>
+<div id="generalSettings" class="hidden"><section class="general-settings-panel"><h3>تنظیمات عمومی</h3><p class="muted">تنظیمات شخصی حساب شما</p><h4>زبان برنامه</h4><label for="danyLanguageSelect">انتخاب زبان / Language</label><select id="danyLanguageSelect" onchange="setDanyLanguage(this.value)"><option value="fa">فارسی</option><option value="en">English</option></select><h4>حالت زمینه</h4><p class="muted">روشن: زمینه سفید و نوشته سیاه · تیره: زمینه تیره و نوشته روشن</p><button type="button" id="themeToggle" class="theme-toggle-2d" onclick="toggleTheme()" aria-label="Switch theme" title="تغییر حالت زمینه"><svg id="themeToggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg><span id="themeToggleText">حالت تیره</span></button><p id="danySettingsSaved" class="muted" aria-live="polite">تنظیمات برای همین حساب ذخیره می‌شود.</p></section></div>
 <div id="security" class="hidden"><section><h3>مرکز امنیت و حریم خصوصی</h3><p class="muted">تنظیمات امنیتی حساب شما در این بخش مدیریت می‌شود.</p><p id="securityIdentity" class="muted"></p><hr><h4>تغییر رمز عبور</h4><input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="رمز جدید (حداقل ۸ نویسه)"><input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="تکرار رمز جدید"><button id="securityPasswordBtn" onclick="changeAccountPassword()">ذخیره رمز جدید</button><p id="securityPasswordMsg" class="muted"></p><hr><h4>نشست‌های دیگر</h4><p class="muted">با این گزینه نشست‌های دیگر حساب بسته می‌شوند و نشست فعلی باز می‌ماند.</p><button class="alt" id="revokeSessionsBtn" onclick="revokeOtherSessions()">خروج از دستگاه‌های دیگر</button><p id="securitySessionsMsg" class="muted"></p><hr><h4>کاربران مسدودشده</h4><button class="alt" onclick="loadBlockedUsers()">به‌روزرسانی فهرست</button><div id="blockedUsers">برای مشاهده فهرست، دکمه را بزنید.</div><hr><h4>کنترل‌های حریم خصوصی</h4><p class="muted">فهرست مسدودسازی در این نسخه فعال است. کنترل نمایش وضعیت آنلاین، آخرین بازدید و سطح نمایش پروفایل هنوز به تنظیمات ذخیره‌شونده متصل نشده‌اند؛ تا زمان پیاده‌سازی، این گزینه‌ها را فعال‌شده فرض نکنید.</p></section></div><div id="savedPosts" class="hidden"><section><h3>پست‌های ذخیره‌شده</h3><button class="alt" onclick="loadSavedPosts()">به‌روزرسانی</button><div id="savedList">در حال بارگذاری…</div></section></div><div id="createPost" class="hidden"><section class="composer-card"><h3>ایجاد پست</h3><textarea id="postText" maxlength="5000" placeholder="چه چیزی می‌خواهید به اشتراک بگذارید؟"></textarea><label for="media" class="media-picker-label">＋ افزودن عکس یا ویدیو <span>حداکثر ۱۰ مگابایت</span></label><input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4"><button id="publishBtn" onclick="publish()">انتشار پست</button><p id="postMsg"></p></section></div><div id="home"><div id="feed">در حال بارگذاری پست‌ها…</div><button class="alt" onclick="logout()">خروج</button></div>
 <div id="videos" class="hidden"><section class="video-page-heading"><h2>Videos</h2><p class="muted">Videos shared by the community</p></section><div id="videoFeed">Loading videos…</div></div><div id="profile" class="hidden"><section class="profile-hero"><div class="profile-cover"><span class="profile-cover-mark">DANY SOCIAL</span></div><div class="profile-identity"><div id="avatarView" class="profile-avatar-frame"><div class="profile-avatar-placeholder" aria-label="Profile photo not set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div></div><div class="profile-title"><h2 id="profileHeading">My Profile</h2><p class="muted" id="profileHandle">Your personal space</p></div><span class="profile-badge">MEMBER</span></div><div id="myStats" class="profile-stats"><span>Loading profile stats…</span></div></section><section class="profile-edit-card"><div class="profile-section-heading"><div><h3>Edit profile</h3><p class="muted">Update your name, photo, and bio.</p></div><span class="profile-edit-icon">✎</span></div><label for="displayName">Display name</label><input id="displayName" maxlength="80" placeholder="Your display name"><label for="bio">Bio</label><textarea id="bio" maxlength="500" placeholder="Tell people about yourself"></textarea><label for="avatarFile">Profile photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted profile-upload-hint">Choose a JPG, PNG, or WebP image (up to 5 MB).</p><button class="profile-save-button" onclick="saveProfile()">Save profile</button><p id="profileMsg"></p></section><section class="profile-connections-card"><h3>Connections</h3><p class="muted">Explore the people connected to your profile.</p><div id="myConnections"></div></section><section class="profile-posts-section"><div class="profile-section-heading"><div><h3>My posts</h3><p class="muted">Your published posts, newest first.</p></div><span class="profile-posts-count">POSTS</span></div><div id="myPosts"></div></section></div>
 <div id="search" class="hidden"><section class="user-search-panel"><h3>جستجوی کاربران</h3><p class="muted">با نام کاربری یا نام نمایشی، افراد را پیدا کنید.</p><div class="user-search-controls"><input id="query" type="search" maxlength="60" autocomplete="off" placeholder="نام کاربری یا نام نمایشی" onkeydown="if(event.key==='Enter')searchUsers()"><button type="button" onclick="searchUsers()">جستجو</button><button type="button" class="alt" onclick="clearUserSearch()">پاک‌کردن</button></div><div id="users" aria-live="polite">برای شروع، حداقل دو نویسه وارد کنید.</div></section></div><div id="exchangeRates" class="hidden">
@@ -2300,5 +2300,91 @@ body.dark-theme .nav-primary button{
  .chat-message-body{max-width:94%}
 }
 </style>
+
+
+<style id="dany-personal-account-settings">
+.dany-brand-header{text-align:center;padding:4px 10px 8px;margin:0 auto 8px;max-width:760px}
+.dany-brand-header .dany-title{margin:0!important;line-height:1.25!important}
+.dany-digital-clock{display:inline-block;margin:5px auto 0;padding:2px 12px;font:700 20px/1.4 ui-monospace,monospace;letter-spacing:1.5px;color:#111!important;background:transparent;border:0;direction:ltr;font-variant-numeric:tabular-nums}
+.general-settings-panel h4{margin:18px 0 7px}
+#danyLanguageSelect{max-width:100%;min-height:44px}
+/* User-selected light mode: pure white surfaces and black text. */
+body:not(.dark-theme),body:not(.dark-theme) main{background:#fff!important;color:#111!important}
+body:not(.dark-theme) section,body:not(.dark-theme) .post,body:not(.dark-theme) .feed-post,body:not(.dark-theme) .general-settings-panel,body:not(.dark-theme) .nav-shell{background:#fff!important;color:#111!important}
+body:not(.dark-theme) h1,body:not(.dark-theme) h2,body:not(.dark-theme) h3,body:not(.dark-theme) h4,body:not(.dark-theme) p,body:not(.dark-theme) label,body:not(.dark-theme) .post-content,body:not(.dark-theme) .dany-title{color:#111!important}
+body:not(.dark-theme) .muted{color:#444!important}
+body:not(.dark-theme) input,body:not(.dark-theme) textarea,body:not(.dark-theme) select{background:#fff!important;color:#111!important;border-color:#222!important}
+body:not(.dark-theme) .dany-digital-clock{color:#111!important}
+/* User-selected dark mode: dark surfaces and white text throughout. */
+body.dark-theme,body.dark-theme main,body.dark-theme #app{background:#080808!important;color:#fff!important}
+body.dark-theme section,body.dark-theme .post,body.dark-theme .feed-post,body.dark-theme .general-settings-panel,body.dark-theme .nav-shell,body.dark-theme .nav-more,body.dark-theme #navMenuPanel{background:#111!important;color:#fff!important;border-color:#444!important}
+body.dark-theme h1,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4,body.dark-theme p,body.dark-theme label,body.dark-theme .post-content,body.dark-theme .dany-title,body.dark-theme .author-name{color:#fff!important}
+body.dark-theme .muted,body.dark-theme .post-date{color:#ddd!important}
+body.dark-theme input,body.dark-theme textarea,body.dark-theme select{background:#080808!important;color:#fff!important;border-color:#777!important}
+body.dark-theme .nav-primary button,body.dark-theme #navMenuPanel button{background:transparent!important;color:#fff!important;border-color:#555!important}
+body.dark-theme .dany-digital-clock{color:#fff!important}
+body.dark-theme .post-actions button,body.dark-theme button.alt{background:#222!important;color:#fff!important;border-color:#666!important}
+</style>
+<script id="dany-account-preferences">
+(function(){
+ const prefKey=(kind)=>'dany-social-'+kind+'-'+(window.danyPreferenceUserId||'guest');
+ function read(kind,fallback){try{return localStorage.getItem(prefKey(kind))||fallback}catch(e){return fallback}}
+ function save(kind,value){try{localStorage.setItem(prefKey(kind),value)}catch(e){}}
+ function refreshThemeControls(){
+  const dark=document.body.classList.contains('dark-theme');
+  const label=document.getElementById('themeToggleText');
+  const btn=document.getElementById('themeToggle');
+  if(label)label.textContent=dark?'حالت روشن / Light':'حالت تیره / Dark';
+  if(btn)btn.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+ }
+ window.toggleTheme=function(){
+  const dark=!document.body.classList.contains('dark-theme');
+  document.body.classList.toggle('dark-theme',dark);
+  save('theme',dark?'dark':'light');
+  refreshThemeControls();
+ };
+ const englishLabels={
+  'ورود / ثبت‌نام':'Sign in / Sign up','ورود':'Sign in','ثبت‌نام':'Sign up','بازیابی رمز':'Reset password',
+  'خانه':'Home','ویدیوها':'Videos','اعلان‌ها':'Notifications','پروفایل':'Profile','جستجو':'Search',
+  'ایجاد پست':'Create post','پیام‌ها':'Messages','کاربران':'People','پست‌های ذخیره‌شده':'Saved posts',
+  'تماس‌ها':'Calls','برنامه‌های کوچک':'Mini apps','بازار':'Marketplace','نرخ اسعار':'Exchange rates',
+  'دانی مارکیت':'Dany Market','امنیت و حریم خصوصی':'Security & privacy','سیاست حفظ حریم خصوصی':'Privacy policy',
+  'تنظیمات عمومی':'General settings','مدیریت':'Admin','حالت روز':'Light mode','حالت شب':'Dark mode'
+ };
+ function applyLanguage(lang){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+  const picker=document.getElementById('danyLanguageSelect');if(picker)picker.value=lang;
+  if(lang==='en'){
+   document.querySelectorAll('#navMenuPanel button,.nav-primary button,#auth h3,#auth button').forEach(el=>{
+    if(!el.dataset.danyFaText)el.dataset.danyFaText=el.textContent.trim();
+    const original=el.dataset.danyFaText;
+    if(englishLabels[original])el.textContent=englishLabels[original];
+   });
+   const title=document.querySelector('#generalSettings h3');if(title)title.textContent='General settings';
+   const desc=document.querySelector('#generalSettings .muted');if(desc)desc.textContent='Your personal account preferences';
+  }else{
+   document.querySelectorAll('[data-dany-fa-text]').forEach(el=>el.textContent=el.dataset.danyFaText);
+   const title=document.querySelector('#generalSettings h3');if(title)title.textContent='تنظیمات عمومی';
+   const desc=document.querySelector('#generalSettings .muted');if(desc)desc.textContent='تنظیمات شخصی حساب شما';
+  }
+ }
+ window.setDanyLanguage=function(lang){
+  if(lang!=='fa'&&lang!=='en')return;
+  save('language',lang);applyLanguage(lang);
+  const msg=document.getElementById('danySettingsSaved');if(msg)msg.textContent=lang==='fa'?'زبان برای حساب شما ذخیره شد.':'Language saved for your account.';
+ };
+ function applyAccountPreferences(id){
+  window.danyPreferenceUserId=id||'guest';
+  const theme=read('theme','light');document.body.classList.toggle('dark-theme',theme==='dark');refreshThemeControls();
+  applyLanguage(read('language','fa'));
+ }
+ window.applyDanyAccountPreferences=applyAccountPreferences;
+ function updateClock(){const el=document.getElementById('danyDigitalClock');if(!el)return;el.textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());}
+ updateClock();window.setInterval(updateClock,1000);
+ document.addEventListener('DOMContentLoaded',()=>applyAccountPreferences('guest'));
+ if(window.db&&db.auth){db.auth.getSession().then(({data})=>applyAccountPreferences(data?.session?.user?.id||'guest'));db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED')applyAccountPreferences(session?.user?.id||'guest');if(event==='SIGNED_OUT')applyAccountPreferences('guest');});}
+})();
+</script>
 
 </body></html>
