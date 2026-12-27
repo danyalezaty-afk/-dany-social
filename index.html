@@ -617,6 +617,7 @@ body.dark-theme .avatar-placeholder svg,body.dark-theme .profile-avatar-placehol
 <button role="menuitem" onclick="navPage('createPost')">ایجاد پست</button>
 
 <button role="menuitem" onclick="navPage('search')">کاربران</button>
+<button role="menuitem" onclick="navPage('calls')">تماس‌ها</button>
 <button role="menuitem" onclick="navPage('savedPosts')">ذخیره‌شده‌ها</button>
 
 <button role="menuitem" onclick="navPage('miniApps')">برنامه‌های کوچک</button>
@@ -3861,6 +3862,15 @@ body:has(#app:not(.hidden)){padding-bottom:calc(82px + env(safe-area-inset-botto
  width:min(100%,700px)!important;border:1px solid var(--dany-line)!important;border-bottom:0!important}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+
+
+<style id="dany-navigation-accessibility-v13">
+/* Keep all primary destinations reachable on small screens. */
+@media(max-width:700px){
+  #app>.nav-shell>.nav-primary>.nav-main:nth-child(3){display:grid!important}
+  #app>.nav-shell>.nav-primary>.nav-main:nth-child(5){display:none!important}
+}
 </style>
 
 </body></html>
