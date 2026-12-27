@@ -961,7 +961,48 @@ function openIndependentExchange(){$("app").classList.add("exchange-only");visib
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
 
 async function ensureProfile(){let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)throw r.error;if(r.data){profile=r.data;return}let username="user_"+user.id.replaceAll("-","").slice(0,16);r=await db.from("profiles").upsert({id:user.id,username,display_name:"New User",language:"en"},{onConflict:"id"}).select().single();if(r.error)throw r.error;profile=r.data}
-async function start(u){user=u;try{await ensureProfile();history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
+let danyPushInitialized=false,danyPushListeners=[];
+async function registerDanyPush(){
+ if(danyPushInitialized||!window.Capacitor?.isNativePlatform?.())return;
+ danyPushInitialized=true;
+ try{
+  const {PushNotifications}=await import("https://esm.sh/@capacitor/push-notifications@7.0.1");
+  const permission=await PushNotifications.requestPermissions();
+  if(permission.receive!=="granted"){
+   console.warn("Push notification permission was not granted");
+   return;
+  }
+  await PushNotifications.addListener("registration",async token=>{
+   if(!user?.id||!token?.value)return;
+   const saved=await db.from("device_push_tokens").upsert({
+    user_id:user.id,token:token.value,platform:"android",updated_at:new Date().toISOString()
+   },{onConflict:"token"});
+   if(saved.error)console.error("Saving FCM token failed",saved.error.message);
+  });
+  await PushNotifications.addListener("registrationError",error=>{
+   console.error("FCM registration failed",error);
+  });
+  await PushNotifications.addListener("pushNotificationActionPerformed",async action=>{
+   const data=action.notification?.data||{};
+   if(data.type!=="incoming_call"||!data.conversation_id||!user?.id)return;
+   const conversationId=data.conversation_id;
+   const conversation=await db.from("conversations").select("id,user_one,user_two").eq("id",conversationId).maybeSingle();
+   if(conversation.error||!conversation.data)return;
+   const peerId=conversation.data.user_one===user.id?conversation.data.user_two:conversation.data.user_one;
+   const peer=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();
+   activeCallConversationId=conversationId;
+   callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
+   await callSignalReady[conversationId];
+   if(peer.data)await selectCallContact(conversationId,peer.data);
+   await joinCall(data.mode==="video"?"video":"audio",conversationId);
+  });
+  await PushNotifications.register();
+ }catch(error){
+  danyPushInitialized=false;
+  console.error("Dany Social push setup failed",error);
+ }
+}
+async function start(u){user=u;try{await ensureProfile();registerDanyPush();history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
 function validAuthEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
 async function login(){const btn=$("loginBtn");const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(!password)return say("authMsg","رمز عبور را وارد کنید.","error");btn.disabled=true;say("authMsg","در حال ورود…");try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;const role=await db.rpc("is_dany_admin");if(!role.error&&role.data===true){const audit=await db.functions.invoke("admin-user-control",{body:{action:"admin_login"}});if(audit.error)console.warn("Admin login audit failed",audit.error.message)}await start(r.data.user)}catch(e){say("authMsg","ورود ناموفق: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
 async function signup(){const btn=document.querySelector('#auth button[onclick="signup()"]');const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(password.length<8)return say("authMsg","رمز باید حداقل ۸ نویسه باشد.","error");if(btn)btn.disabled=true;say("authMsg","در حال ساخت حساب…");try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else say("authMsg","حساب ساخته شد؛ برای فعال‌شدن، ایمیل تأیید را باز کنید. پوشه هرزنامه را هم بررسی کنید.","success")}catch(e){say("authMsg","ثبت‌نام ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
@@ -1228,6 +1269,8 @@ async function startCall(mode){
  try{
   callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
   await callSignalReady[conversationId];
+  const pushResult=await db.functions.invoke("send-call-push",{body:{conversation_id:conversationId,mode}});
+  if(pushResult.error)console.warn("Call push notification could not be sent",pushResult.error.message);
   const sent=await callSignalChannel.send({type:"broadcast",event:"invite",payload:{mode,from:user.id}});
   if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد؛ وضعیت کانال: "+String(sent));
   await joinCall(mode,conversationId);
