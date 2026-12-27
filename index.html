@@ -1170,7 +1170,7 @@ async function loadCallContacts(){
 }
 function subscribeCallChannel(conversationId){
  if(callSignalChannels[conversationId])return callSignalChannels[conversationId];
- const channel=db.channel("call:"+conversationId);
+ const channel=db.channel("call:"+conversationId,{config:{private:true}});
  callSignalChannels[conversationId]=channel;
  callSignalReady[conversationId]=new Promise((resolve,reject)=>{
   let settled=false;
