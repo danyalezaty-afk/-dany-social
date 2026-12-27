@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <title>کیف پول تجاری | Dany Social</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1120;--card:#172338;--input:#0f172a;--green:#10b981;--blue:#3b82f6;--gold:#f59e0b;--text:#f8fafc;--muted:#94a3b8;--line:rgba(255,255,255,.09)}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:clamp(14px,3vw,28px);background:radial-gradient(circle at 10% 0%,rgba(16,185,129,.10),transparent 28%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+    .container{width:min(1080px,100%);margin:auto;display:grid;gap:20px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    h1{font-size:clamp(21px,4vw,28px);margin:0;color:#6ee7b7}
+    .back{color:#bfdbfe;text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04)}
+    .notice{padding:15px 17px;border:1px solid rgba(245,158,11,.28);border-radius:15px;background:rgba(245,158,11,.08);color:#fde68a;line-height:1.9;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+    .balance,.panel{background:linear-gradient(145deg,#1e293b,#111c30);border:1px solid var(--line);border-radius:18px;padding:20px}
+    .balance small{color:var(--muted);font-size:13px}
+    .amount{font-size:clamp(24px,5vw,30px);font-weight:850;margin-top:12px;font-variant-numeric:tabular-nums}
+    .currency{display:inline-flex;align-items:center;gap:8px}
+    .panel h2{font-size:17px;margin:0 0 12px}
+    .muted{color:var(--muted);font-size:14px;line-height:1.9}
+    .status{display:inline-block;padding:5px 10px;border-radius:99px;background:rgba(148,163,184,.12);color:#cbd5e1;font-size:12px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:520px;text-align:right;font-size:14px}
+    th,td{padding:13px;border-bottom:1px solid var(--line)}
+    th{color:var(--muted);font-weight:600}
+    .empty{text-align:center;color:var(--muted);padding:26px}
+    footer{text-align:center;color:#64748b;font-size:12px;padding:6px}
+    @media(max-width:520px){.top{align-items:flex-start}.balance,.panel{padding:16px}.amount{font-size:25px}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="top">
+      <h1>💳 کیف پول تجاری و صادراتی</h1>
+      <a class="back" href="./index.html">بازگشت به Dany Social ←</a>
+    </header>
+
+    <section class="notice" role="note">
+      <strong>حالت اطلاعاتی و غیرفعال</strong><br>
+      این صفحه فعلاً فقط نمای ظاهری کیف پول است. هیچ پولی نگهداری یا جابه‌جا نمی‌شود و ارقام صفر، موجودی واقعی حساب نیستند. برای فعال‌سازی هرگونه عملیات مالی، اتصال امن به ارائه‌دهندهٔ مجاز و تأیید زیرساخت سروری و قواعد قانونی لازم است.
+    </section>
+
+    <section class="grid" aria-label="نمایش ارزها">
+      <article class="balance">
+        <small class="currency">🇺🇸 موجودی دلاری · USD</small>
+        <div class="amount">$0.00</div>
+        <span class="status">اتصال مالی فعال نیست</span>
+      </article>
+      <article class="balance">
+        <small class="currency">🇦🇫 موجودی افغانی · AFN</small>
+        <div class="amount">0 ؋</div>
+        <span class="status">اتصال مالی فعال نیست</span>
+      </article>
+      <article class="balance">
+        <small class="currency">💎 واحد USDT</small>
+        <div class="amount">0.00</div>
+        <span class="status">انتقال و نگهداری فعال نیست</span>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>عملیات کیف پول</h2>
+      <p class="muted">واریز، برداشت، تبدیل ارز و پرداخت سفارش در این نسخه در دسترس نیستند. هیچ دکمهٔ آزمایشی یا موجودی ساختگی برای شبیه‌سازی تراکنش درج نشده است.</p>
+    </section>
+
+    <section class="panel">
+      <h2>📜 تاریخچه فعالیت‌ها</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>تاریخ</th><th>شرح</th><th>نوع</th><th>مبلغ</th><th>وضعیت</th></tr></thead>
+          <tbody><tr><td class="empty" colspan="5">هنوز فعالیتی ثبت نشده است.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>Dany Social · TradeWallet · نمای اطلاعاتی</footer>
+  </main>
+</body>
+</html>
