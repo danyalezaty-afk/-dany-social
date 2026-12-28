@@ -1120,6 +1120,7 @@ async function openChat(id,p){
 }
 
 let danyPendingIncomingCall=null,danyRingContext=null,danyRingTimer=null,danyRingOscillators=[];
+document.addEventListener("pointerdown",()=>{try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){if(!danyRingContext)danyRingContext=new AudioCtx();if(danyRingContext.state==="suspended")danyRingContext.resume().catch(()=>{});}}catch{}},{passive:true});
 function stopDanyTone(){
  if(danyRingTimer){clearInterval(danyRingTimer);danyRingTimer=null;}
  for(const oscillator of danyRingOscillators){try{oscillator.stop();}catch{}}
@@ -1250,7 +1251,8 @@ async function startCall(mode){
   callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
   await callSignalReady[conversationId];
   const pushResult=await db.functions.invoke("send-call-push",{body:{conversation_id:conversationId,mode}});
-  if(pushResult.error)console.warn("Call push notification could not be sent",pushResult.error.message);
+  if(pushResult.error){console.warn("Call push notification could not be sent",pushResult.error.message);say("callStatus","دعوت تماس آنلاین ارسال می‌شود؛ اعلان زنگ‌دار پس‌زمینه فعلاً تنظیم نیست. "+(pushResult.error.message||""),"error");}
+  else if(Number(pushResult.data?.sent||0)===0){say("callStatus","دعوت تماس آنلاین ارسال می‌شود؛ برای زنگ پس‌زمینه دستگاه مخاطب ثبت‌شده‌ای وجود ندارد.","error");}
   const sent=await callSignalChannel.send({type:"broadcast",event:"invite",payload:{mode,from:user.id}});
   if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد؛ وضعیت کانال: "+String(sent));
   await joinCall(mode,conversationId);
