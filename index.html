@@ -776,7 +776,7 @@ async function registerDanyPush(){
   console.error("Dany Social push setup failed",error);
  }
 }
-async function start(u){user=u;try{await ensureProfile();registerDanyPush();history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
+async function start(u){user=u;try{await ensureProfile();registerDanyPush();initializeCallListeners().catch(e=>console.warn("Call listeners could not be initialized",e));history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
 function validAuthEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
 async function login(){const btn=$("loginBtn");const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(!password)return say("authMsg","رمز عبور را وارد کنید.","error");btn.disabled=true;say("authMsg","در حال ورود…");try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;const role=await db.rpc("is_dany_admin");if(!role.error&&role.data===true){const audit=await db.functions.invoke("admin-user-control",{body:{action:"admin_login"}});if(audit.error)console.warn("Admin login audit failed",audit.error.message)}await start(r.data.user)}catch(e){say("authMsg","ورود ناموفق: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
 async function signup(){const btn=document.querySelector('#auth button[onclick="signup()"]');const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(password.length<8)return say("authMsg","رمز باید حداقل ۸ نویسه باشد.","error");if(btn)btn.disabled=true;say("authMsg","در حال ساخت حساب…");try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else say("authMsg","حساب ساخته شد؛ برای فعال‌شدن، ایمیل تأیید را باز کنید. پوشه هرزنامه را هم بررسی کنید.","success")}catch(e){say("authMsg","ثبت‌نام ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
@@ -1053,6 +1053,7 @@ async function openChat(id,p){
 }
 
 async function prepareCallRealtimeAuth(){const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;const token=sessionResult.data?.session?.access_token;if(!token)throw Error("نشست ورود معتبر نیست؛ دوباره وارد شوید.");await db.realtime.setAuth(token);}
+async function initializeCallListeners(){await prepareCallRealtimeAuth();const r=await db.from("conversations").select("id").or("user_one.eq."+user.id+",user_two.eq."+user.id);if(r.error)throw r.error;for(const conv of (r.data||[]))if(!callSignalChannels[conv.id])subscribeCallChannel(conv.id);}
 function subscribeCallChannel(conversationId){
  if(callSignalChannels[conversationId])return callSignalChannels[conversationId];
  const channel=db.channel("call:"+conversationId,{config:{private:true}});
@@ -1077,8 +1078,15 @@ function subscribeCallChannel(conversationId){
    const mode=payload?.mode==="video"?"video":"audio";
    const answer=confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟");
    if(answer){
-    try{await joinCall(mode,conversationId);}
-    catch(e){say("callStatus","اتصال تماس ناموفق بود: "+(e.message||String(e)),"error");}
+    try{
+     const conv=await db.from("conversations").select("user_one,user_two").eq("id",conversationId).maybeSingle();
+     if(conv.error||!conv.data)throw conv.error||Error("گفتگو پیدا نشد.");
+     const peerId=conv.data.user_one===user.id?conv.data.user_two:conv.data.user_one;
+     const peer=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();
+     page("messages");await openChat(conversationId,peer.data);
+     activeCallConversationId=conversationId;callSignalChannel=callSignalChannels[conversationId]||channel;
+     await joinCall(mode,conversationId);
+    }catch(e){say("messageStatus","اتصال تماس ناموفق بود: "+(e.message||String(e)),"error");}
    }else{
     await channel.send({type:"broadcast",event:"decline",payload:{from:user.id}});
    }
