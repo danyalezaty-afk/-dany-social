@@ -1,5 +1,5 @@
 /* Dany Social: native WebRTC calls with Supabase Realtime signaling.
-   No LiveKit account, API key, token function, or paid SFU is used.
+   No third-party call provider, API key, token function, or paid SFU is used.
    Public STUN only; restrictive networks may require a separately hosted TURN relay. */
 (function(){
  "use strict";
