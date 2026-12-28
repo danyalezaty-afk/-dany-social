@@ -753,22 +753,40 @@ async function signup(){const btn=document.querySelector('#auth button[onclick="
 async function recover(){const email=$("email").value.trim().toLowerCase();if(!validAuthEmail(email))return say("authMsg","ابتدا یک ایمیل معتبر وارد کنید.","error");const btn=document.querySelector('#auth button[onclick="recover()"]');if(btn)btn.disabled=true;say("authMsg","در حال درخواست لینک بازیابی…");try{const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;say("authMsg","اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی ارسال می‌شود. صندوق ورودی و هرزنامه را بررسی کنید.","success")}catch(e){say("authMsg","درخواست بازیابی ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
 async function saveNewPassword(){const p=$("newPassword").value,confirmation=$("confirmNewPassword").value,btn=$("saveNewPasswordBtn");if(p.length<8)return say("passwordRecoveryMsg","رمز جدید باید حداقل ۸ نویسه باشد.","error");if(p!==confirmation)return say("passwordRecoveryMsg","تکرار رمز با رمز جدید یکسان نیست.","error");btn.disabled=true;try{const r=await db.auth.updateUser({password:p});if(r.error)throw r.error;say("passwordRecoveryMsg","رمز جدید با موفقیت تغییر کرد. اکنون می‌توانید با رمز تازه وارد شوید.","success");$("passwordRecoveryBox").classList.add("hidden");$("password").value="";$("newPassword").value="";$("confirmNewPassword").value="";}catch(e){say("passwordRecoveryMsg","تغییر رمز انجام نشد: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
 async function compressPostImage(file){
- if(!file?.type?.startsWith("image/")||typeof createImageBitmap!=="function")return file;
+ if(!file?.type?.startsWith("image/"))return file;
  try{
-  const bitmap=await createImageBitmap(file);
-  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
-  if(scale===1&&file.size<900*1024){bitmap.close?.();return file;}
+  let source=null,bitmap=null;
+  if(typeof createImageBitmap==="function"){
+   try{bitmap=await createImageBitmap(file);source=bitmap;}catch(_){}
+  }
+  if(!source){
+   source=await new Promise((resolve,reject)=>{
+    const image=new Image();
+    const objectUrl=URL.createObjectURL(file);
+    image.onload=()=>{URL.revokeObjectURL(objectUrl);resolve(image);};
+    image.onerror=()=>{URL.revokeObjectURL(objectUrl);reject(Error("خواندن تصویر ممکن نشد."));};
+    image.src=objectUrl;
+   });
+  }
+  const width=source.width||source.naturalWidth;
+  const height=source.height||source.naturalHeight;
+  if(!width||!height){bitmap?.close?.();return file;}
+  const scale=Math.min(1,1600/Math.max(width,height));
+  if(scale===1&&file.size<700*1024){bitmap?.close?.();return file;}
   const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.width=Math.max(1,Math.round(width*scale));
+  canvas.height=Math.max(1,Math.round(height*scale));
   const ctx=canvas.getContext("2d");
-  if(!ctx){bitmap.close?.();return file;}
-  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  bitmap.close?.();
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+  if(!ctx){bitmap?.close?.();return file;}
+  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  bitmap?.close?.();
+  const makeBlob=type=>new Promise(resolve=>canvas.toBlob(resolve,type,0.78));
+  let blob=await makeBlob("image/webp");
+  let outputType="image/webp";
+  if(!blob){blob=await makeBlob("image/jpeg");outputType="image/jpeg";}
   if(!blob||blob.size>=file.size)return file;
-  const name=(file.name||"photo").replace(/\\.[^.]+$/,"")+".webp";
-  return new File([blob],name,{type:"image/webp",lastModified:Date.now()});
+  const base=(file.name||"photo").replace(/\\.[^.]+$/,"");
+  return new File([blob],base+(outputType==="image/webp"?".webp":".jpg"),{type:outputType,lastModified:Date.now()});
  }catch(_){return file;}
 }
 async function upload(bucket,file,limit){
