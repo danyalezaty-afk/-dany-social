@@ -22,6 +22,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "webrtc-calls.js"
       - "manifest.json"
       - "sw.js"
       - "dany-social-icon.svg"
