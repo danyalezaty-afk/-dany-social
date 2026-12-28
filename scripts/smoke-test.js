@@ -13,7 +13,7 @@ const required = [
  "async function saveProfile","async function loadNotifications","async function startVoice",
  "async function sendVoice","audio_url","async function loadChat","messages-media",
  "async function joinCall","function danyCallTimeout","مهلت دریافت توکن تمام شد","اتصال به LiveKit در ۲۰ ثانیه انجام نشد","async function startCall","initializeCallListeners","subscribeCallChannel",
- "id=\"danyIncomingCall\"","async function showIncomingCall","async function acceptIncomingCall","async function declineIncomingCall","function startDanyTone","pushNotificationReceived","element.play?.()","el.playsInline=true",
+ "id=\"danyIncomingCall\"","async function showIncomingCall","async function acceptIncomingCall","async function declineIncomingCall","function startDanyTone","pushNotificationReceived","el.play&&el.play()","el.playsInline=true",
  "livekit-token","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
  "class=\"dany-bottom-nav\"","id=\"updates\"","id=\"communities\"","id=\"calls\"","async function loadCallsPage","async function startCallFromList",
