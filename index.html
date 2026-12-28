@@ -1294,6 +1294,22 @@ async function startCall(mode){
   say("callStatus","شروع تماس ناموفق بود: "+message,"error");
  }
 }
+async function danyInvokeWithAuth(functionName,options={}){
+ const sessionResult=await db.auth.getSession();
+ if(sessionResult.error)throw sessionResult.error;
+ let session=sessionResult.data?.session;
+ if(!session)throw Error("نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.");
+ if(session.expires_at&&session.expires_at*1000<Date.now()+60000){
+  const refreshed=await db.auth.refreshSession();
+  if(refreshed.error)throw Error("تازه‌سازی نشست ورود ناموفق بود: "+refreshed.error.message);
+  session=refreshed.data?.session;
+ }
+ if(!session?.access_token)throw Error("توکن ورود در دسترس نیست؛ دوباره وارد شوید.");
+ return db.functions.invoke(functionName,{
+  ...options,
+  headers:{...(options.headers||{}),Authorization:"Bearer "+session.access_token}
+ });
+}
 function danyCallTimeout(p,ms,msg){let t;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(msg)),ms);})]).finally(()=>clearTimeout(t));}
 async function joinCall(mode,conversationId=activeChatId){
 if(activeCallRoom)return;if(!conversationId)throw Error('مخاطب تماس انتخاب نشده است.');
@@ -1301,7 +1317,7 @@ $('chatCallPanel').classList.remove('hidden');$('callVideoGrid').textContent='د
 const status=(m,t)=>say('callStatus',m,t);let room=null;
 try{
 status('مرحله ۱/۴: دریافت توکن تماس…');
-const result=await danyCallTimeout(db.functions.invoke('livekit-token',{body:{conversation_id:conversationId}}),12000,'مهلت دریافت توکن تمام شد؛ livekit-token پاسخ نداد.');
+const result=await danyCallTimeout(danyInvokeWithAuth('livekit-token',{body:{conversation_id:conversationId}}),12000,'مهلت دریافت توکن تمام شد؛ livekit-token پاسخ نداد.');
 if(result.error)throw Error('خطای توکن: '+(result.error.message||'درخواست ناموفق'));
 const payload=result.data||{};if(!payload.token||!payload.url)throw Error(payload.error||'توکن یا URL تماس خالی است.');
 status('مرحله ۲/۴: بارگذاری LiveKit…');
