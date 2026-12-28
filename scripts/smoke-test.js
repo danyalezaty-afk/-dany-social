@@ -12,9 +12,9 @@ const required = [
  "async function publish","posts-media","avatars","media_url","async function loadFeed",
  "async function saveProfile","async function loadNotifications","async function startVoice",
  "async function sendVoice","audio_url","async function loadChat","messages-media",
- "async function joinCall","function danyCallTimeout","مهلت دریافت توکن تمام شد","اتصال به LiveKit در ۲۰ ثانیه انجام نشد","async function startCall","initializeCallListeners","subscribeCallChannel",
+ "async function joinCall","async function startCall","initializeCallListeners","subscribeCallChannel",
  "id=\"danyIncomingCall\"","async function showIncomingCall","async function acceptIncomingCall","async function declineIncomingCall","function startDanyTone","pushNotificationReceived","el.play&&el.play()","el.playsInline=true",
- "livekit-token","danyFunctionErrorMessage","LIVEKIT_CONFIG_MISSING","LIVEKIT_URL_INVALID","showAvatarPreview","dany-image-viewer",
+ "showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
  "class=\"dany-bottom-nav\"","id=\"updates\"","id=\"communities\"","id=\"calls\"","async function loadCallsPage","async function startCallFromList",
  "Failed call channel cleanup","delete callSignalChannels[conversationId]","delete callSignalReady[conversationId]",
@@ -26,7 +26,9 @@ if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() ca
 if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
 if (!html.includes('function startDanyTone') || !html.includes('AudioContext')) throw new Error("Incoming/outgoing call ringtone is missing.");
 if (!html.includes('pushNotificationReceived')) throw new Error("Foreground incoming call push handler is missing.");
-if (!html.includes('el.autoplay=true') || !html.includes('el.playsInline=true') || !html.includes('el.play&&el.play()')) throw new Error("LiveKit audio/video autoplay and local preview handling is missing.");
+const rtc = fs.readFileSync("webrtc-calls.js", "utf8");
+for (const marker of ["RTCPeerConnection","createOffer","createAnswer","setRemoteDescription","addIceCandidate","rtc-offer","rtc-answer","rtc-ice","stun:stun.l.google.com:19302","getUserMedia"]) if (!rtc.includes(marker)) throw new Error("WebRTC implementation missing: " + marker);
+if (/livekit-client|livekit-token|LIVEKIT_API_SECRET/.test(rtc + html)) throw new Error("LiveKit remains in the active browser call implementation.");
 
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
@@ -45,7 +47,7 @@ const callMigration = fs.readFileSync("supabase/migrations/20261227151636_secure
 for (const marker of ["call participants can receive broadcasts","call participants can send broadcasts","realtime.topic() = 'call:'","auth.uid()","c.user_one","c.user_two"]) {
  if (!callMigration.includes(marker)) throw new Error("Call authorization migration missing: " + marker);
 }
-if (!html.includes('db.channel("call:"+conversationId') && !html.includes('db.channel("call:" + conversationId')) {
+if (!rtc.includes('db.channel("call:"+conversationId')) {
  throw new Error("Call client topic does not match the RLS-protected call topic.");
 }
 const reference = fs.readFileSync("supabase/SCHEMA_REFERENCE.md", "utf8");
