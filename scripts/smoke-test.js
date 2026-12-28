@@ -32,7 +32,8 @@ if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() ca
 if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
 if (!html.includes("function startDanyTone") || !html.includes("AudioContext")) throw new Error("Incoming/outgoing call ringtone is missing.");
 if (!html.includes("pushNotificationReceived")) throw new Error("Foreground incoming call push handler is missing.");
-if (!rtc.includes("upgraded.autoplay=true") || !rtc.includes("upgraded.playsInline=true") || !rtc.includes("node.play()")) throw new Error("WebRTC audio/video autoplay handling is missing.");
+if (!rtc.includes("state.remoteStreams[id]") || !rtc.includes("stream.addTrack(item)") || !rtc.includes("appendRemote(id,e.track,e.streams?.[0]||null)") || !rtc.includes("replacement.playsInline=true") || !rtc.includes("node.play()")) throw new Error("WebRTC remote audio/video track aggregation or playback is missing.");
+if (!rtc.includes("facingMode:{ideal:\"user\"}") || !rtc.includes("frameRate:{ideal:24,max:30}")) throw new Error("Mobile camera constraints are missing.");
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
 const profileStart = html.indexOf('<div id="profile"');
@@ -40,7 +41,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v11") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
+if (!serviceWorker.includes("dany-social-shell-v12") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
 if (/nova/i.test(html)) throw new Error("Legacy Nova-prefixed code remains in the application.");
 const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
