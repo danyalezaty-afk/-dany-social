@@ -1,0 +1,95 @@
+# Dany Social — live Supabase schema reference
+
+> Read-only reference generated from the connected production Supabase project on 2026-12-28. Documentation only; do not execute this file.
+
+## Source of truth
+
+- Supabase project: `clnnvujgthwuprbisrpn` (ACTIVE_HEALTHY, PostgreSQL 17).
+- The live database currently contains 46 tables in `public`; names and columns below were read directly from Supabase table metadata.
+- The connected project reports 44 applied migrations. The repository's migration folder is only a partial record of the live migration history.
+- Do not reset, replay, or recreate the production schema from this repository. The live database is authoritative; future DDL must be additive and preserve existing data.
+
+## Core social tables
+
+- `profiles`: id, username, display_name, language, avatar_url, bio, created_at, updated_at, profile_visibility.
+- `posts`: id, user_id, content, media_url, created_at, updated_at.
+- `likes`: user_id, post_id, created_at (composite primary key: user_id + post_id).
+- `follows`: follower_id, following_id, created_at (composite primary key: follower_id + following_id).
+- `comments`: id, post_id, user_id, content, created_at, audio_url.
+- `notifications`: id, recipient_id, actor_id, type, post_id, is_read, created_at, order_id.
+- `stories`: id, user_id, media_path, media_type, caption, created_at, expires_at.
+- `story_interactions`: id, story_id, user_id, kind, content, created_at.
+
+## Messaging and calling
+
+- `conversations`: id, created_by, created_at, user_one, user_two.
+- `conversation_members`: conversation_id, user_id, joined_at.
+- `messages`: id, conversation_id, sender_id, content, created_at, read_at, message_type, attachment_path, attachment_name, attachment_mime, attachment_size.
+- `call_rooms`: id, created_by, created_at.
+- `call_room_members`: room_id, user_id, created_at.
+- `device_push_tokens`: id, user_id, token, platform, created_at, updated_at.
+- The active one-to-one LiveKit path authorizes via `conversations.user_one/user_two` and uses the conversation UUID as the LiveKit room. `call_rooms` is a separate legacy schema and is not the current one-to-one call path.
+
+## All live public tables and columns
+
+- `profiles`: id (uuid, PK); username (text); display_name (text); language (text); avatar_url (text nullable); bio (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone); profile_visibility (text).
+- `posts`: id (uuid, PK); user_id (uuid); content (text); media_url (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `likes`: user_id (uuid, PK); post_id (uuid, PK); created_at (timestamp with time zone).
+- `follows`: follower_id (uuid, PK); following_id (uuid, PK); created_at (timestamp with time zone).
+- `comments`: id (uuid, PK); post_id (uuid); user_id (uuid); content (text); created_at (timestamp with time zone); audio_url (text nullable).
+- `notifications`: id (uuid, PK); recipient_id (uuid); actor_id (uuid nullable); type (text); post_id (uuid nullable); is_read (boolean); created_at (timestamp with time zone); order_id (uuid nullable).
+- `call_rooms`: id (uuid, PK); created_by (uuid); created_at (timestamp with time zone).
+- `call_room_members`: room_id (uuid, PK); user_id (uuid, PK); created_at (timestamp with time zone).
+- `conversations`: id (uuid, PK); created_by (uuid); created_at (timestamp with time zone); user_one (uuid); user_two (uuid).
+- `conversation_members`: conversation_id (uuid, PK); user_id (uuid, PK); joined_at (timestamp with time zone).
+- `messages`: id (uuid, PK); conversation_id (uuid); sender_id (uuid); content (text); created_at (timestamp with time zone); read_at (timestamp with time zone nullable); message_type (text); attachment_path (text nullable); attachment_name (text nullable); attachment_mime (text nullable); attachment_size (bigint nullable).
+- `saved_posts`: user_id (uuid, PK); post_id (uuid, PK); created_at (timestamp with time zone).
+- `user_blocks`: blocker_id (uuid, PK); blocked_id (uuid, PK); created_at (timestamp with time zone).
+- `user_reports`: id (uuid, PK); reporter_id (uuid); reported_id (uuid); reason (text); status (text); created_at (timestamp with time zone).
+- `admin_users`: user_id (uuid, PK); created_at (timestamp with time zone).
+- `admin_audit_logs`: id (uuid, PK); actor_id (uuid); action (text); target_user_id (uuid nullable); target_post_id (uuid nullable); details (jsonb); created_at (timestamp with time zone).
+- `mini_apps`: id (uuid, PK); developer_id (uuid); name (text); slug (text); description (text); category (text); app_url (text); icon_url (text nullable); status (text); review_note (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone); approved_at (timestamp with time zone nullable).
+- `mini_app_installs`: user_id (uuid, PK); app_id (uuid, PK); installed_at (timestamp with time zone).
+- `marketplace_products`: id (uuid, PK); seller_id (uuid); title (text); description (text); price (numeric); currency (text); image_url (text nullable); status (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `marketplace_orders`: id (uuid, PK); product_id (uuid); buyer_id (uuid); seller_id (uuid); quantity (integer); agreed_price (numeric); currency (text); status (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_rates`: id (uuid, PK); base_currency (text); quote_currency (text); rate (numeric); source (text); updated_at (timestamp with time zone).
+- `exchange_companies`: id (uuid, PK); legal_name (text); license_number (text); province (text); status (text); license_document_url (text nullable); verified_at (timestamp with time zone nullable); verified_by (uuid nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_company_members`: company_id (uuid, PK); user_id (uuid, PK); member_role (text); status (text); staff_reference (text nullable); approved_by (uuid nullable); approved_at (timestamp with time zone nullable); created_at (timestamp with time zone).
+- `exchange_employee_requests`: id (uuid, PK); company_id (uuid); user_id (uuid); staff_reference (text); status (text); reviewed_by (uuid nullable); reviewed_at (timestamp with time zone nullable); created_at (timestamp with time zone).
+- `exchange_offers`: id (uuid, PK); company_id (uuid nullable); created_by (uuid); province (text); side (text); base_currency (text); quote_currency (text); amount (numeric); rate (numeric); note (text nullable); status (text); expires_at (timestamp with time zone nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone); union_license_id (uuid nullable).
+- `exchange_union_licenses`: id (uuid, PK); union_name (text); license_number (text); province (text); reviewer_user_id (uuid); status (text); license_document_url (text nullable); verified_at (timestamp with time zone nullable); verified_by (uuid nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_trader_accounts`: id (uuid, PK); auth_user_id (uuid); full_name (text); phone (text); license_type (text); company_id (uuid nullable); union_license_id (uuid nullable); staff_reference (text nullable); license_document_url (text nullable); status (text); reviewed_by (uuid nullable); reviewed_at (timestamp with time zone nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_offices`: id (uuid, PK); owner_id (uuid); office_name (text); province (text); district (text); verification_status (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_office_details`: id (uuid, PK); office_id (uuid); field_key (text); field_value (text); visibility (text); updated_at (timestamp with time zone).
+- `exchange_office_bank_accounts`: id (uuid, PK); office_id (uuid); bank_name (text); account_holder (text); account_number (text); is_active (boolean); created_at (timestamp with time zone).
+- `exchange_office_relationships`: id (uuid, PK); from_office_id (uuid); to_office_id (uuid); requested_by (uuid); status (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_transactions`: id (uuid, PK); sender_office_id (uuid); recipient_office_id (uuid); created_by (uuid); from_currency (text); from_amount (numeric); to_currency (text); agreed_rate (numeric); to_amount (numeric); trade_date (date); payment_method (text); sender_bank_name (text nullable); sender_account_last4 (text nullable); recipient_bank_name (text nullable); recipient_account_last4 (text nullable); payment_reference (text nullable); receipt_url (text nullable); status (text); sender_confirmed_at (timestamp with time zone nullable); recipient_confirmed_at (timestamp with time zone nullable); visibility (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_market_closures`: id (uuid, PK); title (text); reason (text); scope (text); scope_value (text nullable); starts_at (timestamp with time zone); ends_at (timestamp with time zone); is_active (boolean); created_by (uuid); created_at (timestamp with time zone).
+- `exchange_market_news`: id (uuid, PK); office_id (uuid nullable); author_id (uuid); title (text); body (text); related_transaction_id (uuid nullable); visibility (text); status (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `exchange_transaction_events`: id (uuid, PK); transaction_id (uuid); office_id (uuid); actor_id (uuid); event_type (text); note (text); created_at (timestamp with time zone).
+- `exchange_market_news_likes`: news_id (uuid, PK); user_id (uuid, PK); created_at (timestamp with time zone).
+- `exchange_market_news_comments`: id (uuid, PK); news_id (uuid); user_id (uuid); content (text); audio_url (text nullable); created_at (timestamp with time zone).
+- `exchange_market_settings`: id (boolean, PK); annual_fee_afn (integer); first_year_free (boolean); manager_phone (text); bank_name (text nullable); bank_account_holder (text nullable); bank_account_number (text nullable); bank_details_note (text); updated_by (uuid nullable); updated_at (timestamp with time zone).
+- `exchange_office_fees`: office_id (uuid, PK); annual_fee_afn (integer); first_year_free (boolean); exempt (boolean); exemption_reason (text); next_due_date (timestamp with time zone nullable); last_paid_at (timestamp with time zone nullable); last_paid_amount_afn (integer nullable); payment_reference (text); admin_note (text); updated_by (uuid nullable); updated_at (timestamp with time zone).
+- `exchange_office_fee_payments`: id (uuid, PK); office_id (uuid); amount_afn (integer); paid_at (timestamp with time zone); payment_method (text); payment_reference (text); recorded_by (uuid); note (text); created_at (timestamp with time zone).
+- `exchange_office_fee_events`: id (uuid, PK); office_id (uuid); actor_id (uuid); event_type (text); old_value (jsonb); new_value (jsonb); note (text); created_at (timestamp with time zone).
+- `dany_poetry`: id (uuid, PK); author (text); title (text); content (text); source_note (text); created_at (timestamp with time zone).
+- `dany_library_entries`: id (uuid, PK); user_id (uuid); title (text); content (text); entry_type (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `stories`: id (uuid, PK); user_id (uuid); media_path (text); media_type (text); caption (text); created_at (timestamp with time zone); expires_at (timestamp with time zone).
+- `story_interactions`: id (uuid, PK); story_id (uuid); user_id (uuid); kind (text); content (text); created_at (timestamp with time zone).
+- `device_push_tokens`: id (uuid, PK); user_id (uuid); token (text); platform (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+
+## Storage buckets
+
+
+## Known security boundary
+
+- `messages-media` and `exchange-licenses` are private buckets with authenticated access policies.
+- `posts-media`, `dany-stories`, and `avatars` are public buckets. RLS protects database rows, but an already-public media URL may still be reachable by anyone who has it. Full private-media support requires signed-URL handling and a coordinated storage migration; this snapshot does not change bucket visibility.
+- Like, comment, and follow notifications are generated by database triggers.
+
+## Verification
+
+- RLS is enabled on all listed public tables.
+- Active Edge Functions include `livekit-token`, `send-call-push`, `refresh-exchange-rates`, and `admin-user-control`.
+- Refresh this snapshot from the live project after future schema changes.

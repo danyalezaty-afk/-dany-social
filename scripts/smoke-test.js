@@ -1,0 +1,28 @@
+"use strict";
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("index.html", "utf8");
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter((m) => !/\bsrc\s*=/.test(m[1]))
+  .map((m) => m[2]).filter((s) => s.trim());
+if (!scripts.length) throw new Error("No inline application scripts found.");
+scripts.forEach((s, i) => new vm.Script(s, { filename: "index-inline-" + i + ".js" }));
+const required = [
+ "createClient","flowType:\"pkce\"","persistSession:true","autoRefreshToken:true",
+ "async function publish","posts-media","avatars","media_url","async function loadFeed",
+ "async function saveProfile","async function loadNotifications","async function startVoice",
+ "async function sendVoice","audio_url","async function loadChat","messages-media",
+ "async function joinCall","livekit-token","showAvatarPreview","dany-image-viewer",
+ "async function loadDanyStories","profile_visibility","device_push_tokens"
+];
+for (const marker of required) if (!html.includes(marker)) throw new Error("Missing app feature marker: " + marker);
+if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html)) throw new Error("Server-only Supabase credential found in browser code.");
+const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
+for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
+ if (!migration.toLowerCase().includes(marker.toLowerCase())) throw new Error("Privacy migration missing: " + marker);
+}
+const reference = fs.readFileSync("supabase/SCHEMA_REFERENCE.md", "utf8");
+if (!reference.includes("46 tables") || !reference.includes("Read-only reference")) throw new Error("Live schema reference missing or stale.");
+const legacy = fs.readFileSync("supabase-schema.sql", "utf8");
+if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical schema must warn against replay.");
+console.log("Dany Social smoke tests passed: JS syntax, core integrations, browser-secret guard, schema reference, and privacy migration.");
