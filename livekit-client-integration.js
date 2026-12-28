@@ -7,21 +7,30 @@ async function joinLiveKitCall(conversationId, videoEnabled = true) {
   if (sessionError) throw sessionError;
   if (!sessionData?.session) throw new Error("Please sign in before starting a call.");
 
-  // Ask for device permission before joining the room. The browser/Android WebView
-  // will display its normal microphone and camera permission prompts.
+  const { data, error } = await db.functions.invoke("livekit-token", {
+    body: { conversation_id: conversationId }
+  });
+  if (error) {
+    const response = error.context && typeof error.context.clone === "function" ? error.context.clone() : null;
+    let detail = error.message || "Token request failed";
+    if (response) {
+      try {
+        const payload = await response.json();
+        detail = payload.error || payload.message || detail;
+      } catch (_) {}
+    }
+    throw new Error(detail);
+  }
+  if (!data?.token || !data?.url) {
+    throw new Error(data?.error || "LiveKit token response missing.");
+  }
+
+  // Request device access only after the server confirms call authorization.
   const { Room, createLocalTracks } = await import("https://esm.sh/livekit-client@2.15.6");
   const tracks = await createLocalTracks({ audio: true, video: Boolean(videoEnabled) });
   const room = new Room();
 
   try {
-    const { data, error } = await db.functions.invoke("livekit-token", {
-      body: { conversation_id: conversationId }
-    });
-    if (error) throw error;
-    if (!data?.token || !data?.url) {
-      throw new Error(data?.error || "LiveKit token response missing.");
-    }
-
     await room.connect(data.url, data.token);
     for (const track of tracks) {
       await room.localParticipant.publishTrack(track);
