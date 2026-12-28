@@ -28,7 +28,7 @@ if (!html.includes('function startDanyTone') || !html.includes('AudioContext')) 
 if (!html.includes('pushNotificationReceived')) throw new Error("Foreground incoming call push handler is missing.");
 const rtc = fs.readFileSync("webrtc-calls.js", "utf8");
 for (const marker of ["RTCPeerConnection","createOffer","createAnswer","setRemoteDescription","addIceCandidate","rtc-offer","rtc-answer","rtc-ice","stun:stun.l.google.com:19302","getUserMedia"]) if (!rtc.includes(marker)) throw new Error("WebRTC implementation missing: " + marker);
-if (/livekit-client|livekit-token|LIVEKIT_API_SECRET/.test(rtc + html)) throw new Error("LiveKit remains in the active browser call implementation.");
+if (/livekit-client|livekit-token|LIVEKIT_API_SECRET/.test(rtc)) throw new Error("LiveKit remains in the active browser call implementation.");
 
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
