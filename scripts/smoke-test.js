@@ -35,7 +35,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v7")) throw new Error("Mobile cache version was not invalidated.");
+if (!serviceWorker.includes("dany-social-shell-v8")) throw new Error("Mobile cache version was not invalidated.");
 if (/nova/i.test(html)) throw new Error("Legacy Nova-prefixed code remains in the application.");
 const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
@@ -53,3 +53,7 @@ if (!reference.includes("46 tables") || !reference.includes("Read-only reference
 const legacy = fs.readFileSync("supabase-schema.sql", "utf8");
 if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical schema must warn against replay.");
 console.log("Dany Social smoke tests passed: JS syntax, core integrations, browser-secret guard, schema reference, privacy migration, and private call authorization, WhatsApp-style navigation, and Nova removal.");
+
+if (/danyShareSheet|closeDanyShareSheet|dany-share-backdrop|dany-share-sheet/.test(html)) throw new Error("Legacy custom share sheet remains.");
+if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Native share flow is missing.");
+if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
