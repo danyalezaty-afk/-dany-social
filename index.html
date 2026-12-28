@@ -1294,86 +1294,11 @@ async function startCall(mode){
   say("callStatus","شروع تماس ناموفق بود: "+message,"error");
  }
 }
-async function danyInvokeWithAuth(functionName,options={}){
- const sessionResult=await db.auth.getSession();
- if(sessionResult.error)throw sessionResult.error;
- let session=sessionResult.data?.session;
- if(!session)throw Error("نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.");
- if(session.expires_at&&session.expires_at*1000<Date.now()+60000){
-  const refreshed=await db.auth.refreshSession();
-  if(refreshed.error)throw Error("تازه‌سازی نشست ورود ناموفق بود: "+refreshed.error.message);
-  session=refreshed.data?.session;
- }
- if(!session?.access_token)throw Error("توکن ورود در دسترس نیست؛ دوباره وارد شوید.");
- return db.functions.invoke(functionName,{
-  ...options,
-  headers:{...(options.headers||{}),Authorization:"Bearer "+session.access_token}
- });
-}
-async function danyFunctionErrorMessage(error){
- const fallback=error&&error.message?error.message:"درخواست ناموفق";
- const context=error&&error.context;
- if(context&&typeof context.clone==="function"){
-  try{
-   const response=context.clone();
-   let payload=null;
-   try{payload=await response.json();}catch(ignore){}
-   if(payload&&typeof payload.error==="string")return payload.error+(payload.code?" ["+payload.code+"]":"");
-   if(payload&&typeof payload.message==="string")return payload.message;
-   return fallback+" (HTTP "+response.status+")";
-  }catch(ignore){}
- }
- if(context&&typeof context==="object"){
-  if(typeof context.error==="string")return context.error;
-  if(typeof context.message==="string")return context.message;
- }
- return fallback;
-}
-function danyCallTimeout(p,ms,msg){let t;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(msg)),ms);})]).finally(()=>clearTimeout(t));}
-async function joinCall(mode,conversationId=activeChatId){
-if(activeCallRoom)return;if(!conversationId)throw Error('مخاطب تماس انتخاب نشده است.');
-$('chatCallPanel').classList.remove('hidden');$('callVideoGrid').textContent='در حال اتصال تماس…';
-const status=(m,t)=>say('callStatus',m,t);let room=null;
-try{
-status('مرحله ۱/۴: دریافت توکن تماس…');
-const result=await danyCallTimeout(danyInvokeWithAuth('livekit-token',{body:{conversation_id:conversationId}}),12000,'مهلت دریافت توکن تمام شد؛ livekit-token پاسخ نداد.');
-if(result.error)throw Error('خطای توکن: '+await danyFunctionErrorMessage(result.error));
-const payload=result.data||{};if(!payload.token||!payload.url)throw Error(payload.error||'توکن یا URL تماس خالی است.');
-status('مرحله ۲/۴: بارگذاری LiveKit…');
-const kit=await danyCallTimeout(import('https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm'),15000,'بارگذاری LiveKit ناموفق بود؛ اتصال اینترنت/CDN را بررسی کنید.');
-room=new kit.Room({adaptiveStream:true,dynacast:true});activeCallRoom=room;danyCallMicEnabled=false;danyCallCameraEnabled=false;syncCallControls();
-room.on(kit.RoomEvent.ParticipantConnected,()=>{stopDanyRingtone();status('مخاطب وارد اتاق تماس شد؛ دریافت رسانه…','success');});
-room.on(kit.RoomEvent.TrackSubscribed,(track,publication,participant)=>{const el=track.attach();el.autoplay=true;el.dataset.participant=participant.identity;if(el.tagName==='VIDEO'){el.playsInline=true;el.muted=true;}if(el.tagName==='AUDIO'){el.muted=false;el.volume=1;}$('callVideoGrid').append(el);const p=el.play&&el.play();if(p&&p.catch)p.catch(()=>status('برای پخش رسانه صفحه را لمس کنید.','error'));});
-room.on(kit.RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(el=>el.remove()));
-room.on(kit.RoomEvent.Disconnected,()=>{if(activeCallRoom===room)activeCallRoom=null;stopDanyRingtone();danyCallMicEnabled=false;danyCallCameraEnabled=false;syncCallControls();});
-status('مرحله ۳/۴: اتصال به LiveKit…');await danyCallTimeout(room.connect(payload.url,payload.token,{autoSubscribe:true}),20000,'اتصال به LiveKit در ۲۰ ثانیه انجام نشد؛ URL و شبکه را بررسی کنید.');
-status('مرحله ۴/۴: فعال‌سازی میکروفون…');await danyCallTimeout(room.localParticipant.setMicrophoneEnabled(true),12000,'میکروفون فعال نشد؛ مجوز Microphone را بررسی کنید.');danyCallMicEnabled=true;
-if(mode==='video'){status('فعال‌سازی دوربین…');await danyCallTimeout(room.localParticipant.setCameraEnabled(true),12000,'دوربین فعال نشد؛ مجوز Camera را بررسی کنید.');danyCallCameraEnabled=true;for(const pub of room.localParticipant.videoTrackPublications.values()){if(pub.track){const el=pub.track.attach();el.muted=true;el.autoplay=true;el.playsInline=true;el.dataset.participant='شما';$('callVideoGrid').append(el);const p=el.play&&el.play();if(p&&p.catch)p.catch(()=>{});}}}
-syncCallControls();status(room.remoteParticipants.size?'تماس متصل شد؛ رسانه در حال تبادل است.':'اتصال شما برقرار شد؛ در انتظار ورود مخاطب…','success');
-}catch(error){const msg=error&&error.message?error.message:String(error);if(room){try{await room.disconnect();}catch(ignore){}}if(activeCallRoom===room)activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;syncCallControls();$('callVideoGrid').textContent='اتصال برقرار نشد: '+msg;status('خطای تماس: '+msg,'error');throw error;}
-}
 let danyCallMicEnabled=true,danyCallCameraEnabled=false;
 function syncCallControls(){
  const mic=$("callMicToggle"),camera=$("callCameraToggle");
  if(mic){mic.disabled=!activeCallRoom;mic.querySelector("span").textContent=danyCallMicEnabled?"🎙️":"🔇";mic.querySelector("small").textContent=danyCallMicEnabled?"میکروفون روشن":"میکروفون خاموش";mic.setAttribute("aria-pressed",String(danyCallMicEnabled));}
  if(camera){camera.disabled=!activeCallRoom;camera.querySelector("span").textContent=danyCallCameraEnabled?"📹":"🚫";camera.querySelector("small").textContent=danyCallCameraEnabled?"دوربین روشن":"دوربین خاموش";camera.setAttribute("aria-pressed",String(danyCallCameraEnabled));}
-}
-async function toggleCallMicrophone(){
- if(!activeCallRoom)return;
- try{await activeCallRoom.localParticipant.setMicrophoneEnabled(!danyCallMicEnabled);danyCallMicEnabled=!danyCallMicEnabled;syncCallControls();}
- catch(e){say("callStatus","تغییر میکروفون ناموفق بود: "+(e.message||String(e)),"error");}
-}
-async function toggleCallCamera(){
- if(!activeCallRoom)return;
- try{await activeCallRoom.localParticipant.setCameraEnabled(!danyCallCameraEnabled);danyCallCameraEnabled=!danyCallCameraEnabled;syncCallControls();}
- catch(e){say("callStatus","تغییر دوربین ناموفق بود: "+(e.message||String(e)),"error");}
-}
-async function hangupCall(notify=true){
- stopDanyRingtone();if(danyPendingIncomingCall){clearTimeout(danyPendingIncomingCall.timeout);danyPendingIncomingCall=null;$("danyIncomingCall")?.classList.add("hidden");}
- if(notify&&callSignalChannel)try{await callSignalChannel.send({type:"broadcast",event:"end",payload:{from:user?.id}});}catch(error){console.warn("Call end signal failed",error);}
- const room=activeCallRoom;activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;
- if(room)try{await room.disconnect();}catch(error){console.warn("Call disconnect failed",error);}
- $("callVideoGrid").innerHTML="";syncCallControls();$("chatCallPanel")?.classList.add("hidden");
 }
 let danyChatVoiceRecorder=null,danyChatVoiceStream=null,danyChatVoiceChunks=[],danyChatVoiceTimer=null,danyChatPendingFile=null;
 function previewChatAttachment(){
