@@ -60,9 +60,17 @@ Deno.serve(async (req: Request) => {
     const configuredLivekitUrl = Deno.env.get("LIVEKIT_URL")?.trim();
     const livekitKey = Deno.env.get("LIVEKIT_API_KEY");
     const livekitSecret = Deno.env.get("LIVEKIT_API_SECRET");
-    if (!configuredLivekitUrl || !livekitKey || !livekitSecret) {
-      console.error("LiveKit server secrets are missing");
-      return reply({ error: "LiveKit secrets are not configured" }, 503);
+    const missing: string[] = [];
+    if (!configuredLivekitUrl) missing.push("LIVEKIT_URL");
+    if (!livekitKey?.trim()) missing.push("LIVEKIT_API_KEY");
+    if (!livekitSecret?.trim()) missing.push("LIVEKIT_API_SECRET");
+    if (missing.length) {
+      console.error("LiveKit configuration incomplete; missing:", missing.join(", "));
+      return reply({
+        error: "تنظیمات LiveKit کامل نیست. متغیرهای مشخص‌شده را در Supabase Edge Function Secrets ثبت کنید.",
+        code: "LIVEKIT_CONFIG_MISSING",
+        missing,
+      }, 503);
     }
 
     // LiveKit clients require a WebSocket URL; normalize dashboard https/http values.
@@ -72,14 +80,14 @@ Deno.serve(async (req: Request) => {
       if (livekitEndpoint.protocol === "https:") livekitEndpoint.protocol = "wss:";
       if (livekitEndpoint.protocol === "http:") livekitEndpoint.protocol = "ws:";
       if (livekitEndpoint.protocol !== "wss:" && livekitEndpoint.protocol !== "ws:") {
-        return reply({ error: "LIVEKIT_URL must use wss:// or ws:// (https:// and http:// are normalized automatically)" }, 503);
+        return reply({ error: "LIVEKIT_URL باید آدرس WebSocket معتبر باشد؛ https:// و http:// به‌صورت خودکار تبدیل می‌شوند.", code: "LIVEKIT_URL_PROTOCOL_INVALID" }, 503);
       }
       if (livekitEndpoint.username || livekitEndpoint.password) {
-        return reply({ error: "LIVEKIT_URL must not contain embedded credentials" }, 503);
+        return reply({ error: "LIVEKIT_URL نباید شامل نام کاربری یا رمز عبور داخل آدرس باشد.", code: "LIVEKIT_URL_CREDENTIALS_INVALID" }, 503);
       }
       livekitEndpoint.hash = "";
     } catch {
-      return reply({ error: "LIVEKIT_URL is not a valid URL" }, 503);
+      return reply({ error: "LIVEKIT_URL آدرس معتبر نیست؛ نشانی سرور LiveKit را بررسی کنید.", code: "LIVEKIT_URL_INVALID" }, 503);
     }
 
     const token = new AccessToken(livekitKey, livekitSecret, {
