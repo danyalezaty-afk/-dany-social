@@ -2,6 +2,21 @@ name: Dany Social Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "dany-social-icon.svg"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "google-services.json"
+      - "scripts/**"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/main.yml"
   push:
     branches: [main]
     paths:
