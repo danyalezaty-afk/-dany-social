@@ -1310,6 +1310,25 @@ async function danyInvokeWithAuth(functionName,options={}){
   headers:{...(options.headers||{}),Authorization:"Bearer "+session.access_token}
  });
 }
+async function danyFunctionErrorMessage(error){
+ const fallback=error&&error.message?error.message:"درخواست ناموفق";
+ const context=error&&error.context;
+ if(context&&typeof context.clone==="function"){
+  try{
+   const response=context.clone();
+   let payload=null;
+   try{payload=await response.json();}catch(ignore){}
+   if(payload&&typeof payload.error==="string")return payload.error+(payload.code?" ["+payload.code+"]":"");
+   if(payload&&typeof payload.message==="string")return payload.message;
+   return fallback+" (HTTP "+response.status+")";
+  }catch(ignore){}
+ }
+ if(context&&typeof context==="object"){
+  if(typeof context.error==="string")return context.error;
+  if(typeof context.message==="string")return context.message;
+ }
+ return fallback;
+}
 function danyCallTimeout(p,ms,msg){let t;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(msg)),ms);})]).finally(()=>clearTimeout(t));}
 async function joinCall(mode,conversationId=activeChatId){
 if(activeCallRoom)return;if(!conversationId)throw Error('مخاطب تماس انتخاب نشده است.');
@@ -1318,7 +1337,7 @@ const status=(m,t)=>say('callStatus',m,t);let room=null;
 try{
 status('مرحله ۱/۴: دریافت توکن تماس…');
 const result=await danyCallTimeout(danyInvokeWithAuth('livekit-token',{body:{conversation_id:conversationId}}),12000,'مهلت دریافت توکن تمام شد؛ livekit-token پاسخ نداد.');
-if(result.error)throw Error('خطای توکن: '+(result.error.message||'درخواست ناموفق'));
+if(result.error)throw Error('خطای توکن: '+await danyFunctionErrorMessage(result.error));
 const payload=result.data||{};if(!payload.token||!payload.url)throw Error(payload.error||'توکن یا URL تماس خالی است.');
 status('مرحله ۲/۴: بارگذاری LiveKit…');
 const kit=await danyCallTimeout(import('https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm'),15000,'بارگذاری LiveKit ناموفق بود؛ اتصال اینترنت/CDN را بررسی کنید.');
