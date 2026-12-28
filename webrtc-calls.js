@@ -14,10 +14,16 @@
  function channelFor(id){return callSignalChannels[id]||subscribeCallChannel(id);}
  function appendRemote(track,stream){
   const grid=el("callVideoGrid");if(!grid)return;
-  const node=document.createElement(track.kind==="video"?"video":"audio");
-  node.autoplay=true;node.muted=false;node.srcObject=stream;node.dataset.participant="مخاطب";
-  if(track.kind==="video")node.playsInline=true;
-  node.className="dany-webrtc-remote-media";grid.append(node);
+  let node=grid.querySelector("[data-remote-stream='1']");
+  const wantsVideo=stream.getVideoTracks().length>0;
+  if(!node||(wantsVideo&&node.tagName!=="VIDEO")){
+   const upgraded=document.createElement(wantsVideo?"video":"audio");
+   upgraded.autoplay=true;upgraded.muted=false;upgraded.srcObject=stream;upgraded.dataset.participant="مخاطب";upgraded.dataset.remoteStream="1";
+   if(wantsVideo)upgraded.playsInline=true;
+   upgraded.className="dany-webrtc-remote-media";
+   if(node)node.replaceWith(upgraded);else grid.append(upgraded);
+   node=upgraded;
+  }else node.srcObject=stream;
   const p=node.play();if(p?.catch)p.catch(()=>status("برای پخش رسانه، صفحه را لمس کنید.","error"));
  }
  async function sendIce(id,candidate){await signal(channelFor(id),"rtc-ice",{candidate});}
@@ -83,11 +89,11 @@
    }).on("broadcast",{event:"accept"},({payload})=>{
     if(payload?.from!==user?.id&&activeCallConversationId===id)status("مخاطب تماس را پذیرفت؛ در حال اتصال…","success");
    }).on("broadcast",{event:"decline"},({payload})=>{
-    if(payload?.from!==user?.id&&activeCallConversationId===id){stopDanyRingtone();status("مخاطب تماس را رد کرد.","error");}
+    if(payload?.from!==user?.id&&activeCallConversationId===id){stopDanyRingtone();removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("مخاطب تماس را رد کرد.","error");}
    }).on("broadcast",{event:"busy"},({payload})=>{
-    if(payload?.from!==user?.id&&activeCallConversationId===id)status("مخاطب اکنون در تماس دیگری است.","error");
+    if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("مخاطب اکنون در تماس دیگری است.","error");}
    }).on("broadcast",{event:"end"},({payload})=>{
-    if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);stopDanyRingtone();status("تماس توسط مخاطب پایان یافت.");syncCallControls();}
+    if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);stopDanyRingtone();danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("تماس توسط مخاطب پایان یافت.");}
    }).on("broadcast",{event:"rtc-offer"},({payload})=>receiveSignal(id,"rtc-offer",payload).catch(e=>status("دریافت Offer ناموفق بود: "+e.message,"error")))
     .on("broadcast",{event:"rtc-answer"},({payload})=>receiveSignal(id,"rtc-answer",payload).catch(e=>status("دریافت Answer ناموفق بود: "+e.message,"error")))
     .on("broadcast",{event:"rtc-ice"},({payload})=>receiveSignal(id,"rtc-ice",payload).catch(e=>console.warn("ICE candidate error",e)));
