@@ -17,72 +17,72 @@ window.addEventListener('unhandledrejection',function(e){const m=document.getEle
 </style>
 
 <style id="dany-modern-social-v18">
-:root{color-scheme:dark;--nova-bg:#0f172a;--nova-card:rgba(30,41,59,.88);--nova-input:#1e293b;--nova-text:#f8fafc;--nova-muted:#94a3b8;--nova-cyan:#06b6d4;--nova-violet:#8b5cf6;--nova-border:rgba(148,163,184,.16);--nova-shadow:0 12px 38px rgba(0,0,0,.25);--nova-radius:21px}
-body:not(.dark-theme){color-scheme:light;--nova-bg:#f1f5f9;--nova-card:rgba(255,255,255,.96);--nova-input:#f8fafc;--nova-text:#0f172a;--nova-muted:#64748b;--nova-border:rgba(15,23,42,.1);--nova-shadow:0 8px 28px rgba(15,23,42,.06)}
+:root{color-scheme:dark;--dany-bg:#0f172a;--dany-card:rgba(30,41,59,.88);--dany-input:#1e293b;--dany-text:#f8fafc;--dany-muted:#94a3b8;--dany-cyan:#06b6d4;--dany-violet:#8b5cf6;--dany-border:rgba(148,163,184,.16);--dany-shadow:0 12px 38px rgba(0,0,0,.25);--dany-radius:21px}
+body:not(.dark-theme){color-scheme:light;--dany-bg:#f1f5f9;--dany-card:rgba(255,255,255,.96);--dany-input:#f8fafc;--dany-text:#0f172a;--dany-muted:#64748b;--dany-border:rgba(15,23,42,.1);--dany-shadow:0 8px 28px rgba(15,23,42,.06)}
 *{box-sizing:border-box}
-html{min-height:100%;background:var(--nova-bg);scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(6,182,212,.10),transparent 36%),radial-gradient(ellipse at 88% 4%,rgba(139,92,246,.10),transparent 34%),var(--nova-bg);color:var(--nova-text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.7;padding:0 0 104px;transition:background .25s,color .25s}
+html{min-height:100%;background:var(--dany-bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(6,182,212,.10),transparent 36%),radial-gradient(ellipse at 88% 4%,rgba(139,92,246,.10),transparent 34%),var(--dany-bg);color:var(--dany-text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.7;padding:0 0 104px;transition:background .25s,color .25s}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
 button:active{transform:translateY(1px)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(6,182,212,.25);outline-offset:2px}
-a{color:var(--nova-cyan);text-decoration:none}
+a{color:var(--dany-cyan);text-decoration:none}
 a:hover{text-decoration:underline}
 .hidden{display:none!important}
 #app{width:min(100% - 28px,860px);margin:0 auto}
-#auth,#privacyPolicy{width:min(100%,500px);margin:32px auto;padding:clamp(20px,4vw,30px);background:var(--nova-card);backdrop-filter:blur(18px);border:1px solid var(--nova-border);border-radius:26px;box-shadow:var(--nova-shadow)}
+#auth,#privacyPolicy{width:min(100%,500px);margin:32px auto;padding:clamp(20px,4vw,30px);background:var(--dany-card);backdrop-filter:blur(18px);border:1px solid var(--dany-border);border-radius:26px;box-shadow:var(--dany-shadow)}
 #auth h3,#privacyPolicy h2{margin:0 0 18px;font-size:23px;font-weight:850;letter-spacing:-.3px}
-#auth input,#app input:not([type=file]),#app textarea,#app select{display:block;width:100%;min-height:48px;margin:8px 0 14px;padding:12px 15px;border:1px solid var(--nova-border);border-radius:14px;background:var(--nova-input);color:var(--nova-text)}
+#auth input,#app input:not([type=file]),#app textarea,#app select{display:block;width:100%;min-height:48px;margin:8px 0 14px;padding:12px 15px;border:1px solid var(--dany-border);border-radius:14px;background:var(--dany-input);color:var(--dany-text)}
 #app textarea{min-height:110px;resize:vertical;line-height:1.8}
-#app input::placeholder,#app textarea::placeholder,#auth input::placeholder{color:var(--nova-muted)}
-#auth button,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle),#privacyPolicy button{min-height:42px;padding:9px 17px;border:1px solid transparent;border-radius:13px;background:linear-gradient(120deg,var(--nova-cyan),var(--nova-violet));color:#fff;font-weight:750;box-shadow:0 6px 18px rgba(6,182,212,.12)}
+#app input::placeholder,#app textarea::placeholder,#auth input::placeholder{color:var(--dany-muted)}
+#auth button,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle),#privacyPolicy button{min-height:42px;padding:9px 17px;border:1px solid transparent;border-radius:13px;background:linear-gradient(120deg,var(--dany-cyan),var(--dany-violet));color:#fff;font-weight:750;box-shadow:0 6px 18px rgba(6,182,212,.12)}
 #auth button:hover,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):hover,#privacyPolicy button:hover{filter:brightness(1.07);box-shadow:0 9px 22px rgba(6,182,212,.2)}
-#auth button.alt,#app button.alt{background:var(--nova-input);color:var(--nova-text);border:1px solid var(--nova-border);box-shadow:none}
-#auth button.alt:hover,#app button.alt:hover{border-color:var(--nova-cyan);color:var(--nova-cyan)}
-#auth p,#app .muted,.muted{color:var(--nova-muted)}
+#auth button.alt,#app button.alt{background:var(--dany-input);color:var(--dany-text);border:1px solid var(--dany-border);box-shadow:none}
+#auth button.alt:hover,#app button.alt:hover{border-color:var(--dany-cyan);color:var(--dany-cyan)}
+#auth p,#app .muted,.muted{color:var(--dany-muted)}
 #authMsg,#postMsg,#profileMsg,#messageStatus{overflow-wrap:anywhere}
 #app>div:not(.hidden){width:100%}
-#app section{margin:0 0 17px;padding:21px;background:var(--nova-card);backdrop-filter:blur(16px);border:1px solid var(--nova-border);border-radius:var(--nova-radius);box-shadow:var(--nova-shadow)}
-#app h2,#app h3,#app h4{color:var(--nova-text);line-height:1.4}
+#app section{margin:0 0 17px;padding:21px;background:var(--dany-card);backdrop-filter:blur(16px);border:1px solid var(--dany-border);border-radius:var(--dany-radius);box-shadow:var(--dany-shadow)}
+#app h2,#app h3,#app h4{color:var(--dany-text);line-height:1.4}
 #app h2{font-size:23px;font-weight:850}
 #app h3{font-size:19px;font-weight:800}
-#app label{display:block;margin:10px 0 5px;color:var(--nova-muted);font-size:13px;font-weight:700}
-#app input[type=file]{max-width:100%;color:var(--nova-muted)}
+#app label{display:block;margin:10px 0 5px;color:var(--dany-muted);font-size:13px;font-weight:700}
+#app input[type=file]{max-width:100%;color:var(--dany-muted)}
 #app .dany-story-rail{padding:16px 18px;overflow:hidden}
 .dany-story-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .dany-story-heading strong{font-size:16px}
-.dany-story-heading span{font-size:12px;color:var(--nova-muted)}
+.dany-story-heading span{font-size:12px;color:var(--dany-muted)}
 .dany-story-items{display:flex;gap:13px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin}
 .dany-story-items>*{flex:0 0 auto}
 .dany-story-items img,.dany-story-avatar,.story-avatar{border-radius:50%}
 #home{width:100%;max-width:780px;margin:0 auto}
 #feed{display:grid;gap:16px}
-.post,.feed-post,.video-feed-card{min-width:0;padding:19px;background:var(--nova-card);backdrop-filter:blur(16px);border:1px solid var(--nova-border);border-radius:22px;box-shadow:var(--nova-shadow);overflow:hidden}
+.post,.feed-post,.video-feed-card{min-width:0;padding:19px;background:var(--dany-card);backdrop-filter:blur(16px);border:1px solid var(--dany-border);border-radius:22px;box-shadow:var(--dany-shadow);overflow:hidden}
 .post-author{display:flex;align-items:center;gap:11px;margin-bottom:13px}
-.avatar{width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:50%;background:linear-gradient(135deg,var(--nova-cyan),var(--nova-violet));border:2px solid var(--nova-border)}
+.avatar{width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:50%;background:linear-gradient(135deg,var(--dany-cyan),var(--dany-violet));border:2px solid var(--dany-border)}
 .avatar-placeholder{display:grid;place-items:center}
 .avatar-placeholder svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.7}
 .post-author-info{min-width:0;flex:1}
-.author-name{padding:0!important;border:0!important;background:transparent!important;color:var(--nova-text)!important;font-weight:800}
+.author-name{padding:0!important;border:0!important;background:transparent!important;color:var(--dany-text)!important;font-weight:800}
 .post-content{margin:8px 0 14px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.8}
-.post-media-stage{margin:12px -19px;overflow:hidden;background:var(--nova-input)}
+.post-media-stage{margin:12px -19px;overflow:hidden;background:var(--dany-input)}
 .post-media-stage img,.post-media-stage video,.post-media-stage iframe{display:block;width:100%;max-height:680px;object-fit:contain;background:#080d18}
-.post-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--nova-border)}
-.post-actions button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 11px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--nova-muted)}
-.post-actions button:hover{background:rgba(6,182,212,.09);color:var(--nova-cyan)}
+.post-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--dany-border)}
+.post-actions button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 11px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--dany-muted)}
+.post-actions button:hover{background:rgba(6,182,212,.09);color:var(--dany-cyan)}
 .post-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .post-owner-tools{position:relative;margin-inline-start:auto}
-.post-more-button{width:38px;height:38px;border:1px solid var(--nova-border);border-radius:12px;background:var(--nova-input);color:var(--nova-muted);font-size:22px}
-.post-more-menu{position:absolute;z-index:20;inset-inline-end:0;top:42px;min-width:150px;padding:7px;background:var(--nova-card);border:1px solid var(--nova-border);border-radius:14px;box-shadow:var(--nova-shadow)}
-.post-more-menu button{display:block;width:100%;text-align:start;background:transparent!important;color:var(--nova-text)!important;border:0!important;box-shadow:none!important}
-.feed-empty{padding:34px 20px;text-align:center;background:var(--nova-card);border:1px dashed var(--nova-border);border-radius:20px;color:var(--nova-muted)}
+.post-more-button{width:38px;height:38px;border:1px solid var(--dany-border);border-radius:12px;background:var(--dany-input);color:var(--dany-muted);font-size:22px}
+.post-more-menu{position:absolute;z-index:20;inset-inline-end:0;top:42px;min-width:150px;padding:7px;background:var(--dany-card);border:1px solid var(--dany-border);border-radius:14px;box-shadow:var(--dany-shadow)}
+.post-more-menu button{display:block;width:100%;text-align:start;background:transparent!important;color:var(--dany-text)!important;border:0!important;box-shadow:none!important}
+.feed-empty{padding:34px 20px;text-align:center;background:var(--dany-card);border:1px dashed var(--dany-border);border-radius:20px;color:var(--dany-muted)}
 #createPost{width:100%;max-width:860px;margin:0 auto}
 #createPost .composer-card{min-height:calc(100dvh - 145px);display:flex;flex-direction:column;gap:12px;padding:clamp(20px,4vw,36px);border-radius:26px}
 #createPost .composer-card h3{margin:0}
 #createPost #postText{flex:1;min-height:240px;font-size:17px;line-height:1.9}
 .post-media-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.media-picker-label{display:grid!important;place-items:center;width:48px;height:48px;margin:0!important;border:1px solid var(--nova-border);border-radius:15px;background:var(--nova-input);cursor:pointer}
-.media-picker-label svg{width:25px;height:25px;fill:none;stroke:var(--nova-cyan);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.media-picker-label{display:grid!important;place-items:center;width:48px;height:48px;margin:0!important;border:1px solid var(--dany-border);border-radius:15px;background:var(--dany-input);cursor:pointer}
+.media-picker-label svg{width:25px;height:25px;fill:none;stroke:var(--dany-cyan);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .post-media-preview img,.post-media-preview video{max-width:100%;max-height:280px;border-radius:15px}
 #publishBtn{width:100%;min-height:52px!important;font-size:16px}
 #profile{display:grid;gap:15px}
@@ -90,12 +90,12 @@ a:hover{text-decoration:underline}
 .profile-cover{height:125px;background:linear-gradient(120deg,#164e63,#312e81 55%,#4c1d95);position:relative}
 .profile-cover-mark{position:absolute;inset-inline-end:20px;bottom:12px;color:#e0f2fe;font-size:12px;font-weight:850;letter-spacing:2px}
 .profile-identity{display:flex;align-items:end;gap:14px;padding:0 22px 14px;margin-top:-38px;position:relative}
-.profile-avatar-frame{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border:4px solid var(--nova-card);border-radius:50%;background:var(--nova-input);overflow:hidden}
+.profile-avatar-frame{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border:4px solid var(--dany-card);border-radius:50%;background:var(--dany-input);overflow:hidden}
 .profile-avatar-frame img{width:100%;height:100%;object-fit:cover}
 .profile-title{min-width:0;flex:1;padding-bottom:5px}
 .profile-title h2{margin:0;font-size:21px}
-.profile-badge,.profile-posts-count{font-size:10px;font-weight:850;letter-spacing:1px;color:var(--nova-cyan);background:rgba(6,182,212,.1);padding:6px 9px;border-radius:20px}
-.profile-stats{display:flex;justify-content:space-around;gap:8px;padding:14px 18px;border-top:1px solid var(--nova-border);color:var(--nova-muted)}
+.profile-badge,.profile-posts-count{font-size:10px;font-weight:850;letter-spacing:1px;color:var(--dany-cyan);background:rgba(6,182,212,.1);padding:6px 9px;border-radius:20px}
+.profile-stats{display:flex;justify-content:space-around;gap:8px;padding:14px 18px;border-top:1px solid var(--dany-border);color:var(--dany-muted)}
 .profile-edit-card,.profile-connections-card,.profile-posts-section{padding:21px!important}
 .profile-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .profile-section-heading h3{margin:0}
@@ -105,33 +105,33 @@ a:hover{text-decoration:underline}
 #search .user-search-controls{display:flex;gap:8px;flex-wrap:wrap}
 #search .user-search-controls input{flex:1;min-width:180px}
 #users{display:grid;gap:10px;margin-top:14px}
-#users>*{padding:13px;border:1px solid var(--nova-border);border-radius:15px;background:var(--nova-input)}
+#users>*{padding:13px;border:1px solid var(--dany-border);border-radius:15px;background:var(--dany-input)}
 #notifications .activity-center-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.activity-kicker{font-size:11px;font-weight:850;letter-spacing:2px;color:var(--nova-cyan)}
+.activity-kicker{font-size:11px;font-weight:850;letter-spacing:2px;color:var(--dany-cyan)}
 #alerts{display:grid;gap:10px}
-#alerts>*{padding:15px;border:1px solid var(--nova-border);border-radius:15px;background:var(--nova-input)}
+#alerts>*{padding:15px;border:1px solid var(--dany-border);border-radius:15px;background:var(--dany-input)}
 #messages #inboxList{display:grid;gap:9px}
-.inbox-contact{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px!important;border:1px solid var(--nova-border)!important;border-radius:15px!important;background:var(--nova-input)!important;color:var(--nova-text)!important;text-align:start}
-.chat-message-list{display:flex;flex-direction:column;gap:9px;max-height:58dvh;overflow:auto;padding:12px;background:var(--nova-input);border:1px solid var(--nova-border);border-radius:16px}
+.inbox-contact{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px!important;border:1px solid var(--dany-border)!important;border-radius:15px!important;background:var(--dany-input)!important;color:var(--dany-text)!important;text-align:start}
+.chat-message-list{display:flex;flex-direction:column;gap:9px;max-height:58dvh;overflow:auto;padding:12px;background:var(--dany-input);border:1px solid var(--dany-border);border-radius:16px}
 .chat-composer{margin-top:12px}
 .chat-composer-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chat-attach-button{display:inline-flex!important;align-items:center;min-height:40px;padding:7px 12px;border:1px solid var(--nova-border);border-radius:12px;background:var(--nova-input);cursor:pointer}
+.chat-attach-button{display:inline-flex!important;align-items:center;min-height:40px;padding:7px 12px;border:1px solid var(--dany-border);border-radius:12px;background:var(--dany-input);cursor:pointer}
 .chat-call-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-#themeToggle{background:var(--nova-input)!important;color:var(--nova-text)!important;border:1px solid var(--nova-border)!important;box-shadow:none!important}
+#themeToggle{background:var(--dany-input)!important;color:var(--dany-text)!important;border:1px solid var(--dany-border)!important;box-shadow:none!important}
 #themeToggle svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7}
-#dany-glass-dock{position:fixed;z-index:80;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;width:min(calc(100% - 24px),520px);padding:8px;background:var(--nova-card);border:1px solid var(--nova-border);border-radius:24px;box-shadow:0 14px 42px rgba(0,0,0,.22);backdrop-filter:blur(22px)}
-#dany-glass-dock button{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:54px;padding:5px 4px!important;border:0!important;border-radius:16px!important;background:transparent!important;color:var(--nova-muted)!important;box-shadow:none!important}
-#dany-glass-dock button:hover{background:rgba(6,182,212,.1)!important;color:var(--nova-cyan)!important}
+#dany-glass-dock{position:fixed;z-index:80;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;width:min(calc(100% - 24px),520px);padding:8px;background:var(--dany-card);border:1px solid var(--dany-border);border-radius:24px;box-shadow:0 14px 42px rgba(0,0,0,.22);backdrop-filter:blur(22px)}
+#dany-glass-dock button{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:54px;padding:5px 4px!important;border:0!important;border-radius:16px!important;background:transparent!important;color:var(--dany-muted)!important;box-shadow:none!important}
+#dany-glass-dock button:hover{background:rgba(6,182,212,.1)!important;color:var(--dany-cyan)!important}
 #dany-glass-dock button span{font-size:24px;line-height:1.1}
 #dany-glass-dock button small{font-size:10px;font-weight:750}
-#dany-glass-dock .dock-create{background:linear-gradient(120deg,var(--nova-cyan),var(--nova-violet))!important;color:#fff!important;box-shadow:0 7px 18px rgba(6,182,212,.2)!important}
-#danyPullRefresh{position:fixed;z-index:100;top:8px;left:50%;transform:translate(-50%,-150%);padding:9px 16px;border-radius:30px;background:var(--nova-card);border:1px solid var(--nova-border);box-shadow:var(--nova-shadow);color:var(--nova-text);transition:transform .2s}
+#dany-glass-dock .dock-create{background:linear-gradient(120deg,var(--dany-cyan),var(--dany-violet))!important;color:#fff!important;box-shadow:0 7px 18px rgba(6,182,212,.2)!important}
+#danyPullRefresh{position:fixed;z-index:100;top:8px;left:50%;transform:translate(-50%,-150%);padding:9px 16px;border-radius:30px;background:var(--dany-card);border:1px solid var(--dany-border);box-shadow:var(--dany-shadow);color:var(--dany-text);transition:transform .2s}
 #danyPullRefresh.active{transform:translate(-50%,0)}
-#danyPullRefresh .dany-pull-spinner{display:inline-block;width:12px;height:12px;margin-inline-end:8px;border:2px solid var(--nova-border);border-top-color:var(--nova-cyan);border-radius:50%;animation:nova-spin .8s linear infinite}
-@keyframes nova-spin{to{transform:rotate(360deg)}}
+#danyPullRefresh .dany-pull-spinner{display:inline-block;width:12px;height:12px;margin-inline-end:8px;border:2px solid var(--dany-border);border-top-color:var(--dany-cyan);border-radius:50%;animation:dany-spin .8s linear infinite}
+@keyframes dany-spin{to{transform:rotate(360deg)}}
 #privacyPolicy{width:min(100%,900px);line-height:1.9}
 #privacyPolicy p,#privacyPolicy li{overflow-wrap:anywhere}
-#privacyPolicy hr{border:0;border-top:1px solid var(--nova-border);margin:22px 0}
+#privacyPolicy hr{border:0;border-top:1px solid var(--dany-border);margin:22px 0}
 #app .fx-calculator,#app .general-settings-panel{max-width:100%}
 #app img{max-width:100%}
 @media(min-width:980px){#app{max-width:860px}#home{max-width:780px}}
@@ -154,26 +154,26 @@ a:hover{text-decoration:underline}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<style id="dany-novacall-ui">
+<style id="dany-danycall-ui">
 #calls{width:100%;max-width:1120px;margin:0 auto}
-#calls .nova-call-page{min-height:min(820px,calc(100dvh - 125px));display:flex;flex-direction:column;gap:14px;padding:clamp(12px,2vw,22px);border:1px solid rgba(148,163,184,.17);border-radius:26px;background:radial-gradient(ellipse at 12% 0%,rgba(6,182,212,.15),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(139,92,246,.13),transparent 36%),#0b1120;color:#f8fafc;box-shadow:0 18px 55px rgba(0,0,0,.22)}
-.nova-call-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
-.nova-call-brand{display:flex;align-items:center;gap:12px}.nova-call-logo{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);font-weight:900;font-size:21px}.nova-call-brand strong,.nova-call-brand small{display:block}.nova-call-brand strong{font-size:18px;color:#f8fafc}.nova-call-brand small{font-size:11px;color:#94a3b8}
-.nova-call-live{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid rgba(16,185,129,.25);border-radius:30px;background:rgba(16,185,129,.1);font-size:12px;color:#a7f3d0}.nova-call-live i{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 12px #10b981}
-.nova-call-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;flex:1;min-height:430px}
-#calls .nova-call-stage,#calls .nova-call-side{margin:0;padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:21px;background:rgba(30,41,59,.72);box-shadow:none;backdrop-filter:blur(14px);min-width:0}
-.nova-call-stage{display:flex;flex-direction:column;gap:12px}.nova-call-stage-top,.nova-call-stage-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#94a3b8;font-size:12px}.nova-call-quality{padding:4px 9px;border-radius:20px;background:rgba(6,182,212,.12);color:#67e8f9;font-size:10px;font-weight:800;letter-spacing:1px}
-.nova-call-video-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-content:center;align-items:center;justify-items:center;gap:12px;flex:1;min-height:320px;padding:12px;border-radius:17px;background:radial-gradient(ellipse at 50% 35%,#1e293b,#020617 78%);overflow:hidden}
-.nova-call-video-grid video{display:block;width:100%;height:100%;max-height:520px;min-height:180px;object-fit:cover;border-radius:15px;background:#020617}.nova-call-video-grid audio{width:1px;height:1px;position:absolute;opacity:.01}
-.nova-call-placeholder{text-align:center;color:#94a3b8;padding:24px}.nova-call-placeholder h2{margin:12px 0 5px;color:#f8fafc;font-size:clamp(17px,3vw,23px)}.nova-call-placeholder p{font-size:13px}.nova-call-avatar{width:82px;height:82px;margin:auto;display:grid;place-items:center;border-radius:26px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:white;font-size:25px;font-weight:900}
-.nova-call-stage-foot{padding-top:4px;font-size:11px}.nova-call-side{display:flex;flex-direction:column;gap:12px}.nova-call-side-title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}.nova-call-side-title strong{color:#f8fafc}.nova-call-side-title span,.nova-call-help{font-size:11px;color:#94a3b8}.nova-call-help{line-height:1.8;margin:0}
-.nova-call-contacts{display:grid;gap:8px;align-content:start;max-height:340px;overflow:auto}.nova-call-contacts button{width:100%;min-height:46px!important;text-align:right;background:rgba(255,255,255,.06)!important;color:#e2e8f0!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:none!important;border-radius:13px!important}.nova-call-contacts button:hover,.nova-call-contacts button:focus{border-color:#06b6d4!important;background:rgba(6,182,212,.13)!important}
-.nova-call-selected{margin-top:auto;padding:11px;border-radius:12px;background:rgba(6,182,212,.08);color:#a5f3fc;font-size:12px;overflow-wrap:anywhere}
-.nova-call-controls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,26px);flex-wrap:wrap;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:20px;background:rgba(30,41,59,.8)}
-.nova-call-control-group,.nova-call-start-group{display:flex;align-items:center;justify-content:center;gap:9px}.nova-call-control{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:58px!important;padding:5px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:15px!important;background:rgba(255,255,255,.07)!important;color:#f8fafc!important;box-shadow:none!important}.nova-call-control span{font-size:20px}.nova-call-control small{font-size:10px}.nova-call-control:disabled{opacity:.42;cursor:not-allowed}.nova-call-control[aria-pressed="false"]{background:rgba(239,68,68,.18)!important;border-color:#ef4444!important}
-.nova-call-start,.nova-call-end{min-height:48px!important;padding:10px 17px!important;border:0!important;border-radius:15px!important;font-weight:800!important;box-shadow:none!important}.nova-call-start.audio{background:#10b981!important;color:#052e24!important}.nova-call-start.video{background:#06b6d4!important;color:#042f3a!important}.nova-call-end{background:#ef4444!important;color:white!important}
-@media(max-width:760px){#calls .nova-call-page{min-height:calc(100dvh - 125px);padding:10px;border-radius:20px}.nova-call-layout{grid-template-columns:1fr;min-height:0}.nova-call-side{order:2}.nova-call-contacts{display:flex;flex-wrap:wrap;max-height:150px}.nova-call-contacts button{width:auto;flex:1 1 130px}.nova-call-video-grid{min-height:280px}.nova-call-controls{gap:10px}.nova-call-start-group{order:2;width:100%}.nova-call-start{flex:1}.nova-call-end{order:3;flex:1}.nova-call-control-group{order:1}}
-@media(max-width:390px){.nova-call-live{font-size:10px;padding:7px 9px}.nova-call-brand strong{font-size:15px}.nova-call-control{width:57px}.nova-call-start{padding-inline:10px!important;font-size:12px!important}}
+#calls .dany-call-page{min-height:min(820px,calc(100dvh - 125px));display:flex;flex-direction:column;gap:14px;padding:clamp(12px,2vw,22px);border:1px solid rgba(148,163,184,.17);border-radius:26px;background:radial-gradient(ellipse at 12% 0%,rgba(6,182,212,.15),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(139,92,246,.13),transparent 36%),#0b1120;color:#f8fafc;box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.dany-call-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.dany-call-brand{display:flex;align-items:center;gap:12px}.dany-call-logo{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);font-weight:900;font-size:21px}.dany-call-brand strong,.dany-call-brand small{display:block}.dany-call-brand strong{font-size:18px;color:#f8fafc}.dany-call-brand small{font-size:11px;color:#94a3b8}
+.dany-call-live{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid rgba(16,185,129,.25);border-radius:30px;background:rgba(16,185,129,.1);font-size:12px;color:#a7f3d0}.dany-call-live i{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 12px #10b981}
+.dany-call-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;flex:1;min-height:430px}
+#calls .dany-call-stage,#calls .dany-call-side{margin:0;padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:21px;background:rgba(30,41,59,.72);box-shadow:none;backdrop-filter:blur(14px);min-width:0}
+.dany-call-stage{display:flex;flex-direction:column;gap:12px}.dany-call-stage-top,.dany-call-stage-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#94a3b8;font-size:12px}.dany-call-quality{padding:4px 9px;border-radius:20px;background:rgba(6,182,212,.12);color:#67e8f9;font-size:10px;font-weight:800;letter-spacing:1px}
+.dany-call-video-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-content:center;align-items:center;justify-items:center;gap:12px;flex:1;min-height:320px;padding:12px;border-radius:17px;background:radial-gradient(ellipse at 50% 35%,#1e293b,#020617 78%);overflow:hidden}
+.dany-call-video-grid video{display:block;width:100%;height:100%;max-height:520px;min-height:180px;object-fit:cover;border-radius:15px;background:#020617}.dany-call-video-grid audio{width:1px;height:1px;position:absolute;opacity:.01}
+.dany-call-placeholder{text-align:center;color:#94a3b8;padding:24px}.dany-call-placeholder h2{margin:12px 0 5px;color:#f8fafc;font-size:clamp(17px,3vw,23px)}.dany-call-placeholder p{font-size:13px}.dany-call-avatar{width:82px;height:82px;margin:auto;display:grid;place-items:center;border-radius:26px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:white;font-size:25px;font-weight:900}
+.dany-call-stage-foot{padding-top:4px;font-size:11px}.dany-call-side{display:flex;flex-direction:column;gap:12px}.dany-call-side-title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}.dany-call-side-title strong{color:#f8fafc}.dany-call-side-title span,.dany-call-help{font-size:11px;color:#94a3b8}.dany-call-help{line-height:1.8;margin:0}
+.dany-call-contacts{display:grid;gap:8px;align-content:start;max-height:340px;overflow:auto}.dany-call-contacts button{width:100%;min-height:46px!important;text-align:right;background:rgba(255,255,255,.06)!important;color:#e2e8f0!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:none!important;border-radius:13px!important}.dany-call-contacts button:hover,.dany-call-contacts button:focus{border-color:#06b6d4!important;background:rgba(6,182,212,.13)!important}
+.dany-call-selected{margin-top:auto;padding:11px;border-radius:12px;background:rgba(6,182,212,.08);color:#a5f3fc;font-size:12px;overflow-wrap:anywhere}
+.dany-call-controls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,26px);flex-wrap:wrap;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:20px;background:rgba(30,41,59,.8)}
+.dany-call-control-group,.dany-call-start-group{display:flex;align-items:center;justify-content:center;gap:9px}.dany-call-control{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:58px!important;padding:5px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:15px!important;background:rgba(255,255,255,.07)!important;color:#f8fafc!important;box-shadow:none!important}.dany-call-control span{font-size:20px}.dany-call-control small{font-size:10px}.dany-call-control:disabled{opacity:.42;cursor:not-allowed}.dany-call-control[aria-pressed="false"]{background:rgba(239,68,68,.18)!important;border-color:#ef4444!important}
+.dany-call-start,.dany-call-end{min-height:48px!important;padding:10px 17px!important;border:0!important;border-radius:15px!important;font-weight:800!important;box-shadow:none!important}.dany-call-start.audio{background:#10b981!important;color:#052e24!important}.dany-call-start.video{background:#06b6d4!important;color:#042f3a!important}.dany-call-end{background:#ef4444!important;color:white!important}
+@media(max-width:760px){#calls .dany-call-page{min-height:calc(100dvh - 125px);padding:10px;border-radius:20px}.dany-call-layout{grid-template-columns:1fr;min-height:0}.dany-call-side{order:2}.dany-call-contacts{display:flex;flex-wrap:wrap;max-height:150px}.dany-call-contacts button{width:auto;flex:1 1 130px}.dany-call-video-grid{min-height:280px}.dany-call-controls{gap:10px}.dany-call-start-group{order:2;width:100%}.dany-call-start{flex:1}.dany-call-end{order:3;flex:1}.dany-call-control-group{order:1}}
+@media(max-width:390px){.dany-call-live{font-size:10px;padding:7px 9px}.dany-call-brand strong{font-size:15px}.dany-call-control{width:57px}.dany-call-start{padding-inline:10px!important;font-size:12px!important}}
 </style>
 <style id="dany-tradesocial-ui">
 #marketplace{display:grid;gap:16px;padding-bottom:18px}
@@ -193,10 +193,10 @@ a:hover{text-decoration:underline}
 #marketplace .trade-field-wide{grid-column:1/-1}
 #marketplace .trade-form textarea{min-height:90px}
 #marketplace #marketPublishBtn{width:100%;margin-top:10px;background:linear-gradient(120deg,#0f766e,#0891b2)}
-#marketplace .trade-note{margin:12px 0 0;color:var(--nova-muted);font-size:12px}
+#marketplace .trade-note{margin:12px 0 0;color:var(--dany-muted);font-size:12px}
 #marketplace #marketSearch{margin:0 0 15px}
 #marketplace .trade-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:13px}
-#marketplace .trade-product-card{min-width:0;overflow:hidden;border:1px solid var(--nova-border);border-radius:18px;background:var(--nova-input)}
+#marketplace .trade-product-card{min-width:0;overflow:hidden;border:1px solid var(--dany-border);border-radius:18px;background:var(--dany-input)}
 #marketplace .trade-product-image{height:175px;overflow:hidden;background:rgba(20,184,166,.08)}
 #marketplace .trade-product-image img{width:100%;height:100%;object-fit:cover;display:block}
 #marketplace .trade-product-body{padding:15px}
@@ -204,8 +204,8 @@ a:hover{text-decoration:underline}
 #marketplace .trade-product-body h4{margin:5px 0 8px;font-size:17px}
 #marketplace .trade-product-price{display:block;margin:8px 0;color:#0d9488;font-size:17px}
 #marketplace .trade-product-body p{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
-#marketplace .trade-product-meta{display:grid;gap:6px;margin-top:12px;padding:11px;border-radius:12px;background:rgba(20,184,166,.07);font-size:12px;color:var(--nova-muted)}
-#marketplace .trade-seller{padding-top:10px;border-top:1px solid var(--nova-border);color:var(--nova-muted)}
+#marketplace .trade-product-meta{display:grid;gap:6px;margin-top:12px;padding:11px;border-radius:12px;background:rgba(20,184,166,.07);font-size:12px;color:var(--dany-muted)}
+#marketplace .trade-seller{padding-top:10px;border-top:1px solid var(--dany-border);color:var(--dany-muted)}
 #dany-glass-dock{width:min(calc(100% - 14px),590px);gap:2px}
 #dany-glass-dock button{padding-inline:2px!important}
 #dany-glass-dock button small{font-size:9px}
@@ -213,33 +213,33 @@ a:hover{text-decoration:underline}
 </style>
 <style id="dany-completed-template-adaptation">
 :root{
- --nova-bg:#0b1120;--nova-card:#1e293b;--nova-input:#0f172a;
- --nova-text:#f8fafc;--nova-muted:#94a3b8;
- --nova-cyan:#06b6d4;--nova-violet:#10b981;
- --nova-border:rgba(255,255,255,.10);
- --nova-shadow:0 12px 34px rgba(0,0,0,.22);--nova-radius:18px;
+ --dany-bg:#0b1120;--dany-card:#1e293b;--dany-input:#0f172a;
+ --dany-text:#f8fafc;--dany-muted:#94a3b8;
+ --dany-cyan:#06b6d4;--dany-violet:#10b981;
+ --dany-border:rgba(255,255,255,.10);
+ --dany-shadow:0 12px 34px rgba(0,0,0,.22);--dany-radius:18px;
 }
 html,body{background-color:#0b1120}
 body{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.10),transparent 36%),radial-gradient(ellipse at 88% 4%,rgba(6,182,212,.09),transparent 34%),#0b1120;color:#f8fafc}
-body:not(.dark-theme){color-scheme:dark;--nova-bg:#0b1120;--nova-card:#1e293b;--nova-input:#0f172a;--nova-text:#f8fafc;--nova-muted:#94a3b8;--nova-border:rgba(255,255,255,.10);--nova-shadow:0 12px 34px rgba(0,0,0,.22)}
-.dany-brand-header{position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 860px)/2));background:rgba(15,23,42,.91);border-bottom:1px solid var(--nova-border);backdrop-filter:blur(16px)}
+body:not(.dark-theme){color-scheme:dark;--dany-bg:#0b1120;--dany-card:#1e293b;--dany-input:#0f172a;--dany-text:#f8fafc;--dany-muted:#94a3b8;--dany-border:rgba(255,255,255,.10);--dany-shadow:0 12px 34px rgba(0,0,0,.22)}
+.dany-brand-header{position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 860px)/2));background:rgba(15,23,42,.91);border-bottom:1px solid var(--dany-border);backdrop-filter:blur(16px)}
 .dany-title{margin:0;background:linear-gradient(100deg,#10b981,#06b6d4);background-clip:text;-webkit-background-clip:text;color:transparent;font-size:clamp(18px,4vw,23px);font-weight:900;letter-spacing:-.3px}
 .dany-digital-clock{color:#6ee7b7;font-variant-numeric:tabular-nums;font-size:13px;font-weight:800}
 #app section,.post,.feed-post,.video-feed-card{border-radius:18px}
 #app section{border-color:rgba(255,255,255,.09);background:rgba(30,41,59,.94)}
 #auth,#privacyPolicy{background:#1e293b;border-color:rgba(255,255,255,.10)}
 #auth input,#app input:not([type=file]),#app textarea,#app select{background:#0f172a;border-color:rgba(255,255,255,.10);color:#f8fafc}
-#auth button:not(.alt),#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):not(.nova-call-control):not(.nova-call-end){background:linear-gradient(110deg,#10b981,#06b6d4);color:#042f2e;box-shadow:none}
+#auth button:not(.alt),#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):not(.dany-call-control):not(.dany-call-end){background:linear-gradient(110deg,#10b981,#06b6d4);color:#042f2e;box-shadow:none}
 #auth button.alt,#app button.alt{background:#0f172a;color:#e2e8f0}
 #dany-glass-dock{background:rgba(15,23,42,.96);border-color:rgba(255,255,255,.12);border-radius:19px}
 #dany-glass-dock .dock-create{background:linear-gradient(120deg,#10b981,#06b6d4)!important;color:#042f2e!important}
 #dany-glass-dock button:hover{background:rgba(16,185,129,.10)!important;color:#6ee7b7!important}
 .dany-story-rail{background:#1e293b!important}
 .dany-story-items{scrollbar-color:#10b981 #0f172a}
-#calls .nova-call-page{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.14),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(6,182,212,.12),transparent 36%),#0b1120}
-.nova-call-logo,.nova-call-avatar{background:linear-gradient(135deg,#10b981,#06b6d4)}
-.nova-call-quality{background:rgba(16,185,129,.12);color:#6ee7b7}
-.nova-call-live{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#a7f3d0}
+#calls .dany-call-page{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.14),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(6,182,212,.12),transparent 36%),#0b1120}
+.dany-call-logo,.dany-call-avatar{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.dany-call-quality{background:rgba(16,185,129,.12);color:#6ee7b7}
+.dany-call-live{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#a7f3d0}
 @media(max-width:640px){
  .dany-brand-header{padding:10px 14px}
  #app section{padding:15px}
@@ -265,7 +265,7 @@ main{width:100%;max-width:980px;margin-inline:auto;padding:0 14px 28px}
 }
 .dany-title{font-size:clamp(19px,4.2vw,23px);font-weight:900}
 .dany-digital-clock{color:var(--dani-primary);font-variant-numeric:tabular-nums}
-#auth,#privacyPolicy,#app section,#calls .nova-call-page,.dany-story-rail,
+#auth,#privacyPolicy,#app section,#calls .dany-call-page,.dany-story-rail,
 .post,.feed-post,.video-feed-card{
  background:var(--dani-bg-card);border:1px solid var(--dani-border);
  border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.16)
@@ -284,7 +284,7 @@ main{width:100%;max-width:980px;margin-inline:auto;padding:0 14px 28px}
 #auth button,#app button{
  min-height:42px;border-radius:12px;font-weight:750;transition:background .16s ease,border-color .16s ease
 }
-#auth button:not(.alt),#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):not(.nova-call-control):not(.nova-call-end){
+#auth button:not(.alt),#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):not(.dany-call-control):not(.dany-call-end){
  background:linear-gradient(110deg,var(--dani-primary),var(--dani-secondary));
  color:#042f2e;box-shadow:none
 }
@@ -300,10 +300,10 @@ main{width:100%;max-width:980px;margin-inline:auto;padding:0 14px 28px}
 }
 #dany-glass-dock .dock-create{background:linear-gradient(120deg,var(--dani-primary),var(--dani-secondary))!important;color:#042f2e!important}
 #dany-glass-dock button:hover{background:rgba(16,185,129,.10)!important;color:#6ee7b7!important}
-#calls .nova-call-page{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.14),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(6,182,212,.12),transparent 36%),var(--dani-bg-main)}
-.nova-call-logo,.nova-call-avatar{background:linear-gradient(135deg,var(--dani-primary),var(--dani-secondary))}
-.nova-call-quality{background:rgba(16,185,129,.12);color:#6ee7b7}
-.nova-call-live{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#a7f3d0}
+#calls .dany-call-page{background:radial-gradient(ellipse at 12% 0%,rgba(16,185,129,.14),transparent 38%),radial-gradient(ellipse at 88% 5%,rgba(6,182,212,.12),transparent 36%),var(--dani-bg-main)}
+.dany-call-logo,.dany-call-avatar{background:linear-gradient(135deg,var(--dani-primary),var(--dani-secondary))}
+.dany-call-quality{background:rgba(16,185,129,.12);color:#6ee7b7}
+.dany-call-live{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.1);color:#a7f3d0}
 button:focus-visible,a:focus-visible{outline:2px solid var(--dani-secondary);outline-offset:3px}
 @media(max-width:640px){
  main{padding-inline:10px}
@@ -360,11 +360,56 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--dani-secondary);out
  .dany-story-ring{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;min-height:48px!important;max-height:48px!important}
 }
 </style>
-<style id="dany-chat-call-styles">.chat-call-panel{margin:12px 0;padding:12px;border:1px solid var(--nova-border);border-radius:18px;background:var(--nova-card);color:var(--nova-text);box-shadow:var(--nova-shadow)}.chat-call-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}.chat-call-panel-head #callStatus{font-size:12px;color:var(--nova-muted)}#chatCallPanel .nova-call-video-grid{min-height:180px;max-height:42dvh;padding:8px;border-radius:14px}#chatCallPanel .nova-call-video-grid video{max-height:320px;min-height:150px}.chat-call-panel-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}.chat-call-panel-controls .nova-call-control{width:76px;height:54px!important}@media(max-width:480px){.chat-call-panel{padding:9px}.chat-call-panel-head{align-items:flex-start;flex-direction:column}.chat-call-panel-controls{gap:7px}}</style></head>
+<style id="dany-chat-call-styles">.chat-call-panel{margin:12px 0;padding:12px;border:1px solid var(--dany-border);border-radius:18px;background:var(--dany-card);color:var(--dany-text);box-shadow:var(--dany-shadow)}.chat-call-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}.chat-call-panel-head #callStatus{font-size:12px;color:var(--dany-muted)}#chatCallPanel .dany-call-video-grid{min-height:180px;max-height:42dvh;padding:8px;border-radius:14px}#chatCallPanel .dany-call-video-grid video{max-height:320px;min-height:150px}.chat-call-panel-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}.chat-call-panel-controls .dany-call-control{width:76px;height:54px!important}@media(max-width:480px){.chat-call-panel{padding:9px}.chat-call-panel-head{align-items:flex-start;flex-direction:column}.chat-call-panel-controls{gap:7px}}</style><style id="dany-whatsapp-shell">
+:root{color-scheme:light;--dany-green:#20b66a;--dany-green-soft:#e1f7e8;--dany-page:#fff;--dany-ink:#111b21;--dany-muted:#667781;--dany-line:#e9edef}
+html,body{background:var(--dany-page)!important;color:var(--dany-ink)!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+.dany-brand-header{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:#fff;border-bottom:1px solid var(--dany-line);backdrop-filter:none}
+.dany-title{margin:0!important;color:var(--dany-green)!important;font-size:25px!important;font-weight:800!important}
+.dany-header-actions{display:flex;align-items:center;gap:8px}
+.dany-header-actions button{width:42px;height:42px;min-height:42px!important;padding:8px!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--dany-ink)!important;box-shadow:none!important}
+.dany-header-actions svg,.dany-tab-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dany-header-menu{position:absolute;top:58px;inset-inline-end:14px;z-index:80;min-width:210px;padding:8px;background:#fff;border:1px solid var(--dany-line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+.dany-header-menu button{display:block;width:100%;text-align:start!important;min-height:44px!important;padding:10px 13px!important;border:0!important;border-radius:9px!important;background:#fff!important;color:var(--dany-ink)!important;box-shadow:none!important;font-weight:500!important}
+#app{width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0 0 12px!important}
+#app>div>section,#app section{background:#fff!important;border:0!important;border-bottom:1px solid var(--dany-line)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#app h2,#app h3,#app h4{color:var(--dany-ink)!important}
+#app .muted,.muted{color:var(--dany-muted)!important}
+#danyStoryRail{margin:0!important;padding:14px 16px!important;background:#fff!important;border:0!important;border-bottom:1px solid var(--dany-line)!important;border-radius:0!important;box-shadow:none!important}
+.dany-story-heading{margin-bottom:10px}
+.dany-story-heading strong{font-size:17px}
+.dany-story-ring{border:2px solid var(--dany-green)!important}
+.dany-bottom-nav{position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid var(--dany-line);box-shadow:0 -4px 18px rgba(0,0,0,.04)}
+.dany-bottom-nav button{display:flex;min-width:0;min-height:62px!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px!important;border:0!important;border-radius:18px!important;background:transparent!important;color:#3b4a54!important;box-shadow:none!important;font-size:12px!important;font-weight:650!important}
+.dany-bottom-nav button[aria-current="page"]{background:var(--dany-green-soft)!important;color:#087443!important}
+.dany-tab-icon{display:grid;place-items:center;width:46px;height:30px;border-radius:18px}
+.dany-bottom-nav button[aria-current="page"] .dany-tab-icon{background:#d4f5df}
+.dany-bottom-nav button span:last-child{line-height:1.25}
+.dany-page-head{padding:20px 18px 12px}
+.dany-page-head h2{margin:0;font-size:25px!important;font-weight:650!important}
+.dany-call-contact{display:flex;align-items:center;gap:12px;width:100%;padding:13px 17px!important;border:0!important;border-bottom:1px solid var(--dany-line)!important;border-radius:0!important;background:#fff!important;color:var(--dany-ink)!important;box-shadow:none!important;text-align:start}
+.dany-call-contact .dany-contact-avatar{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#d9f3e5;color:#087443;font-weight:800}
+.dany-call-contact .dany-contact-copy{flex:1;min-width:0}
+.dany-call-contact small{display:block;color:var(--dany-muted);font-size:13px;font-weight:400}
+.dany-call-contact .dany-call-action{display:flex;gap:8px}
+.dany-call-contact .dany-call-action button{width:40px;min-height:40px!important;padding:7px!important;border-radius:50%!important;background:#f3f6f7!important;color:#087443!important;box-shadow:none!important}
+.dany-coming-soon{margin:18px;padding:28px 20px!important;text-align:center;border:1px solid var(--dany-line)!important;border-radius:16px!important;background:#fff!important}
+#messages{padding-bottom:12px}
+#inboxPanel{padding:0!important}
+#inboxPanel>h3{padding:18px 17px 5px;margin:0!important;font-size:24px!important}
+#inboxPanel>button{margin:0 16px 12px}
+#inboxList .inbox-contact{display:flex;align-items:center;width:100%;min-height:76px;padding:12px 16px!important;border:0!important;border-bottom:1px solid var(--dany-line)!important;border-radius:0!important;background:#fff!important;color:var(--dany-ink)!important;box-shadow:none!important;text-align:start}
+#chatPanel{padding:12px!important}
+#chatPanel .chat-call-actions{display:flex;gap:8px;flex-wrap:wrap}
+#chatPanel .chat-call-actions button{background:var(--dany-green)!important;color:#fff!important}
+#chatPanel .chat-call-panel{background:#f7f9fa!important;border-color:var(--dany-line)!important}
+#chatPanel .chat-composer{background:#fff!important}
+@media(min-width:760px){.dany-bottom-nav{left:50%;right:auto;width:min(100%,760px);transform:translateX(-50%);border-left:1px solid var(--dany-line);border-right:1px solid var(--dany-line)}}
+</style></head>
 <body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
  <div id="pwa-ios-guide">برای نصب در آیفون: دکمه <b>Share</b> را بزنید، سپس <b>Add to Home Screen</b> را انتخاب کنید.</div>
-</div><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div id="danyDigitalClock" class="dany-digital-clock" aria-label="Digital clock" dir="ltr">--:--</div></header>
+</div><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div class="dany-header-actions"><button type="button" onclick="page('search')" aria-label="جستجو" title="جستجو"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button type="button" onclick="page('profile')" aria-label="پروفایل" title="پروفایل"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button><button type="button" onclick="toggleDanyHeaderMenu()" aria-label="منو" title="منو"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div><div id="danyHeaderMenu" class="dany-header-menu hidden"><button type="button" onclick="closeDanyHeaderMenu();page('profile')">پروفایل</button><button type="button" onclick="closeDanyHeaderMenu();page('notifications')">اعلان‌ها</button><button type="button" onclick="closeDanyHeaderMenu();page('generalSettings')">تنظیمات</button><button type="button" onclick="closeDanyHeaderMenu();page('security')">امنیت و حریم خصوصی</button></div></header><div id="danyDigitalClock" class="hidden" aria-hidden="true">--:--</div>
 <section id="danyStoryRail" class="dany-story-rail hidden" aria-label="استوری کاربران">
  <div class="dany-story-heading"><strong>استوری‌ها</strong><span>نمایش تا ۲۴ ساعت</span></div>
  <div id="danyStoryItems" class="dany-story-items"><div class="dany-story-loading">در حال دریافت استوری‌ها…</div></div>
@@ -665,12 +710,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--dani-secondary);out
 <button id="marketPublishBtn" type="button" onclick="createMarketProduct()">انتشار معرفی محصول</button><p id="marketMsg" class="muted" aria-live="polite"></p><p class="trade-note">این صفحه فقط برای معرفی و مشاهدهٔ محصولات است؛ پرداخت، کیف پول، کمیسیون و خرید آنلاین در آن فعال نیست.</p></section>
 <section class="trade-catalog"><div class="trade-section-title"><div><span class="trade-eyebrow">GLOBAL CATALOG</span><h3>محصولات معرفی‌شده</h3></div><span class="trade-tag">فهرست عمومی</span></div><input id="marketSearch" type="search" placeholder="جستجوی محصول یا مقصد…" oninput="filterTradeProducts()"><div id="marketProducts" class="trade-products">در حال دریافت محصولات…</div></section>
 </div>
-<div id="notifications" class="hidden"><section class="activity-center-head"><div><span class="activity-kicker">DANY SOCIAL</span><h2>مرکز اعلان‌ها</h2><p>تازه‌ترین واکنش‌ها و فعالیت‌های حساب شما</p></div><button type="button" class="activity-refresh" onclick="loadNotifications()">به‌روزرسانی</button></section><div id="alerts" aria-live="polite"></div></div><div id="messages" class="hidden">
+<div id="notifications" class="hidden"><section class="activity-center-head"><div><span class="activity-kicker">DANY SOCIAL</span><h2>مرکز اعلان‌ها</h2><p>تازه‌ترین واکنش‌ها و فعالیت‌های حساب شما</p></div><button type="button" class="activity-refresh" onclick="loadNotifications()">به‌روزرسانی</button></section><div id="alerts" aria-live="polite"></div></div><div id="updates" class="hidden"><div class="dany-page-head"><h2>به‌روزرسانی‌ها</h2><p class="muted">استوری‌های تازهٔ دوستان</p></div><section><h3>استوری من و دوستان</h3><p class="muted">برای افزودن استوری، دکمهٔ + را لمس کنید.</p></section></div>
+<div id="communities" class="hidden"><div class="dany-page-head"><h2>جوامع</h2><p class="muted">گروه‌ها و فضاهای مشترک</p></div><section class="dany-coming-soon"><h3>جوامع هنوز فعال نشده‌اند</h3><p class="muted">در پایگاه دادهٔ فعلی، جدول و سرویس مدیریت جوامع وجود ندارد. این بخش تا پیاده‌سازی واقعی گروه‌ها، به‌صورت نمایشی فعال نمی‌شود.</p></section></div>
+<div id="calls" class="hidden"><div class="dany-page-head"><h2>تماس‌ها</h2><p class="muted">تماس صوتی و تصویری از گفتگوهای خصوصی</p></div><div id="danyCallsList" aria-live="polite">در حال دریافت گفتگوها…</div></div>
+<div id="messages" class="hidden">
 <section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
 <section id="chatPanel" class="hidden">
 <button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
 <div class="chat-call-actions"><button type="button" onclick="startCall('audio')">☎ تماس صوتی</button><button type="button" onclick="startCall('video')">▣ تماس تصویری</button></div>
-<div id="chatCallPanel" class="chat-call-panel hidden" aria-live="polite"><div class="chat-call-panel-head"><strong>تماس Dany Social</strong><span id="callStatus" role="status">در حال آماده‌سازی…</span></div><div id="callVideoGrid" class="nova-call-video-grid"><div class="nova-call-placeholder"><div class="nova-call-avatar">DS</div><h2>تماس در حال اتصال</h2></div></div><div class="chat-call-panel-controls"><button type="button" class="nova-call-control" id="callMicToggle" onclick="toggleCallMicrophone()" disabled><span>🎙️</span><small>میکروفون</small></button><button type="button" class="nova-call-control" id="callCameraToggle" onclick="toggleCallCamera()" disabled><span>📹</span><small>دوربین</small></button><button type="button" class="nova-call-end" id="callHangup" onclick="hangupCall()">پایان تماس</button></div></div>
+<div id="chatCallPanel" class="chat-call-panel hidden" aria-live="polite"><div class="chat-call-panel-head"><strong>تماس Dany Social</strong><span id="callStatus" role="status">در حال آماده‌سازی…</span></div><div id="callVideoGrid" class="dany-call-video-grid"><div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>تماس در حال اتصال</h2></div></div><div class="chat-call-panel-controls"><button type="button" class="dany-call-control" id="callMicToggle" onclick="toggleCallMicrophone()" disabled><span>🎙️</span><small>میکروفون</small></button><button type="button" class="dany-call-control" id="callCameraToggle" onclick="toggleCallCamera()" disabled><span>📹</span><small>دوربین</small></button><button type="button" class="dany-call-end" id="callHangup" onclick="hangupCall()">پایان تماس</button></div></div>
 <div id="chatMessages" class="chat-message-list" aria-live="polite"></div>
 <div class="chat-composer">
 <textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea>
@@ -683,7 +731,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--dani-secondary);out
 <p id="chatAttachmentPreview" class="muted chat-attachment-preview">حداکثر اندازه فایل: ۲۰ مگابایت</p>
 <button id="sendMessageBtn" onclick="sendMessage()">ارسال پیام</button>
 <p id="messageStatus" class="muted"></p>
-</div></section></div></main>
+</div></section><nav class="dany-bottom-nav" aria-label="پیمایش اصلی"><button type="button" data-page="messages" onclick="page('messages')"><span class="dany-tab-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v13H9l-5 3V5Z"/><path d="M8 9h8M8 13h5"/></svg></span><span>گفتگوها</span></button><button type="button" data-page="updates" onclick="page('updates')"><span class="dany-tab-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M19 5h.01"/></svg></span><span>به‌روزرسانی</span></button><button type="button" data-page="communities" onclick="page('communities')"><span class="dany-tab-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 15a5 5 0 0 1 6 5"/></svg></span><span>جوامع</span></button><button type="button" data-page="calls" onclick="page('calls')"><span class="dany-tab-icon"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A16 16 0 0 1 3 5c0-1 1-2 2-2Z"/></svg></span><span>تماس‌ها</span></button></nav></div></main>
 <script>
 const DANY_SUPABASE_URL="https://clnnvujgthwuprbisrpn.supabase.co";
 const DANY_SUPABASE_PUBLISHABLE_KEY="sb_publishable_5xQTeGh_Yk4RssVL0TXhKw_gf5v9eqW";
@@ -726,7 +774,11 @@ document.addEventListener("click",event=>{const shell=document.querySelector(".n
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAppMenu();});
 function navPage(p){closeAppMenu();page(p)}
 let danyCurrentPage="home";
-function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCurrentPage){history.pushState({danyPage:p},"",location.pathname+location.search);}danyCurrentPage=p;const storyRail=$("danyStoryRail");if(storyRail)storyRail.classList.toggle("hidden",p!=="home"||!user);if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","poetryHafez","poetryRumi","myLibrary","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","admin","miniApps","marketplace","exchangeRates","exchangeMarket"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="poetryHafez")loadPoetry("حافظ","hafezPoems");if(p==="poetryRumi")loadPoetry("مولانا","rumiPoems");if(p==="myLibrary")loadLibraryEntries();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
+function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCurrentPage){history.pushState({danyPage:p},"",location.pathname+location.search);}danyCurrentPage=p;document.querySelectorAll(".dany-bottom-nav [data-page]").forEach(b=>{if(b.dataset.page===p||((p==="home"||p==="messages")&&b.dataset.page==="messages"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});closeDanyHeaderMenu();const storyRail=$("danyStoryRail");if(storyRail)storyRail.classList.toggle("hidden",!["home","updates"].includes(p)||!user);if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","poetryHafez","poetryRumi","myLibrary","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","admin","miniApps","marketplace","exchangeRates","exchangeMarket","updates","communities","calls"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="calls")loadCallsPage();if(p==="poetryHafez")loadPoetry("حافظ","hafezPoems");if(p==="poetryRumi")loadPoetry("مولانا","rumiPoems");if(p==="myLibrary")loadLibraryEntries();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
+function toggleDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.toggle("hidden");}
+function closeDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.add("hidden");}
+async function startCallFromList(conversationId,peerId,mode){try{const r=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error("پروفایل مخاطب پیدا نشد.");page("messages");await openChat(conversationId,r.data);await startCall(mode);}catch(e){alert("تماس آغاز نشد: "+(e?.message||String(e)));}}
+async function loadCallsPage(){const box=$("danyCallsList");if(!box||!user)return;box.textContent="در حال دریافت گفتگوها…";try{const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false}).limit(80);if(r.error)throw r.error;const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};if(ps.error)throw ps.error;box.innerHTML=rows.map(conv=>{const peer=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===peer);const name=p?.display_name||p?.username||"کاربر";return '<div class="dany-call-contact"><span class="dany-contact-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span><span class="dany-contact-copy"><b>'+esc(name)+'</b><small>گفتگوی خصوصی</small></span><span class="dany-call-action"><button type="button" aria-label="تماس صوتی" title="تماس صوتی" onclick="startCallFromList(\''+esc(conv.id)+'\',\''+esc(peer)+'\',\'audio\')">☎</button><button type="button" aria-label="تماس تصویری" title="تماس تصویری" onclick="startCallFromList(\''+esc(conv.id)+'\',\''+esc(peer)+'\',\'video\')">▣</button></span></div>';}).join("")||'<div class="dany-coming-soon">هنوز گفتگوی خصوصی ندارید. ابتدا از بخش گفتگوها با یک کاربر گفتگو را آغاز کنید.</div>';}catch(e){box.textContent="دریافت فهرست تماس‌ها ناموفق بود: "+(e?.message||String(e));}}
 window.addEventListener("popstate",event=>{if(document.getElementById("danyStoryViewer")){window.closeDanyStoryViewer?.(true);return;}if(activeChatId){showInbox();return;}const target=event.state?.danyPage||"home";page(target,{fromPop:true});if(target==="home")history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);});
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function closePrivacyPolicy(){const p=$("privacyPolicy");if(p)p.classList.add("hidden");if(user){visible(true);page("home")}else{visible(false);$("auth").classList.remove("hidden")}}
@@ -1140,7 +1192,7 @@ async function joinCall(mode,conversationId=activeChatId){
  if(activeCallRoom)return;
  if(!conversationId)throw Error("مخاطب تماس انتخاب نشده است.");
  $("chatCallPanel").classList.remove("hidden");
- $("callVideoGrid").innerHTML='<div class="nova-call-placeholder"><div class="nova-call-avatar">DS</div><h2>در حال اتصال تماس…</h2></div>';
+ $("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال اتصال تماس…</h2></div>';
  say("callStatus","در حال آماده‌سازی تماس…");
  const result=await db.functions.invoke("livekit-token",{body:{conversation_id:conversationId}});
  if(result.error){
@@ -1162,9 +1214,9 @@ async function joinCall(mode,conversationId=activeChatId){
  };
  room.on(RoomEvent.ParticipantConnected,updateCallStatus);
  room.on(RoomEvent.ParticipantDisconnected,updateCallStatus);
- room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const placeholder=$("callVideoGrid").querySelector(".nova-call-placeholder");if(placeholder)placeholder.remove();const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
+ room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const placeholder=$("callVideoGrid").querySelector(".dany-call-placeholder");if(placeholder)placeholder.remove();const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
  room.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
- room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;$("callVideoGrid").innerHTML='<div class="nova-call-placeholder"><div class="nova-call-avatar">DS</div><h2>تماس پایان یافت</h2><p>برای تماس بعدی، مخاطب را انتخاب کنید.</p></div>';$("novaCallMode").textContent="در انتظار تماس";say("callStatus","آماده برقراری تماس");syncCallControls();});
+ room.on(RoomEvent.Disconnected,()=>{activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;$("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>تماس پایان یافت</h2><p>برای تماس بعدی، مخاطب را انتخاب کنید.</p></div>';$("danyCallMode").textContent="در انتظار تماس";say("callStatus","آماده برقراری تماس");syncCallControls();});
  try{await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);danyCallMicEnabled=true;
  if(mode==="video"){
   await room.localParticipant.setCameraEnabled(true);danyCallCameraEnabled=true;
