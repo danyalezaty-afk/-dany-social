@@ -662,7 +662,7 @@ const DANY_AUTH_OPTIONS={flowType:"pkce",persistSession:true,autoRefreshToken:tr
 const db=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY,{auth:{...DANY_AUTH_OPTIONS,storageKey:"dany-social-auth-v1"}});
 const exchangeDb=window.supabase.createClient(DANY_SUPABASE_URL,DANY_SUPABASE_PUBLISHABLE_KEY,{auth:{...DANY_AUTH_OPTIONS,storageKey:"dany-exchange-auth-v1"}});
 let exchangeUser=null,exchangeTraderAccount=null;
-const $=id=>document.getElementById(id);let user=null,profile=null;
+const $=id=>document.getElementById(id);var user=null;let profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,t,cls="")=>{const e=$(id);e.textContent=t||"";e.className=cls};
 function ensureAdminPanel(){
@@ -2262,7 +2262,7 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
 
 
 
-\n
+
 
 
 
