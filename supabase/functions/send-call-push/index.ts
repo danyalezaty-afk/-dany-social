@@ -44,7 +44,19 @@ Deno.serve(async (req: Request) => {
     if (!tokenRes.ok) throw new Error("Unable to load recipient devices");
     const devices = await tokenRes.json();
     if (!devices.length) return reply({ sent: 0, message: "Recipient has no registered push devices" });
-    const account = JSON.parse(serviceJson);
+    let account: { project_id?: string; client_email?: string; private_key?: string };
+    try {
+      account = JSON.parse(serviceJson);
+    } catch {
+      console.error("FCM_SERVICE_ACCOUNT_JSON is not raw JSON; expected Firebase service-account JSON, not JavaScript source or google-services.json.");
+      return reply({
+        error: "FCM server configuration is invalid. Set FCM_SERVICE_ACCOUNT_JSON to the raw Firebase Admin service-account JSON file contents.",
+        code: "FCM_SERVICE_ACCOUNT_JSON_INVALID",
+      }, 503);
+    }
+    if (!account.project_id || !account.client_email || !account.private_key) {
+      return reply({ error: "Firebase service-account JSON is missing project_id, client_email, or private_key", code: "FCM_SERVICE_ACCOUNT_FIELDS_MISSING" }, 503);
+    }
     if (account.project_id !== "dany-social-eeedd") return reply({ error: "Firebase service account project does not match this app" }, 400);
     const key = await importPKCS8(account.private_key, "RS256");
     const now = Math.floor(Date.now() / 1000);
