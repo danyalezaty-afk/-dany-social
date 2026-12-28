@@ -57,12 +57,29 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Conversation participants are invalid" }, 400);
     }
 
-    const livekitUrl = Deno.env.get("LIVEKIT_URL");
+    const configuredLivekitUrl = Deno.env.get("LIVEKIT_URL")?.trim();
     const livekitKey = Deno.env.get("LIVEKIT_API_KEY");
     const livekitSecret = Deno.env.get("LIVEKIT_API_SECRET");
-    if (!livekitUrl || !livekitKey || !livekitSecret) {
+    if (!configuredLivekitUrl || !livekitKey || !livekitSecret) {
       console.error("LiveKit server secrets are missing");
       return reply({ error: "LiveKit secrets are not configured" }, 503);
+    }
+
+    // LiveKit clients require a WebSocket URL; normalize dashboard https/http values.
+    let livekitEndpoint: URL;
+    try {
+      livekitEndpoint = new URL(configuredLivekitUrl);
+      if (livekitEndpoint.protocol === "https:") livekitEndpoint.protocol = "wss:";
+      if (livekitEndpoint.protocol === "http:") livekitEndpoint.protocol = "ws:";
+      if (livekitEndpoint.protocol !== "wss:" && livekitEndpoint.protocol !== "ws:") {
+        return reply({ error: "LIVEKIT_URL must use wss:// or ws:// (https:// and http:// are normalized automatically)" }, 503);
+      }
+      if (livekitEndpoint.username || livekitEndpoint.password) {
+        return reply({ error: "LIVEKIT_URL must not contain embedded credentials" }, 503);
+      }
+      livekitEndpoint.hash = "";
+    } catch {
+      return reply({ error: "LIVEKIT_URL is not a valid URL" }, 503);
     }
 
     const token = new AccessToken(livekitKey, livekitSecret, {
@@ -76,7 +93,7 @@ Deno.serve(async (req: Request) => {
       canSubscribe: true,
       canPublishData: true,
     });
-    return reply({ token: await token.toJwt(), url: livekitUrl, room: conversationId });
+    return reply({ token: await token.toJwt(), url: livekitEndpoint.toString().replace(/\/$/, ""), room: conversationId });
   } catch (error) {
     console.error("livekit-token error", error instanceof Error ? error.stack : String(error));
     return reply({ error: "Unable to create call token" }, 500);
