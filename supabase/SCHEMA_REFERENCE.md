@@ -98,3 +98,13 @@
 - RLS is enabled on all listed public tables.
 - Active Edge Functions include `livekit-token`, `send-call-push`, `refresh-exchange-rates`, and `admin-user-control`.
 - Refresh this snapshot from the live project after future schema changes.
+
+## Remaining Supabase security-advisor warnings (2026-12-28)
+
+The live Supabase advisor reported no critical findings. It did report these warnings:
+
+- **Auth settings:** leaked-password protection is disabled, and email OTP expiry is longer than the recommended one-hour limit. These are Auth configuration settings, not database migrations. They were not changed automatically because the available Supabase connection does not expose Auth configuration updates. In the Supabase Dashboard, open **Authentication → Settings → Security**, enable leaked-password protection, and set email OTP expiry to 3600 seconds or less.
+- **SECURITY DEFINER RPCs:** nine exposed functions trigger a generic advisor warning. The reviewed admin functions contain explicit administrator checks; the application also depends on authenticated eligibility-checked RPCs. Do not blanket-revoke EXECUTE without reviewing each caller and role, or existing admin/review workflows may break.
+- **Multiple permissive policies:** the advisor reports policy overlaps on several exchange/marketplace tables, mini-app review, posts deletion, and reports. Some are intentional combinations of owner/admin or reviewer access. They should be consolidated only with role-by-role regression tests.
+
+These are transparent remaining review items, not claims that the dashboard settings have already been changed.
