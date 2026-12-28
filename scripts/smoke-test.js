@@ -13,6 +13,7 @@ const required = [
  "async function saveProfile","async function loadNotifications","async function startVoice",
  "async function sendVoice","audio_url","async function loadChat","messages-media",
  "async function joinCall","async function startCall","initializeCallListeners","subscribeCallChannel",
+ "id=\\"danyIncomingCall\\"","async function showIncomingCall","async function acceptIncomingCall","async function declineIncomingCall","function startDanyTone","pushNotificationReceived","element.play?.()","el.playsInline=true",
  "livekit-token","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
  "class=\"dany-bottom-nav\"","id=\"updates\"","id=\"communities\"","id=\"calls\"","async function loadCallsPage","async function startCallFromList",
@@ -21,6 +22,12 @@ const required = [
 ];
 for (const marker of required) if (!html.includes(marker)) throw new Error("Missing app feature marker: " + marker);
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html)) throw new Error("Server-only Supabase credential found in browser code.");
+if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() cannot be used for incoming calls.");
+if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
+if (!html.includes('function startDanyTone') || !html.includes('AudioContext')) throw new Error("Incoming/outgoing call ringtone is missing.");
+if (!html.includes('pushNotificationReceived')) throw new Error("Foreground incoming call push handler is missing.");
+if (!html.includes('element.autoplay=true') || !html.includes('el.playsInline=true')) throw new Error("LiveKit audio/video autoplay and local preview handling is missing.");
+
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
 const profileStart = html.indexOf('<div id="profile"');
