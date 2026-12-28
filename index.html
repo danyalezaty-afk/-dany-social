@@ -405,7 +405,20 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 #chatPanel .chat-call-panel{background:#f7f9fa!important;border-color:var(--dany-line)!important}
 #chatPanel .chat-composer{background:#fff!important}
 @media(min-width:760px){.dany-bottom-nav{left:50%;right:auto;width:min(100%,760px);transform:translateX(-50%);border-left:1px solid var(--dany-line);border-right:1px solid var(--dany-line)}}
-</style></head>
+</style>
+<style id="dany-real-call-ui">
+#danyIncomingCall{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:22px;background:rgba(2,6,23,.82);backdrop-filter:blur(12px)}
+#danyIncomingCall.hidden{display:none!important}
+.dany-incoming-card{width:min(100%,390px);padding:28px 22px;border:1px solid rgba(255,255,255,.15);border-radius:28px;background:linear-gradient(145deg,#172554,#0f172a 65%);color:#fff;text-align:center;box-shadow:0 24px 80px #0009}
+.dany-incoming-avatar{width:92px;height:92px;margin:10px auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#10b981,#06b6d4);font-size:36px;font-weight:900;border:4px solid #ffffff30}
+.dany-incoming-actions{display:flex;justify-content:center;gap:22px;margin-top:26px}
+.dany-incoming-actions button{width:76px;height:76px;border:0;border-radius:50%;font-size:27px;color:#fff}
+#danyAcceptCall{background:#16a34a!important}#danyRejectCall{background:#dc2626!important}
+#callVideoGrid video{width:100%;max-height:62dvh;object-fit:cover;border-radius:16px;background:#020617}
+#callVideoGrid audio{display:none}
+@media(max-width:640px){#calls .dany-call-layout{grid-template-columns:1fr}.dany-call-video-grid{min-height:260px}.dany-incoming-card{padding:24px 18px}}
+</style>
+</head>
 <body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
  <div id="pwa-ios-guide">برای نصب در آیفون: دکمه <b>Share</b> را بزنید، سپس <b>Add to Home Screen</b> را انتخاب کنید.</div>
@@ -719,6 +732,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 <button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
 <div class="chat-call-actions"><button type="button" onclick="startCall('audio')">☎ تماس صوتی</button><button type="button" onclick="startCall('video')">▣ تماس تصویری</button></div>
 <div id="chatCallPanel" class="chat-call-panel hidden" aria-live="polite"><div class="chat-call-panel-head"><strong>تماس Dany Social</strong><span id="callStatus" role="status">در حال آماده‌سازی…</span></div><div id="callVideoGrid" class="dany-call-video-grid"><div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>تماس در حال اتصال</h2></div></div><div class="chat-call-panel-controls"><button type="button" class="dany-call-control" id="callMicToggle" onclick="toggleCallMicrophone()" disabled><span>🎙️</span><small>میکروفون</small></button><button type="button" class="dany-call-control" id="callCameraToggle" onclick="toggleCallCamera()" disabled><span>📹</span><small>دوربین</small></button><button type="button" class="dany-call-end" id="callHangup" onclick="hangupCall()">پایان تماس</button></div></div>
+<div id="danyIncomingCall" class="hidden" role="dialog" aria-modal="true" aria-labelledby="danyIncomingTitle">
+ <div class="dany-incoming-card"><div class="dany-call-logo" style="margin:auto">DS</div><p id="danyIncomingMode">تماس ورودی</p><div class="dany-incoming-avatar" id="danyIncomingAvatar">DS</div><h2 id="danyIncomingTitle">تماس ورودی Dany Social</h2><p id="danyIncomingName">کاربر Dany Social</p><p id="danyIncomingStatus">در حال زنگ خوردن…</p><div class="dany-incoming-actions"><button id="danyRejectCall" type="button" onclick="declineIncomingCall()" aria-label="رد تماس">✕</button><button id="danyAcceptCall" type="button" onclick="acceptIncomingCall()" aria-label="پاسخ تماس">☎</button></div></div>
+</div>
 <div id="chatMessages" class="chat-message-list" aria-live="polite"></div>
 <div class="chat-composer">
 <textarea id="messageText" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea>
@@ -806,21 +822,20 @@ async function registerDanyPush(){
   await PushNotifications.addListener("registrationError",error=>{
    console.error("FCM registration failed",error);
   });
-  await PushNotifications.addListener("pushNotificationActionPerformed",async action=>{
-   const data=action.notification?.data||{};
+  const handleIncomingPush=async notification=>{
+   const data=notification?.data||{};
    if(data.type!=="incoming_call"||!data.conversation_id||!user?.id)return;
    const conversationId=data.conversation_id;
    const conversation=await db.from("conversations").select("id,user_one,user_two").eq("id",conversationId).maybeSingle();
    if(conversation.error||!conversation.data)return;
    const peerId=conversation.data.user_one===user.id?conversation.data.user_two:conversation.data.user_one;
-   const peer=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();
-   page("messages");
-   await openChat(conversationId,peer.data);
-   activeCallConversationId=conversationId;
-   callSignalChannel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
+   await prepareCallRealtimeAuth();
+   const channel=callSignalChannels[conversationId]||subscribeCallChannel(conversationId);
    await callSignalReady[conversationId];
-   await joinCall(data.mode==="video"?"video":"audio",conversationId);
-  });
+   await showIncomingCall(conversationId,data.mode==="video"?"video":"audio",peerId,channel);
+  };
+  await PushNotifications.addListener("pushNotificationReceived",async notification=>handleIncomingPush(notification));
+  await PushNotifications.addListener("pushNotificationActionPerformed",async action=>handleIncomingPush(action.notification));
   await PushNotifications.createChannel({id:"dany_calls",name:"تماس‌های Dany Social",description:"اعلان تماس ورودی",importance:5,visibility:1,sound:"default",vibration:true});
   await PushNotifications.register();
  }catch(error){
@@ -1104,6 +1119,68 @@ async function openChat(id,p){
  try{await prepareCallRealtimeAuth();callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);}catch(e){say("messageStatus","کانال تماس آماده نشد: "+(e?.message||String(e)),"error");}
 }
 
+let danyPendingIncomingCall=null,danyRingContext=null,danyRingTimer=null,danyRingOscillators=[];
+function stopDanyTone(){
+ if(danyRingTimer){clearInterval(danyRingTimer);danyRingTimer=null;}
+ for(const oscillator of danyRingOscillators){try{oscillator.stop();}catch{}}
+ danyRingOscillators=[];
+}
+function playDanyBeep(pattern="incoming"){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  if(!danyRingContext)danyRingContext=new AudioCtx();
+  if(danyRingContext.state==="suspended")danyRingContext.resume().catch(()=>{});
+  const ctx=danyRingContext;
+  const tones=pattern==="incoming"?[660,880]:[440,554];
+  tones.forEach((hz,index)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.035);
+   gain.gain.setValueAtTime(.12,ctx.currentTime+.22);
+   gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.42);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+index*.08);osc.stop(ctx.currentTime+.48+index*.08);
+   danyRingOscillators.push(osc);osc.onended=()=>{danyRingOscillators=danyRingOscillators.filter(x=>x!==osc);};
+  });
+ }catch(error){console.warn("Call tone unavailable",error);}
+}
+function startDanyTone(pattern="incoming"){
+ stopDanyTone();playDanyBeep(pattern);
+ danyRingTimer=setInterval(()=>playDanyBeep(pattern),pattern==="incoming"?1800:3000);
+}
+function stopDanyRingtone(){stopDanyTone();}
+async function showIncomingCall(conversationId,mode,from,channel){
+ if(!user||!conversationId||!from||from===user.id)return;
+ if(activeCallRoom){await channel.send({type:"broadcast",event:"busy",payload:{from:user.id}});return;}
+ if(danyPendingIncomingCall?.conversationId===conversationId)return;
+ if(danyPendingIncomingCall){await channel.send({type:"broadcast",event:"busy",payload:{from:user.id}});return;}
+ const p=await db.from("profiles").select("id,username,display_name,avatar_url").eq("id",from).maybeSingle();
+ if(p.error)console.warn("Incoming caller profile unavailable",p.error);
+ danyPendingIncomingCall={conversationId,mode:mode==="video"?"video":"audio",from,channel,peer:p.data||null,receivedAt:Date.now()};
+ activeCallConversationId=conversationId;callSignalChannel=channel;
+ $("danyIncomingMode").textContent=danyPendingIncomingCall.mode==="video"?"تماس تصویری ورودی":"تماس صوتی ورودی";
+ $("danyIncomingTitle").textContent="تماس ورودی Dany Social";
+ $("danyIncomingName").textContent=p.data?.display_name||p.data?.username||"کاربر Dany Social";
+ $("danyIncomingAvatar").textContent=(p.data?.display_name||p.data?.username||"DS").slice(0,2).toUpperCase();
+ $("danyIncomingCall").classList.remove("hidden");
+ startDanyTone("incoming");
+ danyPendingIncomingCall.timeout=setTimeout(()=>declineIncomingCall(true),45000);
+}
+async function acceptIncomingCall(){
+ const pending=danyPendingIncomingCall;if(!pending)return;
+ stopDanyRingtone();clearTimeout(pending.timeout);$("danyIncomingCall").classList.add("hidden");danyPendingIncomingCall=null;
+ try{
+  const peer=pending.peer||{id:pending.from,display_name:"گفتگو"};
+  page("messages");await openChat(pending.conversationId,peer);
+  activeCallConversationId=pending.conversationId;callSignalChannel=callSignalChannels[pending.conversationId]||pending.channel;
+  await joinCall(pending.mode,pending.conversationId);
+ }catch(error){say("messageStatus","پاسخ به تماس ناموفق بود: "+(error?.message||String(error)),"error");}
+}
+async function declineIncomingCall(missed=false){
+ const pending=danyPendingIncomingCall;if(!pending)return;
+ stopDanyRingtone();clearTimeout(pending.timeout);$("danyIncomingCall").classList.add("hidden");danyPendingIncomingCall=null;
+ try{await pending.channel.send({type:"broadcast",event:"decline",payload:{from:user?.id,missed}});}catch(error){console.warn("Decline signal failed",error);}
+}
+
 async function prepareCallRealtimeAuth(){const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;const token=sessionResult.data?.session?.access_token;if(!token)throw Error("نشست ورود معتبر نیست؛ دوباره وارد شوید.");await db.realtime.setAuth(token);}
 async function initializeCallListeners(){await prepareCallRealtimeAuth();const r=await db.from("conversations").select("id").or("user_one.eq."+user.id+",user_two.eq."+user.id);if(r.error)throw r.error;for(const conv of (r.data||[]))if(!callSignalChannels[conv.id])subscribeCallChannel(conv.id);}
 function subscribeCallChannel(conversationId){
@@ -1128,20 +1205,7 @@ function subscribeCallChannel(conversationId){
    }
    activeCallConversationId=conversationId;callSignalChannel=channel;
    const mode=payload?.mode==="video"?"video":"audio";
-   const answer=confirm("تماس "+(mode==="video"?"تصویری":"صوتی")+" ورودی است. پاسخ می‌دهید؟");
-   if(answer){
-    try{
-     const conv=await db.from("conversations").select("user_one,user_two").eq("id",conversationId).maybeSingle();
-     if(conv.error||!conv.data)throw conv.error||Error("گفتگو پیدا نشد.");
-     const peerId=conv.data.user_one===user.id?conv.data.user_two:conv.data.user_one;
-     const peer=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();
-     page("messages");await openChat(conversationId,peer.data);
-     activeCallConversationId=conversationId;callSignalChannel=callSignalChannels[conversationId]||channel;
-     await joinCall(mode,conversationId);
-    }catch(e){say("messageStatus","اتصال تماس ناموفق بود: "+(e.message||String(e)),"error");}
-   }else{
-    await channel.send({type:"broadcast",event:"decline",payload:{from:user.id}});
-   }
+   await showIncomingCall(conversationId,mode,payload?.from,channel);
   }).on("broadcast",{event:"decline"},({payload})=>{
    if(payload?.from!==user.id&&activeCallConversationId===conversationId){
     say("callStatus","مخاطب تماس را رد کرد.","error");
@@ -1222,19 +1286,19 @@ async function joinCall(mode,conversationId=activeChatId){
  const updateCallStatus=()=>{
   if(activeCallRoom!==room)return;
   const remoteJoined=room.remoteParticipants.size>0;
-  if(remoteJoined)say("callStatus",mode==="video"?"تماس تصویری وصل شد.":"تماس صوتی وصل شد.","success");
-  else say("callStatus","در انتظار پیوستن مخاطب…");
+  if(remoteJoined){stopDanyRingtone();say("callStatus",mode==="video"?"تماس تصویری وصل شد.":"تماس صوتی وصل شد.","success");}
+  else{say("callStatus","در حال زنگ‌خوردن برای مخاطب؛ منتظر پاسخ…");if(!danyRingTimer)startDanyTone("outgoing");}
  };
  room.on(RoomEvent.ParticipantConnected,updateCallStatus);
  room.on(RoomEvent.ParticipantDisconnected,updateCallStatus);
- room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const placeholder=$("callVideoGrid").querySelector(".dany-call-placeholder");if(placeholder)placeholder.remove();const element=track.attach();element.dataset.participant=participant.identity;$("callVideoGrid").append(element);});
+ room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const placeholder=$("callVideoGrid").querySelector(".dany-call-placeholder");if(placeholder)placeholder.remove();const element=track.attach();element.dataset.participant=participant.identity;element.autoplay=true;if(element.tagName==="VIDEO")element.playsInline=true;if(element.tagName==="AUDIO")element.controls=false;$("callVideoGrid").append(element);const playback=element.play?.();if(playback?.catch)playback.catch(()=>say("callStatus","برای شنیدن صدای مخاطب، یک‌بار روی صفحه تماس لمس کنید.","error"));});
  room.on(RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove());});
- room.on(RoomEvent.Disconnected,()=>{if(activeCallRoom===room)activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;$("callVideoGrid").innerHTML="";$("danyCallMode").textContent="در انتظار تماس";say("callStatus","تماس پایان یافت.");syncCallControls();$("chatCallPanel")?.classList.add("hidden");});
+ room.on(RoomEvent.Disconnected,()=>{if(activeCallRoom===room)activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;stopDanyRingtone();$("callVideoGrid").innerHTML="";$("danyCallMode").textContent="در انتظار تماس";say("callStatus","تماس پایان یافت.");syncCallControls();$("chatCallPanel")?.classList.add("hidden");});
  try{await room.connect(payload.url,payload.token);await room.localParticipant.setMicrophoneEnabled(true);danyCallMicEnabled=true;
  if(mode==="video"){
   await room.localParticipant.setCameraEnabled(true);danyCallCameraEnabled=true;
   for(const publication of room.localParticipant.videoTrackPublications.values()){
-   if(publication.track){const el=publication.track.attach();el.muted=true;el.dataset.participant="شما";$("callVideoGrid").append(el);}
+   if(publication.track){const el=publication.track.attach();el.muted=true;el.autoplay=true;el.playsInline=true;el.dataset.participant="شما";$("callVideoGrid").append(el);const playback=el.play?.();if(playback?.catch)playback.catch(()=>{});}
   }
  }
  syncCallControls();updateCallStatus();
@@ -1257,6 +1321,7 @@ async function toggleCallCamera(){
  catch(e){say("callStatus","تغییر دوربین ناموفق بود: "+(e.message||String(e)),"error");}
 }
 async function hangupCall(notify=true){
+ stopDanyRingtone();if(danyPendingIncomingCall){clearTimeout(danyPendingIncomingCall.timeout);danyPendingIncomingCall=null;$("danyIncomingCall")?.classList.add("hidden");}
  if(notify&&callSignalChannel)try{await callSignalChannel.send({type:"broadcast",event:"end",payload:{from:user?.id}});}catch(error){console.warn("Call end signal failed",error);}
  const room=activeCallRoom;activeCallRoom=null;danyCallMicEnabled=false;danyCallCameraEnabled=false;
  if(room)try{await room.disconnect();}catch(error){console.warn("Call disconnect failed",error);}
