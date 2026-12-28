@@ -50,3 +50,8 @@ The smoke test checks inline JavaScript syntax, required app integrations, absen
 ## Project status
 
 Active development. Successful CI builds do not replace real-device testing of sign-in, uploads, messaging, notifications, and calls.
+
+
+## Free one-to-one audio and video calls
+
+Dany Social uses browser-native `RTCPeerConnection` for media and authenticated private Supabase Realtime broadcast channels (`call:<conversation UUID>`) for offer, answer, ICE candidate, invitation, acceptance, and hang-up signaling. The browser uses public STUN endpoints and requires HTTPS plus microphone/camera permission. No paid media provider or provider API secrets are required. STUN-only connectivity is not guaranteed on every mobile carrier or restrictive network; those networks require a TURN relay, which may have separate hosting or usage costs. Existing conversation membership and private-channel RLS policies remain in force.
