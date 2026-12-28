@@ -1157,6 +1157,14 @@ function subscribeCallChannel(conversationId){
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")finish(Error("اتصال Realtime تماس ناموفق بود: "+status+(error?.message?" — "+error.message:"")));
   });
  });
+ const ready=callSignalReady[conversationId];
+ ready.catch(async()=>{
+  if(callSignalChannels[conversationId]===channel){
+   delete callSignalChannels[conversationId];
+   delete callSignalReady[conversationId];
+   try{await db.removeChannel(channel);}catch(error){console.warn("Failed call channel cleanup",error);}
+  }
+ });
  return channel;
 }
 async function startCall(mode){
