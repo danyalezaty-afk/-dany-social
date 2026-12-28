@@ -752,7 +752,49 @@ async function login(){const btn=$("loginBtn");const email=$("email").value.trim
 async function signup(){const btn=document.querySelector('#auth button[onclick="signup()"]');const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(password.length<8)return say("authMsg","رمز باید حداقل ۸ نویسه باشد.","error");if(btn)btn.disabled=true;say("authMsg","در حال ساخت حساب…");try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else say("authMsg","حساب ساخته شد؛ برای فعال‌شدن، ایمیل تأیید را باز کنید. پوشه هرزنامه را هم بررسی کنید.","success")}catch(e){say("authMsg","ثبت‌نام ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
 async function recover(){const email=$("email").value.trim().toLowerCase();if(!validAuthEmail(email))return say("authMsg","ابتدا یک ایمیل معتبر وارد کنید.","error");const btn=document.querySelector('#auth button[onclick="recover()"]');if(btn)btn.disabled=true;say("authMsg","در حال درخواست لینک بازیابی…");try{const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;say("authMsg","اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی ارسال می‌شود. صندوق ورودی و هرزنامه را بررسی کنید.","success")}catch(e){say("authMsg","درخواست بازیابی ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
 async function saveNewPassword(){const p=$("newPassword").value,confirmation=$("confirmNewPassword").value,btn=$("saveNewPasswordBtn");if(p.length<8)return say("passwordRecoveryMsg","رمز جدید باید حداقل ۸ نویسه باشد.","error");if(p!==confirmation)return say("passwordRecoveryMsg","تکرار رمز با رمز جدید یکسان نیست.","error");btn.disabled=true;try{const r=await db.auth.updateUser({password:p});if(r.error)throw r.error;say("passwordRecoveryMsg","رمز جدید با موفقیت تغییر کرد. اکنون می‌توانید با رمز تازه وارد شوید.","success");$("passwordRecoveryBox").classList.add("hidden");$("password").value="";$("newPassword").value="";$("confirmNewPassword").value="";}catch(e){say("passwordRecoveryMsg","تغییر رمز انجام نشد: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
-async function upload(bucket,file,limit){if(file.size>limit)throw Error("حجم فایل بیش از حد مجاز است.");const types=bucket==="avatars"?{"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}:{"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"};const ext=types[file.type];if(!ext)throw Error("نوع فایل پشتیبانی نمی‌شود: "+(file.type||"نامشخص")+". برای پست از JPG، PNG، WebP، MP4 یا WebM استفاده کنید.");if(!user?.id)throw Error("نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.");let path=user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;let r=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});if(r.error)throw r.error;return db.storage.from(bucket).getPublicUrl(path).data.publicUrl}
+async function compressPostImage(file){
+ if(!file?.type?.startsWith("image/")||typeof createImageBitmap!=="function")return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  if(scale===1&&file.size<900*1024){bitmap.close?.();return file;}
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d");
+  if(!ctx){bitmap.close?.();return file;}
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+  if(!blob||blob.size>=file.size)return file;
+  const name=(file.name||"photo").replace(/\\.[^.]+$/,"")+".webp";
+  return new File([blob],name,{type:"image/webp",lastModified:Date.now()});
+ }catch(_){return file;}
+}
+async function upload(bucket,file,limit){
+ if(bucket==="posts-media")file=await compressPostImage(file);
+ if(file.size>limit)throw Error("حجم فایل پس از آماده‌سازی بیش از حد مجاز است؛ عکس کوچک‌تری انتخاب کنید.");
+ const types=bucket==="avatars"?{"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}:{"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"};
+ const ext=types[file.type];
+ if(!ext)throw Error("نوع فایل پشتیبانی نمی‌شود: "+(file.type||"نامشخص")+". برای پست از JPG، PNG، WebP، MP4 یا WebM استفاده کنید.");
+ if(!user?.id)throw Error("نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.");
+ let lastError;
+ for(let attempt=0;attempt<2;attempt++){
+  const path=user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+  try{
+   const r=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+   if(r.error)throw r.error;
+   return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  }catch(e){
+   lastError=e;
+   const networkFailure=e instanceof TypeError||/failed to fetch|network|load failed/i.test(e?.message||"");
+   if(attempt===0&&networkFailure){await new Promise(resolve=>setTimeout(resolve,900));continue;}
+   if(networkFailure)throw Error("ارتباط با فضای ذخیره‌سازی هنگام آپلود قطع شد. اتصال اینترنت را پایدار کنید و دوباره انتشار را بزنید.");
+   throw e;
+  }
+ }
+ throw lastError||Error("آپلود فایل انجام نشد.");
+}
 function media(url){if(!url)return"";const video=/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);return '<div class="dany-media-wrap">'+(video?'<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>':'<img loading="lazy" alt="رسانه پست" src="'+esc(url)+'" onclick="showAvatarPreview(\''+esc(url)+'\')" role="button" tabindex="0">')+(video?'<button class="media-download-icon" type="button" aria-label="دانلود ویدئو" title="دانلود ویدئو" onclick="downloadDanyMedia(\''+esc(url)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button>':'')+'</div>'}
 function formatPost(before,after){const el=$("postText");const start=el.selectionStart,end=el.selectionEnd;const selected=el.value.slice(start,end);el.setRangeText(before+selected+after,start,end,"end");el.focus();updatePostPreview();}
 function renderRichContent(raw){const lines=String(raw??"").split("\n");let html="",inList=false;const tick=String.fromCharCode(96);const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(new RegExp(tick+"([^"+tick+"]+)"+tick,"g"),"<code>$1</code>");for(const line of lines){const bullet=line.match(/^\s*[-*]\s+(.+)$/);if(bullet){if(!inList){html+="<ul>";inList=true;}html+="<li>"+inline(bullet[1])+"</li>";continue;}if(inList){html+="</ul>";inList=false;}if(!line.trim())continue;if(line.startsWith("### "))html+="<h3>"+inline(line.slice(4))+"</h3>";else if(line.startsWith("## "))html+="<h2>"+inline(line.slice(3))+"</h2>";else if(line.startsWith("> "))html+="<blockquote>"+inline(line.slice(2))+"</blockquote>";else html+="<p>"+inline(line)+"</p>";}if(inList)html+="</ul>";return html;}
