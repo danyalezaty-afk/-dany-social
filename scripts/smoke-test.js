@@ -32,7 +32,7 @@ if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() ca
 if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
 if (!html.includes("function startDanyTone") || !html.includes("AudioContext")) throw new Error("Incoming/outgoing call ringtone is missing.");
 if (!html.includes("pushNotificationReceived")) throw new Error("Foreground incoming call push handler is missing.");
-if (!rtc.includes("node.autoplay=true") || !rtc.includes("node.playsInline=true") || !rtc.includes("node.play()")) throw new Error("WebRTC audio/video autoplay handling is missing.");
+if (!rtc.includes("upgraded.autoplay=true") || !rtc.includes("upgraded.playsInline=true") || !rtc.includes("node.play()")) throw new Error("WebRTC audio/video autoplay handling is missing.");
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
 const profileStart = html.indexOf('<div id="profile"');
