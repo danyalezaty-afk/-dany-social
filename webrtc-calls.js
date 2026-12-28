@@ -3,7 +3,8 @@
    Public STUN only; restrictive networks may require a separately hosted TURN relay. */
 (function(){
  "use strict";
- const state=window.__danyRtcState||(window.__danyRtcState={peers:Object.create(null),streams:Object.create(null),pending:Object.create(null),remoteCandidates:Object.create(null),localVideo:null});
+ const state=window.__danyRtcState||(window.__danyRtcState={peers:Object.create(null),streams:Object.create(null),remoteStreams:Object.create(null),pending:Object.create(null),remoteCandidates:Object.create(null),localVideo:null});
+ state.remoteStreams=state.remoteStreams||Object.create(null);
  const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
  const el=id=>document.getElementById(id);
  const signal=(channel,event,payload={})=>{
@@ -12,19 +13,33 @@
  };
  function status(message,type){if(typeof say==="function")say("callStatus",message,type);}
  function channelFor(id){return callSignalChannels[id]||subscribeCallChannel(id);}
- function appendRemote(track,stream){
-  const grid=el("callVideoGrid");if(!grid)return;
+ function appendRemote(id,track,sourceStream){
+  const grid=el("callVideoGrid");if(!grid||!track)return;
+  let stream=state.remoteStreams[id];
+  if(!stream){stream=new MediaStream();state.remoteStreams[id]=stream;}
+  const incoming=[...(sourceStream?.getTracks?.()||[]),track];
+  for(const item of incoming){
+   if(item.readyState==="ended")continue;
+   if(!stream.getTracks().some(existing=>existing.id===item.id)){
+    try{stream.addTrack(item);}catch(error){console.warn("Remote track attach failed",error);}
+   }
+  }
   let node=grid.querySelector("[data-remote-stream='1']");
-  const wantsVideo=stream.getVideoTracks().length>0;
-  if(!node||(wantsVideo&&node.tagName!=="VIDEO")){
-   const upgraded=document.createElement(wantsVideo?"video":"audio");
-   upgraded.autoplay=true;upgraded.muted=false;upgraded.srcObject=stream;upgraded.dataset.participant="مخاطب";upgraded.dataset.remoteStream="1";
-   if(wantsVideo)upgraded.playsInline=true;
-   upgraded.className="dany-webrtc-remote-media";
-   if(node)node.replaceWith(upgraded);else grid.append(upgraded);
-   node=upgraded;
-  }else node.srcObject=stream;
-  const p=node.play();if(p?.catch)p.catch(()=>status("برای پخش رسانه، صفحه را لمس کنید.","error"));
+  const wantsVideo=stream.getVideoTracks().some(item=>item.readyState!=="ended");
+  const wantedTag=wantsVideo?"VIDEO":"AUDIO";
+  if(!node||node.tagName!==wantedTag){
+   const replacement=document.createElement(wantsVideo?"video":"audio");
+   replacement.autoplay=true;replacement.muted=false;replacement.srcObject=stream;
+   replacement.dataset.participant="مخاطب";replacement.dataset.remoteStream="1";
+   if(wantsVideo){replacement.playsInline=true;replacement.setAttribute("playsinline","");}
+   replacement.className="dany-webrtc-remote-media";
+   if(node)node.replaceWith(replacement);else grid.append(replacement);
+   node=replacement;
+  }else if(node.srcObject!==stream)node.srcObject=stream;
+  const playRemote=()=>{const result=node.play();if(result?.catch)result.catch(()=>status("برای نمایش تصویر یا پخش صدا، صفحه تماس را لمس کنید.","error"));};
+  track.addEventListener?.("unmute",playRemote,{once:true});
+  playRemote();
+  if(wantsVideo)status("تصویر مخاطب دریافت شد.","success");
  }
  async function sendIce(id,candidate){await signal(channelFor(id),"rtc-ice",{candidate});}
  async function applyQueuedIce(id,pc){
@@ -71,7 +86,7 @@
   if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.onconnectionstatechange=null;pc.close();}
   delete state.peers[id];
   const stream=state.streams[id];if(stream)stream.getTracks().forEach(track=>track.stop());
-  delete state.streams[id];delete state.pending[id];delete state.remoteCandidates[id];
+  delete state.streams[id];delete state.remoteStreams[id];delete state.pending[id];delete state.remoteCandidates[id];
   if(activeCallRoom===pc)activeCallRoom=null;
   if(state.localVideo){state.localVideo.remove();state.localVideo=null;}
  }
@@ -108,17 +123,18 @@
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error("برای تماس باید HTTPS و دسترسی Microphone/Camera فعال باشد.");
   await prepareCallRealtimeAuth();const channel=channelFor(id);await callSignalReady[id];
   callSignalChannel=channel;activeCallConversationId=id;status("در حال دریافت دسترسی میکروفون…");
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+  const videoConstraints=mode==="video"?{facingMode:{ideal:"user"},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}:false;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:videoConstraints});
   const pc=new RTCPeerConnection(rtcConfig);
   state.peers[id]=pc;state.streams[id]=stream;activeCallRoom=pc;
   danyCallMicEnabled=true;danyCallCameraEnabled=mode==="video";
   stream.getTracks().forEach(track=>pc.addTrack(track,stream));
   if(mode==="video"){
-   const local=document.createElement("video");local.autoplay=true;local.muted=true;local.playsInline=true;local.srcObject=stream;local.dataset.participant="شما";local.className="dany-webrtc-local-media";
-   el("callVideoGrid")?.append(local);state.localVideo=local;local.play().catch(()=>{});
+   const local=document.createElement("video");local.autoplay=true;local.muted=true;local.playsInline=true;local.setAttribute("playsinline","");local.srcObject=stream;local.dataset.participant="شما";local.className="dany-webrtc-local-media";
+   el("callVideoGrid")?.append(local);state.localVideo=local;local.addEventListener("loadedmetadata",()=>local.play().catch(()=>{}),{once:true});local.play().catch(()=>{});
   }
   pc.onicecandidate=e=>{if(e.candidate)sendIce(id,e.candidate.toJSON()).catch(error=>console.warn("ICE signaling failed",error));};
-  pc.ontrack=e=>appendRemote(e.track,e.streams?.[0]||new MediaStream([e.track]));
+  pc.ontrack=e=>appendRemote(id,e.track,e.streams?.[0]||null);
   pc.onconnectionstatechange=()=>{
    if(pc.connectionState==="connected")status("تماس WebRTC برقرار شد؛ صدا و تصویر در حال انتقال است.","success");
    else if(pc.connectionState==="failed")status("اتصال مستقیم برقرار نشد؛ این شبکه احتمالاً به TURN Server نیاز دارد.","error");
