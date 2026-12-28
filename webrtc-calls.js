@@ -1,0 +1,191 @@
+/* Dany Social: native WebRTC calls with Supabase Realtime signaling.
+   No third-party call provider, API key, token function, or paid SFU is used.
+   Public STUN only; restrictive networks may require a separately hosted TURN relay. */
+(function(){
+ "use strict";
+ const state=window.__danyRtcState||(window.__danyRtcState={peers:Object.create(null),streams:Object.create(null),pending:Object.create(null),remoteCandidates:Object.create(null),localVideo:null});
+ const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+ const el=id=>document.getElementById(id);
+ const signal=(channel,event,payload={})=>{
+  if(!channel)throw new Error("کانال امن تماس آماده نیست.");
+  return channel.send({type:"broadcast",event,payload:{...payload,from:user?.id}});
+ };
+ function status(message,type){if(typeof say==="function")say("callStatus",message,type);}
+ function channelFor(id){return callSignalChannels[id]||subscribeCallChannel(id);}
+ function appendRemote(track,stream){
+  const grid=el("callVideoGrid");if(!grid)return;
+  let node=grid.querySelector("[data-remote-stream='1']");
+  const wantsVideo=stream.getVideoTracks().length>0;
+  if(!node||(wantsVideo&&node.tagName!=="VIDEO")){
+   const upgraded=document.createElement(wantsVideo?"video":"audio");
+   upgraded.autoplay=true;upgraded.muted=false;upgraded.srcObject=stream;upgraded.dataset.participant="مخاطب";upgraded.dataset.remoteStream="1";
+   if(wantsVideo)upgraded.playsInline=true;
+   upgraded.className="dany-webrtc-remote-media";
+   if(node)node.replaceWith(upgraded);else grid.append(upgraded);
+   node=upgraded;
+  }else node.srcObject=stream;
+  const p=node.play();if(p?.catch)p.catch(()=>status("برای پخش رسانه، صفحه را لمس کنید.","error"));
+ }
+ async function sendIce(id,candidate){await signal(channelFor(id),"rtc-ice",{candidate});}
+ async function applyQueuedIce(id,pc){
+  const waiting=state.remoteCandidates[id]||[];delete state.remoteCandidates[id];
+  for(const candidate of waiting){try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(error){console.warn("Invalid queued ICE candidate",error);}}
+ }
+ async function processQueuedOffer(id,pc){
+  const queue=state.pending[id]||[];
+  const index=queue.findIndex(x=>x.event==="rtc-offer");
+  if(index<0)return false;
+  const offer=queue.splice(index,1)[0];
+  for(const item of queue){if(item.event==="rtc-ice"&&item.payload?.candidate)(state.remoteCandidates[id]||(state.remoteCandidates[id]=[])).push(item.payload.candidate);}
+  state.pending[id]=[];
+  await pc.setRemoteDescription(new RTCSessionDescription(offer.payload.description));
+  await applyQueuedIce(id,pc);
+  const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+  await signal(channelFor(id),"rtc-answer",{description:pc.localDescription});
+  status("پاسخ تماس ارسال شد؛ رسانه در حال اتصال است.","success");return true;
+ }
+ async function receiveSignal(id,event,payload){
+  if(payload?.from===user?.id)return;
+  const pc=state.peers[id];
+  if(!pc){(state.pending[id]||(state.pending[id]=[])).push({event,payload});return;}
+  if(event==="rtc-offer"){
+   if(pc.signalingState!=="stable")return;
+   await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+   await applyQueuedIce(id,pc);
+   const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+   await signal(channelFor(id),"rtc-answer",{description:pc.localDescription});
+   status("پاسخ تماس ارسال شد؛ رسانه در حال اتصال است.","success");
+  }else if(event==="rtc-answer"){
+   if(pc.signalingState==="have-local-offer"){
+    await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+    await applyQueuedIce(id,pc);
+   }
+  }else if(event==="rtc-ice"&&payload?.candidate){
+   if(pc.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
+   else(state.remoteCandidates[id]||(state.remoteCandidates[id]=[])).push(payload.candidate);
+  }
+ }
+ function removePeer(id){
+  if(!id)return;
+  const pc=state.peers[id];
+  if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.onconnectionstatechange=null;pc.close();}
+  delete state.peers[id];
+  const stream=state.streams[id];if(stream)stream.getTracks().forEach(track=>track.stop());
+  delete state.streams[id];delete state.pending[id];delete state.remoteCandidates[id];
+  if(activeCallRoom===pc)activeCallRoom=null;
+  if(state.localVideo){state.localVideo.remove();state.localVideo=null;}
+ }
+ window.subscribeCallChannel=function(id){
+  if(callSignalChannels[id])return callSignalChannels[id];
+  const channel=db.channel("call:"+id,{config:{private:true}});callSignalChannels[id]=channel;
+  callSignalReady[id]=new Promise((resolve,reject)=>{
+   let settled=false;const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(channel);};
+   const timer=setTimeout(()=>finish(Error("اتصال به کانال خصوصی تماس برقرار نشد.")),12000);
+   channel.on("broadcast",{event:"invite"},async({payload})=>{
+    if(payload?.from===user?.id)return;
+    if(activeCallRoom){await signal(channel,"busy",{});return;}
+    activeCallConversationId=id;callSignalChannel=channel;
+    await showIncomingCall(id,payload?.mode==="video"?"video":"audio",payload?.from,channel);
+   }).on("broadcast",{event:"accept"},({payload})=>{
+    if(payload?.from!==user?.id&&activeCallConversationId===id){stopDanyRingtone();status("مخاطب تماس را پذیرفت؛ در حال اتصال…","success");}
+   }).on("broadcast",{event:"decline"},({payload})=>{
+    if(payload?.from!==user?.id&&activeCallConversationId===id){stopDanyRingtone();removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("مخاطب تماس را رد کرد.","error");}
+   }).on("broadcast",{event:"busy"},({payload})=>{
+    if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("مخاطب اکنون در تماس دیگری است.","error");}
+   }).on("broadcast",{event:"end"},({payload})=>{
+    if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);stopDanyRingtone();danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("تماس توسط مخاطب پایان یافت.");}
+   }).on("broadcast",{event:"rtc-offer"},({payload})=>receiveSignal(id,"rtc-offer",payload).catch(e=>status("دریافت Offer ناموفق بود: "+e.message,"error")))
+    .on("broadcast",{event:"rtc-answer"},({payload})=>receiveSignal(id,"rtc-answer",payload).catch(e=>status("دریافت Answer ناموفق بود: "+e.message,"error")))
+    .on("broadcast",{event:"rtc-ice"},({payload})=>receiveSignal(id,"rtc-ice",payload).catch(e=>console.warn("ICE candidate error",e)));
+   channel.subscribe((s,error)=>{if(s==="SUBSCRIBED")finish();else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s))finish(Error("خطای Supabase Realtime تماس: "+s+(error?.message?" — "+error.message:"")));});
+  });
+  callSignalReady[id].catch(async()=>{if(callSignalChannels[id]===channel){delete callSignalChannels[id];delete callSignalReady[id];try{await db.removeChannel(channel);}catch(error){console.warn("Call channel cleanup failed",error);}}});
+  return channel;
+ };
+ window.joinCall=async function(mode,id=activeChatId,isCaller=true){
+  if(!id)throw Error("گفتگوی تماس مشخص نیست.");
+  if(activeCallRoom)throw Error("تماس دیگری فعال است.");
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error("برای تماس باید HTTPS و دسترسی Microphone/Camera فعال باشد.");
+  await prepareCallRealtimeAuth();const channel=channelFor(id);await callSignalReady[id];
+  callSignalChannel=channel;activeCallConversationId=id;status("در حال دریافت دسترسی میکروفون…");
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+  const pc=new RTCPeerConnection(rtcConfig);
+  state.peers[id]=pc;state.streams[id]=stream;activeCallRoom=pc;
+  danyCallMicEnabled=true;danyCallCameraEnabled=mode==="video";
+  stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+  if(mode==="video"){
+   const local=document.createElement("video");local.autoplay=true;local.muted=true;local.playsInline=true;local.srcObject=stream;local.dataset.participant="شما";local.className="dany-webrtc-local-media";
+   el("callVideoGrid")?.append(local);state.localVideo=local;local.play().catch(()=>{});
+  }
+  pc.onicecandidate=e=>{if(e.candidate)sendIce(id,e.candidate.toJSON()).catch(error=>console.warn("ICE signaling failed",error));};
+  pc.ontrack=e=>appendRemote(e.track,e.streams?.[0]||new MediaStream([e.track]));
+  pc.onconnectionstatechange=()=>{
+   if(pc.connectionState==="connected")status("تماس WebRTC برقرار شد؛ صدا و تصویر در حال انتقال است.","success");
+   else if(pc.connectionState==="failed")status("اتصال مستقیم برقرار نشد؛ این شبکه احتمالاً به TURN Server نیاز دارد.","error");
+   else if(pc.connectionState==="disconnected")status("اتصال شبکه قطع شد؛ در حال تلاش برای بازیابی…","error");
+  };
+  if(isCaller){
+   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+   await signal(channel,"rtc-offer",{description:pc.localDescription});
+   status("دعوت ارسال شد؛ منتظر پاسخ WebRTC…","success");
+  }else if(!await processQueuedOffer(id,pc))status("تماس پذیرفته شد؛ منتظر Offer تماس‌گیرنده…");
+  syncCallControls();
+ };
+ window.startCall=async function(mode){
+  if(!activeChatId)return say("messageStatus","برای تماس، ابتدا گفتگوی همان کاربر را باز کنید.","error");
+  if(activeCallRoom)return say("messageStatus","یک تماس از قبل فعال است؛ ابتدا همان تماس را پایان دهید.","error");
+  const id=activeChatId;activeCallConversationId=id;el("chatCallPanel")?.classList.remove("hidden");
+  if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال آماده‌سازی WebRTC…</h2></div>';
+  status("در حال آماده‌سازی تماس رایگان WebRTC…");
+  try{
+   await prepareCallRealtimeAuth();const channel=channelFor(id);await callSignalReady[id];callSignalChannel=channel;
+   try{const push=await db.functions.invoke("send-call-push",{body:{conversation_id:id,mode}});if(push.error)console.warn("Call push unavailable",push.error.message);}catch(error){console.warn("Call push unavailable",error);}
+   const sent=await signal(channel,"invite",{mode:mode==="video"?"video":"audio"});
+   if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد.");
+   startDanyTone("outgoing");
+   await joinCall(mode,id,true);
+  }catch(error){
+   removePeer(id);syncCallControls();const message=error?.name==="NotAllowedError"?"اجازه Microphone یا Camera داده نشده است.":error?.message||String(error);
+   if(el("callVideoGrid"))el("callVideoGrid").textContent="تماس آغاز نشد: "+message;
+   status("شروع تماس ناموفق بود: "+message,"error");
+  }
+ };
+ window.acceptIncomingCall=async function(){
+  const pending=danyPendingIncomingCall;if(!pending)return;
+  stopDanyRingtone();clearTimeout(pending.timeout);el("danyIncomingCall")?.classList.add("hidden");danyPendingIncomingCall=null;
+  try{
+   const peer=pending.peer||{id:pending.from,display_name:"گفتگو"};
+   page("messages");await openChat(pending.conversationId,peer);
+   activeCallConversationId=pending.conversationId;callSignalChannel=callSignalChannels[pending.conversationId]||pending.channel;
+   await signal(callSignalChannel,"accept",{mode:pending.mode});
+   await joinCall(pending.mode,pending.conversationId,false);
+  }catch(error){status("پاسخ به تماس ناموفق بود: "+(error?.message||String(error)),"error");}
+ };
+ window.declineIncomingCall=async function(missed=false){
+  const pending=danyPendingIncomingCall;if(!pending)return;
+  stopDanyRingtone();clearTimeout(pending.timeout);el("danyIncomingCall")?.classList.add("hidden");danyPendingIncomingCall=null;
+  try{await signal(pending.channel,"decline",{missed});}catch(error){console.warn("Decline signal failed",error);}
+ };
+ window.syncCallControls=function(){
+  const mic=el("callMicToggle"),camera=el("callCameraToggle"),stream=state.streams[activeCallConversationId];
+  if(mic){mic.disabled=!stream;mic.querySelector("span").textContent=danyCallMicEnabled?"🎙️":"🔇";mic.querySelector("small").textContent=danyCallMicEnabled?"میکروفون روشن":"میکروفون خاموش";mic.setAttribute("aria-pressed",String(danyCallMicEnabled));}
+  if(camera){camera.disabled=!stream?.getVideoTracks().length;camera.querySelector("span").textContent=danyCallCameraEnabled?"📹":"🚫";camera.querySelector("small").textContent=danyCallCameraEnabled?"دوربین روشن":"دوربین خاموش";camera.setAttribute("aria-pressed",String(danyCallCameraEnabled));}
+ };
+ window.toggleCallMicrophone=async function(){
+  const stream=state.streams[activeCallConversationId];if(!stream)return;
+  danyCallMicEnabled=!danyCallMicEnabled;stream.getAudioTracks().forEach(t=>t.enabled=danyCallMicEnabled);syncCallControls();
+ };
+ window.toggleCallCamera=async function(){
+  const stream=state.streams[activeCallConversationId];if(!stream)return;
+  danyCallCameraEnabled=!danyCallCameraEnabled;stream.getVideoTracks().forEach(t=>t.enabled=danyCallCameraEnabled);syncCallControls();
+ };
+ window.hangupCall=async function(notify=true){
+  const id=activeCallConversationId;stopDanyRingtone();
+  if(danyPendingIncomingCall){clearTimeout(danyPendingIncomingCall.timeout);danyPendingIncomingCall=null;el("danyIncomingCall")?.classList.add("hidden");}
+  if(notify&&callSignalChannel)try{await signal(callSignalChannel,"end",{});}catch(error){console.warn("Call end signal failed",error);}
+  removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;
+  if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";
+  syncCallControls();el("chatCallPanel")?.classList.add("hidden");
+ };
+ window.addEventListener("beforeunload",()=>{if(activeCallConversationId)removePeer(activeCallConversationId);});
+})();
