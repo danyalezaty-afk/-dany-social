@@ -1,7 +1,8 @@
-const CACHE_NAME = 'dany-social-shell-v10';
+const CACHE_NAME = 'dany-social-shell-v11';
 const APP_SHELL = [
   './',
   './index.html',
+  './webrtc-calls.js',
   './manifest.json',
   './dany-social-icon.svg'
 ];
@@ -26,7 +27,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Only cache this site's GET requests; never intercept Supabase, LiveKit or other APIs.
+  // Only cache this site's GET requests; never intercept Supabase or other APIs.
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
