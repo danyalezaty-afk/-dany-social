@@ -789,6 +789,28 @@ async function compressPostImage(file){
   return new File([blob],base+(outputType==="image/webp"?".webp":".jpg"),{type:outputType,lastModified:Date.now()});
  }catch(_){return file;}
 }
+async function uploadWithXhr(bucket,path,file,accessToken){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+  const encodedPath=path.split("/").map(encodeURIComponent).join("/");
+  xhr.open("POST",DANY_SUPABASE_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+encodedPath,true);
+  xhr.timeout=120000;
+  xhr.setRequestHeader("apikey",DANY_SUPABASE_PUBLISHABLE_KEY);
+  xhr.setRequestHeader("Authorization","Bearer "+accessToken);
+  xhr.setRequestHeader("Content-Type",file.type);
+  xhr.setRequestHeader("x-upsert","false");
+  xhr.onload=()=>{
+   let body={};
+   try{body=JSON.parse(xhr.responseText||"{}");}catch(_){}
+   if(xhr.status>=200&&xhr.status<300)resolve();
+   else reject(Error(body.message||body.error||("خطای فضای ذخیره‌سازی (HTTP "+xhr.status+").")));
+  };
+  xhr.onerror=()=>reject(Error("مرورگر نتوانست به سرور فایل وصل شود (XHR network error)."));
+  xhr.ontimeout=()=>reject(Error("زمان اتصال به فضای ذخیره‌سازی تمام شد؛ فایل کوچک‌تری انتخاب یا دوباره تلاش کنید."));
+  xhr.onabort=()=>reject(Error("درخواست آپلود لغو شد."));
+  xhr.send(file);
+ });
+}
 async function upload(bucket,file,limit){
  if(bucket==="posts-media")file=await compressPostImage(file);
  if(file.size>limit)throw Error("حجم فایل پس از آماده‌سازی بیش از حد مجاز است؛ عکس کوچک‌تری انتخاب کنید.");
@@ -796,22 +818,24 @@ async function upload(bucket,file,limit){
  const ext=types[file.type];
  if(!ext)throw Error("نوع فایل پشتیبانی نمی‌شود: "+(file.type||"نامشخص")+". برای پست از JPG، PNG، WebP، MP4 یا WebM استفاده کنید.");
  if(!user?.id)throw Error("نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.");
- let lastError;
- for(let attempt=0;attempt<2;attempt++){
-  const path=user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+ const sessionResult=await db.auth.getSession();
+ if(sessionResult.error)throw sessionResult.error;
+ const session=sessionResult.data?.session;
+ if(!session?.access_token||session.user?.id!==user.id)throw Error("نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.");
+ const path=user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+ try{
+  const result=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+  if(result.error)throw result.error;
+ }catch(e){
+  const networkFailure=e instanceof TypeError||/failed to fetch|network|load failed/i.test(e?.message||"");
+  if(!networkFailure)throw e;
   try{
-   const r=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
-   if(r.error)throw r.error;
-   return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-  }catch(e){
-   lastError=e;
-   const networkFailure=e instanceof TypeError||/failed to fetch|network|load failed/i.test(e?.message||"");
-   if(attempt===0&&networkFailure){await new Promise(resolve=>setTimeout(resolve,900));continue;}
-   if(networkFailure)throw Error("ارتباط با فضای ذخیره‌سازی هنگام آپلود قطع شد. اتصال اینترنت را پایدار کنید و دوباره انتشار را بزنید.");
-   throw e;
+   await uploadWithXhr(bucket,path,file,session.access_token);
+  }catch(xhrError){
+   throw Error("آپلود از دو روش مرورگر انجام نشد. جزئیات: "+(xhrError?.message||e?.message||"خطای شبکه"));
   }
  }
- throw lastError||Error("آپلود فایل انجام نشد.");
+ return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 function media(url){if(!url)return"";const video=/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);return '<div class="dany-media-wrap">'+(video?'<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>':'<img loading="lazy" alt="رسانه پست" src="'+esc(url)+'" onclick="showAvatarPreview(\''+esc(url)+'\')" role="button" tabindex="0">')+(video?'<button class="media-download-icon" type="button" aria-label="دانلود ویدئو" title="دانلود ویدئو" onclick="downloadDanyMedia(\''+esc(url)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button>':'')+'</div>'}
 function formatPost(before,after){const el=$("postText");const start=el.selectionStart,end=el.selectionEnd;const selected=el.value.slice(start,end);el.setRangeText(before+selected+after,start,end,"end");el.focus();updatePostPreview();}
