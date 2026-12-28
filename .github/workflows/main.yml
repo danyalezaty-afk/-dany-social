@@ -13,6 +13,9 @@ on:
       - "package-lock.json"
       - "capacitor.config.json"
       - "google-services.json"
+      - "scripts/**"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/main.yml"
 
 permissions:
