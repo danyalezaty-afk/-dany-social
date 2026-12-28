@@ -15,7 +15,8 @@ const required = [
  "async function joinCall","async function startCall","initializeCallListeners","subscribeCallChannel",
  "livekit-token","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
- "class=\"dany-bottom-nav\"","id=\"updates\"","id=\"communities\"","id=\"calls\"","async function loadCallsPage","async function startCallFromList"
+ "class=\"dany-bottom-nav\"","id=\"updates\"","id=\"communities\"","id=\"calls\"","async function loadCallsPage","async function startCallFromList",
+ "Failed call channel cleanup","delete callSignalChannels[conversationId]","delete callSignalReady[conversationId]"
 ];
 for (const marker of required) if (!html.includes(marker)) throw new Error("Missing app feature marker: " + marker);
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html)) throw new Error("Server-only Supabase credential found in browser code.");
