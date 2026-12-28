@@ -3,26 +3,26 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync("index.html", "utf8");
 const rtc = fs.readFileSync("webrtc-calls.js", "utf8");
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter(m => !/\\bsrc\\s*=/.test(m[1]))
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(m => !/\bsrc\s*=/.test(m[1]))
   .map(m => m[2]).filter(s => s.trim());
 if (!scripts.length) throw new Error("No inline application scripts found.");
 scripts.forEach((s, i) => new vm.Script(s, { filename: "index-inline-" + i + ".js" }));
 new vm.Script(rtc, { filename: "webrtc-calls.js" });
 const required = [
- "createClient","flowType:\\"pkce\\"","persistSession:true","autoRefreshToken:true",
+ "createClient","flowType:\"pkce\"","persistSession:true","autoRefreshToken:true",
  "async function publish","posts-media","avatars","media_url","async function loadFeed",
  "async function saveProfile","async function loadNotifications","async function startVoice",
  "async function sendVoice","audio_url","async function loadChat","messages-media",
- "initializeCallListeners","id=\\"danyIncomingCall\\"","async function showIncomingCall",
+ "initializeCallListeners","id=\"danyIncomingCall\"","async function showIncomingCall",
  "function startDanyTone","pushNotificationReceived","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
- "class=\\"dany-bottom-nav\\"","id=\\"updates\\"","id=\\"communities\\"","id=\\"calls\\"",
+ "class=\"dany-bottom-nav\"","id=\"updates\"","id=\"communities\"","id=\"calls\"",
  "async function loadCallsPage","async function startCallFromList","تماس آغاز نشد",
  "feed-load-error","تلاش دوباره","بیش از ۸ ثانیه طول کشید"
 ];
 for (const marker of required) if (!html.includes(marker)) throw new Error("Missing app feature marker: " + marker);
-for (const marker of ["RTCPeerConnection","createOffer","createAnswer","setRemoteDescription","addIceCandidate","rtc-offer","rtc-answer","rtc-ice","stun:stun.l.google.com:19302","getUserMedia","window.startCall=async function","window.joinCall=async function","db.channel(\\"call:\\"+id"]) {
+for (const marker of ["RTCPeerConnection","createOffer","createAnswer","setRemoteDescription","addIceCandidate","rtc-offer","rtc-answer","rtc-ice","stun:stun.l.google.com:19302","getUserMedia","window.startCall=async function","window.joinCall=async function",'db.channel("call:"+id']) {
  if (!rtc.includes(marker)) throw new Error("WebRTC implementation missing: " + marker);
 }
 if (/livekit-client|livekit-token|LIVEKIT_API_SECRET|LiveKit/i.test(html + rtc)) throw new Error("LiveKit remains in the active app or call client.");
@@ -32,7 +32,7 @@ if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() ca
 if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
 if (!html.includes("function startDanyTone") || !html.includes("AudioContext")) throw new Error("Incoming/outgoing call ringtone is missing.");
 if (!html.includes("pushNotificationReceived")) throw new Error("Foreground incoming call push handler is missing.");
-if (!rtc.includes("element.autoplay=true") || !rtc.includes("element.playsInline=true") || !rtc.includes("element.play()")) throw new Error("WebRTC audio/video autoplay handling is missing.");
+if (!rtc.includes("node.autoplay=true") || !rtc.includes("node.playsInline=true") || !rtc.includes("node.play()")) throw new Error("WebRTC audio/video autoplay handling is missing.");
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
 const profileStart = html.indexOf('<div id="profile"');
@@ -50,11 +50,10 @@ const callMigration = fs.readFileSync("supabase/migrations/20261227151636_secure
 for (const marker of ["call participants can receive broadcasts","call participants can send broadcasts","realtime.topic() = 'call:'","auth.uid()","c.user_one","c.user_two"]) {
  if (!callMigration.includes(marker)) throw new Error("Call authorization migration missing: " + marker);
 }
-if (!rtc.includes('db.channel("call:"+id')) throw new Error("Call topic does not match the RLS-protected call topic.");
 const reference = fs.readFileSync("supabase/SCHEMA_REFERENCE.md", "utf8");
 if (!reference.includes("46 tables") || !reference.includes("Read-only reference")) throw new Error("Live schema reference missing or stale.");
 const legacy = fs.readFileSync("supabase-schema.sql", "utf8");
-if (!/DEPRECATED[\\s\\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical schema must warn against replay.");
+if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical schema must warn against replay.");
 if (/danyShareSheet|closeDanyShareSheet|dany-share-backdrop|dany-share-sheet/.test(html)) throw new Error("Legacy custom share sheet remains.");
 if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Native share flow is missing.");
 if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
