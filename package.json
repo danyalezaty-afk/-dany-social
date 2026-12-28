@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "private": true,
   "scripts": {
-    "build": "mkdir -p www && cp index.html manifest.json sw.js dany-social-icon.svg www/",
+    "build": "mkdir -p www && cp index.html webrtc-calls.js manifest.json sw.js dany-social-icon.svg www/",
     "test": "node scripts/smoke-test.js"
   },
   "dependencies": {
