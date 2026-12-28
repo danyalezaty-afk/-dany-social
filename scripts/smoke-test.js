@@ -12,7 +12,8 @@ const required = [
  "async function publish","posts-media","avatars","media_url","async function loadFeed",
  "async function saveProfile","async function loadNotifications","async function startVoice",
  "async function sendVoice","audio_url","async function loadChat","messages-media",
- "async function joinCall","livekit-token","showAvatarPreview","dany-image-viewer",
+ "async function joinCall","async function startCall","initializeCallListeners","subscribeCallChannel",
+ "livekit-token","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens"
 ];
 for (const marker of required) if (!html.includes(marker)) throw new Error("Missing app feature marker: " + marker);
@@ -21,8 +22,15 @@ const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_pr
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
  if (!migration.toLowerCase().includes(marker.toLowerCase())) throw new Error("Privacy migration missing: " + marker);
 }
+const callMigration = fs.readFileSync("supabase/migrations/20261227151636_secure_call_realtime_broadcasts.sql", "utf8");
+for (const marker of ["call participants can receive broadcasts","call participants can send broadcasts","realtime.topic() = 'call:'","auth.uid()","c.user_one","c.user_two"]) {
+ if (!callMigration.includes(marker)) throw new Error("Call authorization migration missing: " + marker);
+}
+if (!html.includes('db.channel("call:"+conversationId') && !html.includes('db.channel("call:" + conversationId')) {
+ throw new Error("Call client topic does not match the RLS-protected call topic.");
+}
 const reference = fs.readFileSync("supabase/SCHEMA_REFERENCE.md", "utf8");
 if (!reference.includes("46 tables") || !reference.includes("Read-only reference")) throw new Error("Live schema reference missing or stale.");
 const legacy = fs.readFileSync("supabase-schema.sql", "utf8");
 if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical schema must warn against replay.");
-console.log("Dany Social smoke tests passed: JS syntax, core integrations, browser-secret guard, schema reference, and privacy migration.");
+console.log("Dany Social smoke tests passed: JS syntax, core integrations, browser-secret guard, schema reference, privacy migration, and private call authorization.");
