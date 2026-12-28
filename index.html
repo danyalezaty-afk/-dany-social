@@ -2445,5 +2445,31 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 </script>
+<script id="dany-login-button-guard">
+(function(){
+ function bindDanyLoginButton(){
+  const button=document.getElementById("loginBtn");
+  if(!button||button.dataset.danyLoginBound==="1")return;
+  button.dataset.danyLoginBound="1";
+  button.removeAttribute("onclick");
+  button.type="button";
+  button.addEventListener("click",function(event){
+   event.preventDefault();
+   const message=document.getElementById("authMsg");
+   if(typeof window.login!=="function"){
+    if(message){message.textContent="بخش ورود به‌درستی بارگذاری نشده است. صفحه را تازه‌سازی کنید؛ اگر ادامه داشت، نسخهٔ برنامه باید به‌روزرسانی شود.";message.className="error";}
+    console.error("Dany Social login handler is unavailable");
+    return;
+   }
+   Promise.resolve(window.login()).catch(function(error){
+    if(message){message.textContent="خطای ورود: "+(error&&error.message?error.message:String(error));message.className="error";}
+    console.error("Dany Social login click failed",error);
+   });
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindDanyLoginButton,{once:true});
+ else bindDanyLoginButton();
+})();
+</script>
 </body></html>
 <!-- Rebuild Android APK with compact story layout, 2026-12-28 -->
