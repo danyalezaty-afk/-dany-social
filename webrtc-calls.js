@@ -87,7 +87,7 @@
     activeCallConversationId=id;callSignalChannel=channel;
     await showIncomingCall(id,payload?.mode==="video"?"video":"audio",payload?.from,channel);
    }).on("broadcast",{event:"accept"},({payload})=>{
-    if(payload?.from!==user?.id&&activeCallConversationId===id)status("مخاطب تماس را پذیرفت؛ در حال اتصال…","success");
+    if(payload?.from!==user?.id&&activeCallConversationId===id){stopDanyRingtone();status("مخاطب تماس را پذیرفت؛ در حال اتصال…","success");}
    }).on("broadcast",{event:"decline"},({payload})=>{
     if(payload?.from!==user?.id&&activeCallConversationId===id){stopDanyRingtone();removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("مخاطب تماس را رد کرد.","error");}
    }).on("broadcast",{event:"busy"},({payload})=>{
@@ -142,6 +142,7 @@
    try{const push=await db.functions.invoke("send-call-push",{body:{conversation_id:id,mode}});if(push.error)console.warn("Call push unavailable",push.error.message);}catch(error){console.warn("Call push unavailable",error);}
    const sent=await signal(channel,"invite",{mode:mode==="video"?"video":"audio"});
    if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد.");
+   startDanyTone("outgoing");
    await joinCall(mode,id,true);
   }catch(error){
    removePeer(id);syncCallControls();const message=error?.name==="NotAllowedError"?"اجازه Microphone یا Camera داده نشده است.":error?.message||String(error);
