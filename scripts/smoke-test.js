@@ -12,7 +12,7 @@ const required = [
  "async function publish","posts-media","avatars","media_url","async function loadFeed",
  "async function saveProfile","async function loadNotifications","async function startVoice",
  "async function sendVoice","audio_url","async function loadChat","messages-media",
- "async function joinCall","async function startCall","initializeCallListeners","subscribeCallChannel",
+ "async function joinCall","function danyCallTimeout","مهلت دریافت توکن تمام شد","اتصال به LiveKit در ۲۰ ثانیه انجام نشد","async function startCall","initializeCallListeners","subscribeCallChannel",
  "id=\"danyIncomingCall\"","async function showIncomingCall","async function acceptIncomingCall","async function declineIncomingCall","function startDanyTone","pushNotificationReceived","element.play?.()","el.playsInline=true",
  "livekit-token","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
@@ -35,7 +35,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v8")) throw new Error("Mobile cache version was not invalidated.");
+if (!serviceWorker.includes("dany-social-shell-v10")) throw new Error("Mobile cache version was not invalidated.");
 if (/nova/i.test(html)) throw new Error("Legacy Nova-prefixed code remains in the application.");
 const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
