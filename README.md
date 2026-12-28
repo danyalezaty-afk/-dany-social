@@ -25,6 +25,7 @@ The workflow builds a debug APK. A release-signed APK requires a separate signin
 The production Supabase database already contains the project's tables and data. Do not recreate the database from the historical root-level `supabase-schema.sql` file.
 
 - [Live schema reference](supabase/SCHEMA_REFERENCE.md)
+- [Production migration history](supabase/PRODUCTION_MIGRATION_HISTORY.md)
 - New additive migrations: `supabase/migrations/`
 - The live Supabase project is authoritative; the repository migration directory is a partial record of production migrations.
 - Do not reset or replay the migration directory against the existing production database.

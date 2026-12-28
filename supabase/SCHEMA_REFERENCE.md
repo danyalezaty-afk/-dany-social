@@ -6,7 +6,7 @@
 
 - Supabase project: `clnnvujgthwuprbisrpn` (ACTIVE_HEALTHY, PostgreSQL 17).
 - The live database currently contains 46 tables in `public`; names and columns below were read directly from Supabase table metadata.
-- The connected project reports 44 applied migrations. The repository's migration folder is only a partial record of the live migration history.
+- The connected project reports 45 applied migrations. The repository's migration folder is only a partial record of the live migration history.
 - Do not reset, replay, or recreate the production schema from this repository. The live database is authoritative; future DDL must be additive and preserve existing data.
 
 ## Core social tables
@@ -81,6 +81,11 @@
 
 ## Storage buckets
 
+- `avatars`: public; limit 5 MB; MIME types: image/jpeg, image/png, image/webp.
+- `dany-stories`: public; limit 20 MB; MIME types: image/jpeg, image/png, image/webp, image/gif, video/mp4, video/webm.
+- `exchange-licenses`: private; limit 5 MB; MIME types: application/pdf, image/jpeg, image/png.
+- `messages-media`: private; limit 20 MB; MIME types: image/jpeg, image/png, image/webp, image/gif, video/mp4, video/webm, audio/webm, audio/mp4, audio/ogg, audio/mpeg, audio/wav, application/pdf, text/plain, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.presentation.
+- `posts-media`: public; limit 10 MB; MIME types: image/jpeg, image/png, image/webp, video/mp4, audio/webm, audio/mp4, audio/ogg.
 
 ## Known security boundary
 
