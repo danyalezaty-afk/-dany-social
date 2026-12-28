@@ -26,7 +26,7 @@ if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() ca
 if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
 if (!html.includes('function startDanyTone') || !html.includes('AudioContext')) throw new Error("Incoming/outgoing call ringtone is missing.");
 if (!html.includes('pushNotificationReceived')) throw new Error("Foreground incoming call push handler is missing.");
-if (!html.includes('element.autoplay=true') || !html.includes('el.playsInline=true')) throw new Error("LiveKit audio/video autoplay and local preview handling is missing.");
+if (!html.includes('element.autoplay=true') || !html.includes('el.playsInline=true') || !html.includes('el.play&&el.play()')) throw new Error("LiveKit audio/video autoplay and local preview handling is missing.");
 
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
