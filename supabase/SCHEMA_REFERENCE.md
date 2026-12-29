@@ -11,7 +11,7 @@
 
 ## Core social tables
 
-- `profiles`: id, username, display_name, language, avatar_url, bio, created_at, updated_at, profile_visibility.
+- `profiles`: id, username, display_name, language, avatar_url, cover_image_url, bio, created_at, updated_at, profile_visibility.
 - `posts`: id, user_id, content, media_url, created_at, updated_at.
 - `likes`: user_id, post_id, created_at (composite primary key: user_id + post_id).
 - `follows`: follower_id, following_id, created_at (composite primary key: follower_id + following_id).
@@ -32,7 +32,7 @@
 
 ## All live public tables and columns
 
-- `profiles`: id (uuid, PK); username (text); display_name (text); language (text); avatar_url (text nullable); bio (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone); profile_visibility (text).
+- `profiles`: id (uuid, PK); username (text); display_name (text); language (text); avatar_url (text nullable); cover_image_url (text nullable); bio (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone); profile_visibility (text).
 - `posts`: id (uuid, PK); user_id (uuid); content (text); media_url (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone).
 - `likes`: user_id (uuid, PK); post_id (uuid, PK); created_at (timestamp with time zone).
 - `follows`: follower_id (uuid, PK); following_id (uuid, PK); created_at (timestamp with time zone).
