@@ -436,6 +436,97 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
  .post-media-stage{margin-inline:-13px}
 }
 </style>
+
+<style id="dany-call-fullscreen-v1">
+#chatCallPanel.dany-call-fullscreen{position:fixed!important;inset:0!important;z-index:10050!important;display:flex!important;flex-direction:column!important;gap:12px!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important;overflow:auto!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 15% 0%,rgba(6,182,212,.18),transparent 42%),radial-gradient(ellipse at 90% 8%,rgba(139,92,246,.16),transparent 38%),#020617!important;color:#f8fafc!important;box-shadow:none!important}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-head{flex:0 0 auto;align-items:center;flex-direction:row;padding:8px 4px 14px;border-bottom:1px solid rgba(255,255,255,.14);color:#f8fafc}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-head strong{font-size:18px;color:#f8fafc}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-head #callStatus{color:#cbd5e1}
+#chatCallPanel.dany-call-fullscreen .dany-call-video-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-content:center;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:8px!important;border-radius:18px!important;background:radial-gradient(ellipse at 50% 35%,#1e293b,#020617 78%)!important;overflow:hidden!important}
+#chatCallPanel.dany-call-fullscreen .dany-call-video-grid video{width:100%!important;height:100%!important;min-height:0!important;max-height:calc(100dvh - 190px)!important;object-fit:contain!important;border-radius:14px!important;background:#020617!important}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-controls{flex:0 0 auto;gap:12px!important;padding:10px 4px calc(8px + env(safe-area-inset-bottom));margin:0!important}
+#chatCallPanel.dany-call-fullscreen .dany-call-control{width:72px!important;height:58px!important;min-height:58px!important}
+#chatCallPanel.dany-call-fullscreen .dany-call-end{min-height:52px!important;padding:12px 22px!important}
+@media(max-width:600px){#chatCallPanel.dany-call-fullscreen .dany-call-video-grid{grid-template-columns:1fr;gap:8px}#chatCallPanel.dany-call-fullscreen .dany-call-video-grid video{max-height:calc((100dvh - 260px)/2)!important;min-height:120px!important}#chatCallPanel.dany-call-fullscreen .chat-call-panel-controls{gap:8px!important}}
+</style>
+<style id="dany-profile-pro-v1">
+#profile.profile-page{display:grid;gap:16px;max-width:900px;margin:0 auto}
+#profile .profile-hero{padding:0;overflow:hidden;border-radius:26px}
+#profile .profile-cover{height:clamp(145px,24vw,220px);overflow:hidden;background:linear-gradient(118deg,#082f49 0%,#164e63 26%,#312e81 62%,#581c87 100%);position:relative}
+#profile .profile-cover:before,#profile .profile-cover:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;width:290px;height:290px;inset-inline-end:-55px;top:-170px}
+#profile .profile-cover:after{width:430px;height:430px;inset-inline-end:45px;top:-290px;border-color:rgba(255,255,255,.09)}
+#profile .profile-cover-orbit{position:absolute;border-radius:50%;background:rgba(255,255,255,.07);filter:blur(1px)}
+#profile .profile-cover-orbit-one{width:180px;height:180px;inset-inline-start:10%;bottom:-115px}
+#profile .profile-cover-orbit-two{width:90px;height:90px;inset-inline-start:28%;top:25px;background:rgba(34,211,238,.12)}
+#profile .profile-cover-mark{position:absolute;inset-inline-end:22px;bottom:18px;color:rgba(255,255,255,.78);font-size:11px;font-weight:900;letter-spacing:2px}
+#profile .profile-cover-mark i{color:#67e8f9;font-style:normal;padding:0 5px}
+#profile .profile-identity{display:flex;align-items:flex-end;gap:15px;padding:0 24px 16px;margin-top:-48px;position:relative}
+#profile .profile-avatar-frame{width:104px;height:104px;flex:0 0 104px;display:grid;place-items:center;border:5px solid var(--dany-card);border-radius:50%;background:linear-gradient(135deg,#0e7490,#6d28d9);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#profile .profile-avatar-frame img{width:100%;height:100%;object-fit:cover}
+#profile .profile-avatar-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#fff}
+#profile .profile-avatar-placeholder svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5}
+#profile .profile-title{min-width:0;flex:1;padding-bottom:5px}
+#profile .profile-title h2{margin:2px 0 0;font-size:clamp(20px,3vw,27px);font-weight:900;overflow-wrap:anywhere}
+#profile .profile-title p{margin:2px 0 0;direction:ltr;text-align:start;font-size:13px}
+#profile .profile-kicker{display:block;color:var(--dany-cyan);font-size:10px;font-weight:900;letter-spacing:1.7px}
+#profile .profile-badge,#profile .profile-posts-count{align-self:center;white-space:nowrap;font-size:10px;font-weight:850;letter-spacing:1px;color:var(--dany-cyan);background:rgba(6,182,212,.1);padding:7px 11px;border:1px solid rgba(6,182,212,.16);border-radius:20px}
+#profile .profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 18px;border-top:1px solid var(--dany-border);color:var(--dany-muted)}
+#profile .profile-stat{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:5px;border:0!important;border-radius:12px;background:transparent!important;color:var(--dany-muted)!important;box-shadow:none!important}
+#profile .profile-stat b{font-size:20px;line-height:1.4;color:var(--dany-text)}
+#profile .profile-stat span{font-size:11px}
+#profile .profile-stat-button:hover{background:rgba(6,182,212,.08)!important;color:var(--dany-cyan)!important}
+#profile .profile-edit-card,#profile .profile-connections-card,#profile .profile-posts-section{padding:clamp(17px,3vw,25px)!important}
+#profile .profile-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+#profile .profile-section-heading h3{margin:3px 0;font-size:19px}
+#profile .profile-section-heading p{margin:2px 0 0;font-size:12px}
+#profile .profile-edit-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:rgba(6,182,212,.1);color:var(--dany-cyan);font-size:22px}
+#profile .profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+#profile .profile-field{min-width:0;margin:0 0 9px}
+#profile .profile-field-wide{grid-column:1/-1}
+#profile .profile-field label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 5px;color:var(--dany-text);font-size:13px}
+#profile .profile-field label small{color:var(--dany-muted);font-size:10px;font-weight:600;direction:ltr}
+#profile .profile-field input:not([type=file]),#profile .profile-field textarea,#profile .profile-field select{margin:0!important}
+#profile .profile-username-input{position:relative}
+#profile .profile-username-input>span{position:absolute;z-index:1;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--dany-cyan);font-weight:800;direction:ltr}
+#profile .profile-username-input input{padding-inline-start:36px!important;direction:ltr;text-align:left}
+#profile .profile-field-hint{display:block;margin-top:5px;color:var(--dany-muted);font-size:11px}
+#profile .profile-field-footer{display:flex;justify-content:space-between;gap:10px}
+#profile .profile-char-count{color:var(--dany-muted);font-size:11px;direction:ltr}
+#profile .profile-upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px}
+#profile .profile-upload-row input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#profile .profile-upload-button{display:inline-flex!important;align-items:center;gap:7px;margin:0!important;padding:9px 14px!important;border:1px solid var(--dany-border);border-radius:12px;background:var(--dany-input);color:var(--dany-text)!important;cursor:pointer}
+#profile .profile-upload-button span{color:var(--dany-cyan);font-size:19px}
+#profile .profile-save-row{display:grid;grid-template-columns:minmax(0,220px) 1fr;align-items:center;gap:12px;margin-top:15px}
+#profile .profile-save-button{width:100%;min-height:48px!important}
+#profile #profileMsg{margin:0;font-size:12px;overflow-wrap:anywhere}
+#profile #myConnections{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+#profile #myConnections>*{min-width:0}
+#profile .profile-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#profile .profile-post-card{min-width:0;overflow:hidden;padding:13px;border:1px solid var(--dany-border);border-radius:16px;background:var(--dany-input)}
+#profile .profile-post-card p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#profile .profile-post-card .dany-media-wrap{margin:0 0 10px;border-radius:12px;overflow:hidden}
+#profile .profile-post-card .dany-media-wrap img,#profile .profile-post-card .dany-media-wrap video{width:100%;max-height:260px;object-fit:cover}
+#profile .profile-post-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dany-muted);font-size:10px}
+#profile .profile-post-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+#profile .profile-post-actions button{min-height:34px!important;padding:5px 10px!important;font-size:11px}
+#profile .profile-empty-state{grid-column:1/-1;padding:28px 15px;text-align:center;border:1px dashed var(--dany-border);border-radius:16px;color:var(--dany-muted)}
+#publicContent .public-profile-shell{display:grid;gap:15px}
+#publicContent .public-profile-card{padding:0;overflow:hidden;border-radius:22px}
+#publicContent .public-profile-cover{height:145px;background:linear-gradient(118deg,#082f49,#164e63 30%,#312e81 68%,#581c87);position:relative}
+#publicContent .public-profile-main{display:flex;align-items:flex-end;gap:14px;padding:0 20px 15px;margin-top:-40px;position:relative}
+#publicContent .public-avatar-large{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border:4px solid var(--dany-card);border-radius:50%;background:var(--dany-input)}
+#publicContent .public-profile-name{min-width:0;flex:1}
+#publicContent .public-profile-name h2{margin:0;font-size:22px;overflow-wrap:anywhere}
+#publicContent .public-profile-name p{margin:2px 0;color:var(--dany-muted);direction:ltr;text-align:start}
+#publicContent .public-profile-bio{padding:0 22px 15px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#publicContent .public-profile-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 16px}
+#publicContent .public-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px 18px;border-top:1px solid var(--dany-border)}
+#publicContent .public-profile-stats button{display:flex;flex-direction:column;align-items:center;gap:1px;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--dany-muted)!important}
+#publicContent .public-profile-stats b{font-size:19px;color:var(--dany-text)}
+#publicContent .public-profile-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#publicContent .public-profile-posts .post{min-width:0;margin:0;padding:13px;border-radius:16px}
+@media(max-width:600px){#profile .profile-identity{gap:10px;padding-inline:14px;margin-top:-39px}#profile .profile-avatar-frame{width:78px;height:78px;flex-basis:78px;border-width:4px}#profile .profile-title h2{font-size:18px}#profile .profile-badge{display:none}#profile .profile-form-grid{grid-template-columns:1fr;gap:0}#profile .profile-field-wide{grid-column:auto}#profile .profile-save-row{grid-template-columns:1fr;gap:7px}#profile .profile-post-grid,#publicContent .public-profile-posts{grid-template-columns:1fr}#publicContent .public-profile-main{gap:10px;padding-inline:14px}#publicContent .public-avatar-large{width:74px;height:74px;flex-basis:74px}#publicContent .public-profile-name h2{font-size:18px}#publicContent .public-profile-actions{padding-inline:14px}#profile .profile-stats{padding-inline:9px}}
+</style>
 </head>
 <body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
@@ -499,7 +590,26 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 <div id="poetryHafez" class="hidden"><section><h2>دیوان حافظ شیرازی</h2><p class="muted">گزیده‌ای از اشعار کلاسیک؛ مجموعه به مرور گسترش می‌یابد.</p><div id="hafezPoems">در حال بارگذاری…</div></section></div>
 <div id="poetryRumi" class="hidden"><section><h2>آثار مولانا جلال‌الدین</h2><p class="muted">گزیده‌ای از اشعار کلاسیک؛ مجموعه به مرور گسترش می‌یابد.</p><div id="rumiPoems">در حال بارگذاری…</div></section></div>
 <div id="myLibrary" class="hidden"><section><h2>کتابخانهٔ شخصی و دفتر یادگار</h2><p class="muted">یادداشت‌ها و اندیشه‌های شما خصوصی می‌مانند و تاریخ ایجاد و ویرایش هر نوشته ثبت می‌شود. تاریخچهٔ ساخت و همکاری‌های توسعه نیز در <a href="https://github.com/danyalezaty-afk/-dany-social/commits/main/" target="_blank" rel="noopener">سوابق پروژه</a> نگهداری می‌شود.</p><label for="libraryTitle">عنوان</label><input id="libraryTitle" maxlength="140" placeholder="عنوان نوشته"><label for="libraryType">نوع نوشته</label><select id="libraryType"><option value="note">یادداشت</option><option value="poem">شعر</option><option value="story">داستان</option><option value="memory">خاطره</option><option value="idea">ایده</option></select><label for="libraryContent">متن</label><textarea id="libraryContent" maxlength="30000" rows="8" placeholder="هر آنچه می‌خواهید نگهداری کنید، اینجا بنویسید…"></textarea><input id="libraryEditId" type="hidden"><button onclick="saveLibraryEntry()">ذخیره در کتابخانه</button><button class="alt" onclick="resetLibraryForm()">نوشتهٔ تازه</button><p id="libraryMsg" class="muted"></p></section><section><h3>نوشته‌های من</h3><div id="libraryEntries">در حال بارگذاری…</div></section></div>
-<div id="videos" class="hidden"><section class="video-page-heading"><h2>Videos</h2><p class="muted">Videos shared by the community</p></section><div id="videoFeed">Loading videos…</div></div><div id="profile" class="hidden"><section class="profile-hero"><div class="profile-cover"><span class="profile-cover-mark">DANY SOCIAL</span></div><div class="profile-identity"><div id="avatarView" class="profile-avatar-frame"><div class="profile-avatar-placeholder" aria-label="Profile photo not set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div></div><div class="profile-title"><h2 id="profileHeading">My Profile</h2><p class="muted" id="profileHandle">Your personal space</p></div><span class="profile-badge">MEMBER</span></div><div id="myStats" class="profile-stats"><span>Loading profile stats…</span></div></section><section class="profile-edit-card"><div class="profile-section-heading"><div><h3>Edit profile</h3><p class="muted">Update your name, photo, and bio.</p></div><span class="profile-edit-icon">✎</span></div><label for="displayName">Display name</label><input id="displayName" maxlength="80" placeholder="Your display name"><label for="bio">Bio</label><textarea id="bio" maxlength="500" placeholder="Tell people about yourself"></textarea><h4>حریم خصوصی پروفایل</h4><label for="profileVisibility">چه کسانی جزئیات پروفایل و پست‌های شما را ببینند؟</label><select id="profileVisibility"><option value="public">همه کاربران</option><option value="followers">فقط دنبال‌کنندگان</option><option value="private">فقط خودم</option></select><p class="muted">نمایش جزئیات و پست‌ها مطابق انتخاب شما محدود می‌شود.</p><label for="avatarFile">Profile photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted profile-upload-hint">Choose a JPG, PNG, or WebP image (up to 5 MB).</p><button class="profile-save-button" onclick="saveProfile()">Save profile</button><p id="profileMsg"></p></section><section class="profile-connections-card"><h3>Connections</h3><p class="muted">Explore the people connected to your profile.</p><div id="myConnections"></div></section><section class="profile-posts-section"><div class="profile-section-heading"><div><h3>My posts</h3><p class="muted">Your published posts, newest first.</p></div><span class="profile-posts-count">POSTS</span></div><div id="myPosts"></div></section></div>
+<div id="videos" class="hidden"><section class="video-page-heading"><h2>Videos</h2><p class="muted">Videos shared by the community</p></section><div id="videoFeed">Loading videos…</div></div><div id="profile" class="hidden profile-page">
+<section class="profile-hero">
+ <div class="profile-cover"><span class="profile-cover-orbit profile-cover-orbit-one"></span><span class="profile-cover-orbit profile-cover-orbit-two"></span><span class="profile-cover-mark">DANY SOCIAL <i>•</i> YOUR SPACE</span></div>
+ <div class="profile-identity"><div id="avatarView" class="profile-avatar-frame"><div class="profile-avatar-placeholder" aria-label="عکس پروفایل تنظیم نشده"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div></div><div class="profile-title"><span class="profile-kicker">PERSONAL PROFILE</span><h2 id="profileHeading">پروفایل من</h2><p class="muted" id="profileHandle">@username</p></div><span class="profile-badge">✦ MEMBER</span></div>
+ <div class="profile-stats" id="myStats" aria-live="polite"><span>در حال دریافت آمار…</span></div>
+</section>
+<section class="profile-edit-card">
+ <div class="profile-section-heading"><div><span class="profile-kicker">PROFILE SETTINGS</span><h3>ویرایش پروفایل</h3><p class="muted">اطلاعات عمومی، عکس و حریم خصوصی حساب خود را مدیریت کنید.</p></div><span class="profile-edit-icon" aria-hidden="true">✎</span></div>
+ <div class="profile-form-grid">
+  <div class="profile-field"><label for="displayName">نام نمایشی <small>Display name</small></label><input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند"></div>
+  <div class="profile-field"><label for="profileUsername">نام کاربری <small>Username</small></label><div class="profile-username-input"><span>@</span><input id="profileUsername" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your_username"></div><small class="profile-field-hint">۳ تا ۲۴ حرف انگلیسی کوچک، عدد یا زیرخط</small></div>
+  <div class="profile-field profile-field-wide"><label for="bio">معرفی کوتاه <small>Bio</small></label><textarea id="bio" maxlength="500" rows="4" placeholder="کمی درباره خودتان بنویسید…" oninput="updateProfileBioCount()"></textarea><div class="profile-field-footer"><small class="profile-field-hint">حداکثر ۵۰۰ نویسه</small><small id="profileBioCount" class="profile-char-count">۰ / ۵۰۰</small></div></div>
+  <div class="profile-field profile-field-wide"><label for="avatarFile">عکس پروفایل <small>Profile photo</small></label><div class="profile-upload-row"><label class="profile-upload-button" for="avatarFile"><span>＋</span> انتخاب عکس</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProfileAvatar(this)"><span class="profile-field-hint">JPG، PNG یا WebP · حداکثر ۵ MB</span></div></div>
+  <div class="profile-field profile-field-wide"><label for="profileVisibility">حریم خصوصی <small>Privacy</small></label><select id="profileVisibility"><option value="public">عمومی — همه کاربران</option><option value="followers">دنبال‌کنندگان من</option><option value="private">خصوصی — فقط خودم</option></select><small class="profile-field-hint">نمایش جزئیات و پست‌ها مطابق این انتخاب محدود می‌شود.</small></div>
+ </div>
+ <div class="profile-save-row"><button id="profileSaveButton" class="profile-save-button" type="button" onclick="saveProfile()">✓ ذخیره تغییرات</button><p id="profileMsg" role="status" aria-live="polite"></p></div>
+</section>
+<section class="profile-connections-card"><div class="profile-section-heading"><div><span class="profile-kicker">YOUR COMMUNITY</span><h3>ارتباط‌های من</h3><p class="muted">افرادی که با آن‌ها در Dany Social ارتباط دارید.</p></div></div><div id="myConnections"></div></section>
+<section class="profile-posts-section"><div class="profile-section-heading"><div><span class="profile-kicker">YOUR CONTENT</span><h3>پست‌های من</h3><p class="muted">آخرین نوشته‌ها و رسانه‌های منتشرشده شما.</p></div><span class="profile-posts-count">MY POSTS</span></div><div id="myPosts" class="profile-post-grid" aria-live="polite"></div></section>
+</div>
 <div id="search" class="hidden"><section class="user-search-panel"><h3>جستجوی کاربران</h3><p class="muted">با نام کاربری یا نام نمایشی، افراد را پیدا کنید.</p><div class="user-search-controls"><input id="query" type="search" maxlength="60" autocomplete="off" placeholder="نام کاربری یا نام نمایشی" onkeydown="if(event.key==='Enter')searchUsers()"><button type="button" onclick="searchUsers()">جستجو</button><button type="button" class="alt" onclick="clearUserSearch()">پاک‌کردن</button></div><div id="users" aria-live="polite">برای شروع، حداقل دو نویسه وارد کنید.</div></section></div><div id="exchangeRates" class="hidden">
 <section class="fx-calculator">
 <h2>نرخ واحد پول</h2>
@@ -745,7 +855,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 <div id="communities" class="hidden"><div class="dany-page-head"><h2>جوامع</h2><p class="muted">گروه‌ها و فضاهای مشترک</p></div><section class="dany-coming-soon"><h3>جوامع هنوز فعال نشده‌اند</h3><p class="muted">در پایگاه دادهٔ فعلی، جدول و سرویس مدیریت جوامع وجود ندارد. این بخش تا پیاده‌سازی واقعی گروه‌ها، به‌صورت نمایشی فعال نمی‌شود.</p></section></div>
 <div id="calls" class="hidden"><div class="dany-page-head"><h2>تماس‌ها</h2><p class="muted">تماس صوتی و تصویری از گفتگوهای خصوصی</p></div><div id="danyCallsList" aria-live="polite">در حال دریافت گفتگوها…</div></div>
 <div id="messages" class="hidden">
-<section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
+<section id="inboxPanel"><h3>گفتگوها</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
 <section id="chatPanel" class="hidden">
 <button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
 <div class="chat-call-actions"><button type="button" onclick="startCall('audio')">☎ تماس صوتی</button><button type="button" onclick="startCall('video')">▣ تماس تصویری</button></div>
@@ -808,12 +918,40 @@ document.addEventListener("click",event=>{const shell=document.querySelector(".n
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAppMenu();});
 function navPage(p){closeAppMenu();page(p)}
 let danyCurrentPage="home";
-function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCurrentPage){history.pushState({danyPage:p},"",location.pathname+location.search);}danyCurrentPage=p;document.querySelectorAll(".dany-bottom-nav [data-page]").forEach(b=>{if(b.dataset.page===p||((p==="home"||p==="messages")&&b.dataset.page==="messages"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});closeDanyHeaderMenu();const storyRail=$("danyStoryRail");if(storyRail)storyRail.classList.toggle("hidden",!["home","updates"].includes(p)||!user);if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","poetryHafez","poetryRumi","myLibrary","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","admin","miniApps","marketplace","exchangeRates","exchangeMarket","updates","communities","calls"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="calls")loadCallsPage();if(p==="poetryHafez")loadPoetry("حافظ","hafezPoems");if(p==="poetryRumi")loadPoetry("مولانا","rumiPoems");if(p==="myLibrary")loadLibraryEntries();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
+function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCurrentPage){history.pushState({danyPage:p},"",location.pathname+location.search);}danyCurrentPage=p;document.querySelectorAll(".dany-bottom-nav [data-page]").forEach(b=>{if(b.dataset.page===p||((p==="home"||p==="messages")&&b.dataset.page==="messages"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});closeDanyHeaderMenu();const storyRail=$("danyStoryRail");if(storyRail)storyRail.classList.toggle("hidden",!["home","updates"].includes(p)||!user);if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","poetryHafez","poetryRumi","myLibrary","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","admin","miniApps","marketplace","exchangeRates","exchangeMarket","updates","communities","calls"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="calls")loadCallsPage();if(p==="poetryHafez")loadPoetry("حافظ","hafezPoems");if(p==="poetryRumi")loadPoetry("مولانا","rumiPoems");if(p==="myLibrary")loadLibraryEntries();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){syncProfileEditor();loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
 function toggleDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.toggle("hidden");}
 function closeDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.add("hidden");}
 async function startCallFromList(conversationId,peerId,mode){try{const r=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error("پروفایل مخاطب پیدا نشد.");page("messages");await openChat(conversationId,r.data);await startCall(mode);}catch(e){alert("تماس آغاز نشد: "+(e?.message||String(e)));}}
-async function loadCallsPage(){const box=$("danyCallsList");if(!box||!user)return;box.textContent="در حال دریافت گفتگوها…";try{const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false}).limit(80);if(r.error)throw r.error;const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};if(ps.error)throw ps.error;box.innerHTML=rows.map(conv=>{const peer=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===peer);const name=p?.display_name||p?.username||"کاربر";return '<div class="dany-call-contact"><span class="dany-contact-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span><span class="dany-contact-copy"><b>'+esc(name)+'</b><small>گفتگوی خصوصی</small></span><span class="dany-call-action"><button type="button" aria-label="تماس صوتی" title="تماس صوتی" onclick="startCallFromList(\''+esc(conv.id)+'\',\''+esc(peer)+'\',\'audio\')">☎</button><button type="button" aria-label="تماس تصویری" title="تماس تصویری" onclick="startCallFromList(\''+esc(conv.id)+'\',\''+esc(peer)+'\',\'video\')">▣</button></span></div>';}).join("")||'<div class="dany-coming-soon">هنوز گفتگوی خصوصی ندارید. ابتدا از بخش گفتگوها با یک کاربر گفتگو را آغاز کنید.</div>';}catch(e){box.textContent="دریافت فهرست تماس‌ها ناموفق بود: "+(e?.message||String(e));}}
-window.addEventListener("popstate",event=>{if(document.getElementById("danyStoryViewer")){window.closeDanyStoryViewer?.(true);return;}if(activeChatId){showInbox();return;}const target=event.state?.danyPage||"home";page(target,{fromPop:true});if(target==="home")history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);});
+async function loadCallsPage(){
+ const box=$("danyCallsList");if(!box||!user)return;
+ box.textContent="در حال دریافت گفتگوها…";
+ try{
+  const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false}).limit(80);
+  if(r.error)throw r.error;
+  const rows=r.data||[],ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];
+  const ps=ids.length?await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};
+  if(ps.error)throw ps.error;
+  box.replaceChildren();
+  for(const conv of rows){
+   const peer=conv.user_one===user.id?conv.user_two:conv.user_one;
+   const profile=(ps.data||[]).find(item=>item.id===peer);
+   const name=profile?.display_name||profile?.username||"کاربر";
+   const row=document.createElement("div");row.className="dany-call-contact";row.dataset.userId=peer;
+   const avatar=document.createElement("span");avatar.className="dany-contact-avatar";avatar.textContent=Array.from(name.trim())[0]||"؟";
+   const copy=document.createElement("span");copy.className="dany-contact-copy";
+   const title=document.createElement("b");title.textContent=name;
+   const subtitle=document.createElement("small");subtitle.textContent="گفتگوی خصوصی";
+   copy.append(title,subtitle);
+   const actions=document.createElement("span");actions.className="dany-call-action";
+   const audio=document.createElement("button");audio.type="button";audio.setAttribute("aria-label","تماس صوتی");audio.title="تماس صوتی";audio.textContent="☎";
+   audio.addEventListener("click",()=>startCallFromList(conv.id,peer,"audio"));
+   const video=document.createElement("button");video.type="button";video.setAttribute("aria-label","تماس تصویری");video.title="تماس تصویری";video.textContent="▣";
+   video.addEventListener("click",()=>startCallFromList(conv.id,peer,"video"));
+   actions.append(audio,video);row.append(avatar,copy,actions);box.append(row);
+  }
+  if(!rows.length)box.textContent="هنوز گفتگوی خصوصی ندارید. ابتدا از بخش گفتگوها با یک کاربر گفتگو را آغاز کنید.";
+ }catch(e){box.textContent="دریافت فهرست تماس‌ها ناموفق بود: "+(e?.message||String(e));}
+}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function closePrivacyPolicy(){const p=$("privacyPolicy");if(p)p.classList.add("hidden");if(user){visible(true);page("home")}else{visible(false);$("auth").classList.remove("hidden")}}
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
@@ -861,7 +999,25 @@ async function registerDanyPush(){
   console.error("Dany Social push setup failed",error);
  }
 }
-async function start(u){user=u;try{await ensureProfile();registerDanyPush();initializeCallListeners().catch(e=>console.warn("Call listeners could not be initialized",e));history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("bio"))$("bio").value=profile.bio||"";if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
+async function start(u){
+ user=u;
+ try{
+  await ensureProfile();registerDanyPush();
+  initializeCallListeners().catch(error=>console.warn("Call listeners could not be initialized",error));
+  history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);
+  history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);
+  danyCurrentPage="home";visible(true);
+  const adminCheck=await db.rpc("is_dany_admin");
+  $("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);
+  if($("displayName"))$("displayName").value=profile.display_name||"";
+  if($("profileUsername"))$("profileUsername").value=profile.username||"";
+  if($("bio"))$("bio").value=profile.bio||"";
+  updateProfileBioCount();
+  if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";
+  renderAvatarView(profile.avatar_url);
+  page("home");await loadUnreadCount();await loadFeed();await loadDanyStories();
+ }catch(error){say("authMsg","خطای پروفایل: "+(error?.message||String(error)),"error");}
+}
 function validAuthEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
 async function login(){const btn=$("loginBtn");const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(!password)return say("authMsg","رمز عبور را وارد کنید.","error");btn.disabled=true;say("authMsg","در حال ورود…");try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;const role=await db.rpc("is_dany_admin");if(!role.error&&role.data===true){const audit=await db.functions.invoke("admin-user-control",{body:{action:"admin_login"}});if(audit.error)console.warn("Admin login audit failed",audit.error.message)}await start(r.data.user)}catch(e){say("authMsg","ورود ناموفق: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
 async function signup(){const btn=document.querySelector('#auth button[onclick="signup()"]');const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(password.length<8)return say("authMsg","رمز باید حداقل ۸ نویسه باشد.","error");if(btn)btn.disabled=true;say("authMsg","در حال ساخت حساب…");try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else say("authMsg","حساب ساخته شد؛ برای فعال‌شدن، ایمیل تأیید را باز کنید. پوشه هرزنامه را هم بررسی کنید.","success")}catch(e){say("authMsg","ثبت‌نام ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
@@ -998,7 +1154,79 @@ async function addComment(id){let content=$("ct-"+id).value.trim();if(!content)r
 async function startVoice(id){try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("ضبط صدا در این مرورگر پشتیبانی نمی‌شود.");if(!window.isSecureContext)throw Error("برای ضبط صدا باید صفحه با HTTPS باز شود.");if(activeVoice)throw Error("ابتدا ضبط قبلی را متوقف کنید.");const stream=await navigator.mediaDevices.getUserMedia({audio:true});const types=["audio/webm;codecs=opus","audio/webm","audio/mp4"];const mime=types.find(t=>MediaRecorder.isTypeSupported(t));const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];const item={id,recorder,stream,chunks,timer:null};activeVoice=item;recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const type=recorder.mimeType||"audio/webm";const blob=new Blob(chunks,{type});voiceDrafts[id]={blob,type};$("voicePreview-"+id).src=URL.createObjectURL(blob);$("voicePreview-"+id).classList.remove("hidden");$("voiceSend-"+id).classList.remove("hidden");$("voiceStatus-"+id).textContent="ضبط تمام شد؛ صدا را گوش کنید و سپس ارسال کنید.";};recorder.start();$("voiceStart-"+id).classList.add("hidden");$("voiceStop-"+id).classList.remove("hidden");let left=15;const status=$("voiceStatus-"+id);status.textContent="در حال ضبط… "+left+" ثانیه";item.timer=setInterval(()=>{left--;status.textContent="در حال ضبط… "+Math.max(left,0)+" ثانیه";if(left<=0)stopVoice()},1000)}catch(e){alert(e.message||"دسترسی میکروفون ممکن نیست.")}}
 function stopVoice(){if(!activeVoice)return;clearInterval(activeVoice.timer);const a=activeVoice;activeVoice=null;$("voiceStop-"+a.id)?.classList.add("hidden");$("voiceStart-"+a.id)?.classList.remove("hidden");if(a.recorder.state!=="inactive")a.recorder.stop()}
 async function sendVoice(id){const draft=voiceDrafts[id];if(!draft)return alert("ابتدا صدای خود را ضبط کنید.");const btn=$("voiceSend-"+id);btn.disabled=true;try{const ext=draft.type.includes("mp4")?"m4a":draft.type.includes("ogg")?"ogg":"webm";const path=user.id+"/voice-"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("posts-media").upload(path,draft.blob,{contentType:draft.type,upsert:false});if(up.error)throw up.error;const audio_url=db.storage.from("posts-media").getPublicUrl(path).data.publicUrl;const r=await db.from("comments").insert({post_id:id,user_id:user.id,content:"دیدگاه صوتی",audio_url});if(r.error)throw r.error;delete voiceDrafts[id];await comments(id);await loadFeed()}catch(e){alert("ارسال دیدگاه صوتی ناموفق بود: "+e.message)}finally{btn.disabled=false}}
-async function saveProfile(){try{let avatar_url=profile.avatar_url;if($("avatarFile").files[0])avatar_url=await upload("avatars",$("avatarFile").files[0],5*1024*1024);let r=await db.from("profiles").update({display_name:$("displayName").value.trim(),bio:$("bio").value.trim(),avatar_url,profile_visibility:$("profileVisibility")?.value||"public",updated_at:new Date().toISOString()}).eq("id",user.id).select().single();if(r.error)throw r.error;profile=r.data;$("avatarView").innerHTML=avatar_url?'<img class="avatar" src="'+esc(avatar_url)+'">':"";say("profileMsg","پروفایل ذخیره شد.","success")}catch(e){say("profileMsg",e.message,"error")}}
+let profileAvatarPreviewUrl=null;
+function renderAvatarView(url){
+ const host=$("avatarView");if(!host)return;
+ host.replaceChildren();
+ if(!url)return;
+ const image=document.createElement("img");
+ image.className="avatar";image.alt="عکس پروفایل";image.src=url;
+ image.setAttribute("role","button");image.tabIndex=0;
+ image.addEventListener("click",()=>showAvatarPreview(url));
+ image.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showAvatarPreview(url);}});
+ host.append(image);
+}
+function createProfileMediaNode(url){
+ if(!url)return null;
+ const wrap=document.createElement("div");wrap.className="dany-media-wrap";
+ if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)){
+  const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url;wrap.append(video);
+  const download=document.createElement("button");download.type="button";download.className="media-download-icon";download.textContent="دانلود";download.addEventListener("click",()=>downloadDanyMedia(url));wrap.append(download);
+ }else{
+  const image=document.createElement("img");image.loading="lazy";image.alt="رسانه پست";image.src=url;image.addEventListener("click",()=>showAvatarPreview(url));wrap.append(image);
+ }
+ return wrap;
+}
+function syncProfileEditor(){
+ if(!profile)return;
+ if($("displayName"))$("displayName").value=profile.display_name||"";
+ if($("profileUsername"))$("profileUsername").value=profile.username||"";
+ if($("bio"))$("bio").value=profile.bio||"";
+ if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";
+ updateProfileBioCount();
+}
+function updateProfileBioCount(){
+ const bio=$("bio"),counter=$("profileBioCount");
+ if(counter&&bio)counter.textContent=Array.from(bio.value||"").length+" / 500";
+}
+function previewProfileAvatar(input){
+ const file=input?.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+  input.value="";say("profileMsg","فقط عکس JPG، PNG یا WebP تا حجم ۵ مگابایت پذیرفته می‌شود.","error");return;
+ }
+ if(profileAvatarPreviewUrl)URL.revokeObjectURL(profileAvatarPreviewUrl);
+ profileAvatarPreviewUrl=URL.createObjectURL(file);
+ const img=document.createElement("img");img.className="avatar";img.alt="پیش‌نمایش عکس پروفایل";img.src=profileAvatarPreviewUrl;
+ img.onerror=()=>say("profileMsg","پیش‌نمایش عکس باز نشد؛ فایل دیگری انتخاب کنید.","error");
+ $("avatarView").replaceChildren(img);
+ say("profileMsg","پیش‌نمایش آماده است؛ برای ثبت عکس، ذخیره تغییرات را بزنید.","success");
+}
+async function saveProfile(){
+ const button=$("profileSaveButton");
+ const displayName=$("displayName").value.trim();
+ const username=$("profileUsername").value.trim().toLowerCase();
+ const bio=$("bio").value.trim();
+ const file=$("avatarFile").files?.[0];
+ if(!displayName)return say("profileMsg","نام نمایشی نمی‌تواند خالی باشد.","error");
+ if(!/^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z0-9._]{3,24}$/.test(username))return say("profileMsg","نام کاربری باید ۳ تا ۲۴ نویسه و شامل حروف انگلیسی کوچک، عدد، نقطه یا زیرخط باشد و با نقطه شروع یا تمام نشود.","error");
+ if(Array.from(bio).length>500)return say("profileMsg","معرفی کوتاه نباید بیشتر از ۵۰۰ نویسه باشد.","error");
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024))return say("profileMsg","فایل عکس معتبر نیست یا حجم آن بیشتر از ۵ مگابایت است.","error");
+ button.disabled=true;const originalLabel=button.textContent;button.textContent="در حال ذخیره…";say("profileMsg","در حال ثبت تغییرات…");
+ try{
+  let avatarUrl=profile?.avatar_url||null;
+  if(file)avatarUrl=await upload("avatars",file,5*1024*1024);
+  const result=await db.from("profiles").update({username,display_name:displayName,bio,avatar_url:avatarUrl,profile_visibility:$("profileVisibility")?.value||"public",updated_at:new Date().toISOString()}).eq("id",user.id).select().single();
+  if(result.error)throw result.error;
+  profile=result.data;
+  if(profileAvatarPreviewUrl){URL.revokeObjectURL(profileAvatarPreviewUrl);profileAvatarPreviewUrl=null;}
+  $("avatarFile").value="";syncProfileEditor();renderAvatarView(avatarUrl);
+  $("profileHeading").textContent=profile.display_name||"پروفایل من";$("profileHandle").textContent="@"+profile.username;
+  say("profileMsg","تغییرات پروفایل با موفقیت ذخیره شد.","success");
+ }catch(error){
+  const message=error?.message||String(error);
+  say("profileMsg",/duplicate key|profiles_username_key|unique constraint/i.test(message)?"این نام کاربری قبلاً ثبت شده است؛ نام دیگری انتخاب کنید.":message,"error");
+ }finally{button.disabled=false;button.textContent=originalLabel;}
+}
 async function searchUsers(){
  const input=$("query"),box=$("users");
  const q=input.value.trim().replace(/[,%()]/g," ").replace(/\s+/g," ");
@@ -1032,17 +1260,27 @@ async function countRows(table,column,value){const r=await db.from(table).select
 async function adminAllowed(){const r=await db.rpc("is_dany_admin");return !r.error&&r.data===true}
 async function loadAdminUsers(recent=false){
  const box=$("adminUsers"),stats=$("adminUserStats");box.textContent="در حال دریافت کاربران…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
  const q=$("adminUserQuery").value.trim().replace(/[,%()]/g,"");
- if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return}
+ if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return;}
  const count=await db.from("profiles").select("id",{count:"exact",head:true});
- if(count.error){box.textContent="خطا در آمار کاربران: "+count.error.message;return}
+ if(count.error){box.textContent="خطا در آمار کاربران: "+count.error.message;return;}
  stats.textContent="تعداد پروفایل‌های ثبت‌شده: "+(count.count??"نامشخص");
  let query=db.from("profiles").select("id,username,display_name,created_at").order("created_at",{ascending:false}).limit(50);
  if(!recent)query=query.or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%");
- const r=await query;
- if(r.error){box.textContent="خطا در دریافت کاربران: "+r.error.message;return}
- box.innerHTML=(r.data||[]).map(u=>'<article class="post"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username)+' · '+esc(new Date(u.created_at).toLocaleDateString())+'</p><button class="alt" onclick="openUser(\''+esc(u.id)+'\')">مشاهده پروفایل</button><button onclick="adminUserControl(\''+esc(u.id)+'\',\'suspend\')">تعلیق ۲۴ ساعته</button><button class="alt" onclick="adminUserControl(\''+esc(u.id)+'\',\'restore\')">رفع تعلیق</button></article>').join("")||"کاربری پیدا نشد.";
+ const result=await query;
+ if(result.error){box.textContent="خطا در دریافت کاربران: "+result.error.message;return;}
+ box.replaceChildren();
+ for(const account of result.data||[]){
+  const article=document.createElement("article");article.className="post";
+  const name=document.createElement("b");name.textContent=account.display_name||"کاربر";
+  const meta=document.createElement("p");meta.className="muted";meta.textContent="@"+(account.username||"")+" · "+new Date(account.created_at).toLocaleDateString();
+  const view=document.createElement("button");view.type="button";view.className="alt";view.textContent="مشاهده پروفایل";view.addEventListener("click",()=>openUser(account.id));
+  const suspend=document.createElement("button");suspend.type="button";suspend.textContent="تعلیق ۲۴ ساعته";suspend.addEventListener("click",()=>adminUserControl(account.id,"suspend"));
+  const restore=document.createElement("button");restore.type="button";restore.className="alt";restore.textContent="رفع تعلیق";restore.addEventListener("click",()=>adminUserControl(account.id,"restore"));
+  article.append(name,meta,view,suspend,restore);box.append(article);
+ }
+ if(!box.children.length)box.textContent="کاربری پیدا نشد.";
 }
 async function adminUserControl(userId,action){
  if(!await adminAllowed())return alert("دسترسی مدیر تأیید نشد.");
@@ -1121,9 +1359,129 @@ async function reportUser(id){
  if(r.error)return alert("ثبت گزارش ناموفق بود: "+r.error.message);
  alert("گزارش ثبت شد.");
 }
-async function loadOwnStats(){try{const [posts,followers,following]=await Promise.all([countRows("posts","user_id",user.id),countRows("follows","following_id",user.id),countRows("follows","follower_id",user.id)]);$("profileHeading").textContent=profile?.display_name||"My Profile";$("profileHandle").textContent="@"+(profile?.username||"member");$("myStats").innerHTML='<div class="profile-stat"><b>'+posts+'</b><span>Posts</span></div><button id="ownFollowers" class="profile-stat"><b>'+followers+'</b><span>Followers</span></button><button id="ownFollowing" class="profile-stat"><b>'+following+'</b><span>Following</span></button>';$("ownFollowers").onclick=()=>showConnections(user.id,"followers");$("ownFollowing").onclick=()=>showConnections(user.id,"following")}catch(e){$("myStats").textContent="Stats unavailable: "+e.message}}
-async function openUser(id){page("publicProfile");$("publicContent").textContent="در حال بارگذاری…";let p=await db.from("profiles").select("id,username,display_name,bio,avatar_url,profile_visibility").eq("id",id).maybeSingle();if(p.error||!p.data)return $("publicContent").textContent=p.error?.message||"کاربر پیدا نشد";try{const [followers,following,followState]=await Promise.all([countRows("follows","following_id",id),countRows("follows","follower_id",id),id===user.id?Promise.resolve({data:null}):db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle()]);if(followState.error)throw followState.error;const isFollowing=!!followState.data,visibility=p.data.profile_visibility||"public",canView=id===user.id||visibility==="public"||(visibility==="followers"&&isFollowing);if(!canView){$("publicContent").innerHTML='<h2>'+esc(p.data.display_name||p.data.username)+'</h2><p>این پروفایل خصوصی است و جزئیات آن برای شما قابل نمایش نیست.</p>'+(id!==user.id?'<button onclick="follow(\''+id+'\')">دنبال‌کردن</button>':"");return;}const posts=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(30);if(posts.error)throw posts.error;$("publicContent").innerHTML=(p.data.avatar_url?'<img class="avatar public-avatar-large" src="'+esc(p.data.avatar_url)+'" onclick="showAvatarPreview(\''+esc(p.data.avatar_url)+'\')" role="button" tabindex="0">':"")+'<h2>'+esc(p.data.display_name||p.data.username)+'</h2><p>@'+esc(p.data.username)+'</p><p>'+esc(p.data.bio||"")+'</p><div class="stats muted"><span><b>'+posts.data.length+'</b> پست</span><button id="publicFollowers" class="alt"><b>'+followers+'</b> دنبال‌کننده</button><button id="publicFollowing" class="alt"><b>'+following+'</b> دنبال‌شونده</button></div><div id="connectionsList"></div>'+(id!==user.id?'<button onclick="follow(\''+id+'\')">'+(isFollowing?"لغو دنبال‌کردن":"دنبال‌کردن")+'</button><button class="alt" onclick="toggleBlock(\''+id+'\')">مسدودسازی / رفع مسدودیت</button><button class="alt" onclick="reportUser(\''+id+'\')">گزارش کاربر</button>':"")+(posts.data||[]).map(x=>'<article class="post"><p>'+esc(x.content)+'</p>'+media(x.media_url)+'</article>').join("");$("publicFollowers").onclick=()=>showConnections(id,"followers");$("publicFollowing").onclick=()=>showConnections(id,"following")}catch(e){$("publicContent").textContent="خطا در بارگذاری صفحه عمومی: "+e.message}}
-async function loadMyPosts(){let r=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",user.id).order("created_at",{ascending:false});$("myPosts").innerHTML=r.error?r.error.message:(r.data||[]).map(p=>'<article class="post" id="my-post-'+esc(p.id)+'"><p>'+esc(p.content)+'</p>'+media(p.media_url)+'<button class="alt" onclick="sharePost(\''+esc(p.id)+'\')">اشتراک‌گذاری</button><button class="alt" onclick="deletePost(\''+esc(p.id)+'\')">حذف پست</button></article>').join("")||"هنوز پستی منتشر نکرده‌اید"}
+async function loadOwnStats(){
+ const box=$("myStats");if(!box)return;
+ box.replaceChildren();
+ const addStat=(label,value,buttonId,handler)=>{
+  const node=buttonId?document.createElement("button"):document.createElement("span");
+  node.className="profile-stat"+(buttonId?" profile-stat-button":"");
+  if(buttonId){node.type="button";node.id=buttonId;node.addEventListener("click",handler);}
+  const number=document.createElement("b");number.textContent=Number(value||0).toLocaleString("fa-AF");
+  const caption=document.createElement("span");caption.textContent=label;
+  node.append(number,caption);box.append(node);
+ };
+ try{
+  const [posts,followers,following]=await Promise.all([countRows("posts","user_id",user.id),countRows("follows","following_id",user.id),countRows("follows","follower_id",user.id)]);
+  $("profileHeading").textContent=profile?.display_name||"پروفایل من";
+  $("profileHandle").textContent="@"+(profile?.username||"member");
+  addStat("پست‌ها",posts);
+  addStat("دنبال‌کنندگان",followers,"ownFollowers",()=>showConnections(user.id,"followers"));
+  addStat("دنبال‌شوندگان",following,"ownFollowing",()=>showConnections(user.id,"following"));
+ }catch(error){
+  const notice=document.createElement("div");notice.className="profile-empty-state";notice.textContent="دریافت آمار ممکن نشد: "+(error?.message||String(error));box.replaceChildren(notice);
+ }
+}
+async function openUser(id){
+ page("publicProfile");
+ const box=$("publicContent");
+ const loading=document.createElement("div");loading.className="profile-empty-state";loading.textContent="در حال بارگذاری پروفایل…";box.replaceChildren(loading);
+ try{
+  const result=await db.from("profiles").select("id,username,display_name,bio,avatar_url,profile_visibility").eq("id",id).maybeSingle();
+  if(result.error)throw result.error;if(!result.data)throw Error("کاربر پیدا نشد.");
+  const person=result.data;
+  const [followers,following,totalPosts,followState]=await Promise.all([
+   countRows("follows","following_id",id),countRows("follows","follower_id",id),countRows("posts","user_id",id),
+   id===user.id?Promise.resolve({data:null}):db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle()
+  ]);
+  if(followState.error)throw followState.error;
+  const isFollowing=!!followState.data,visibility=person.profile_visibility||"public";
+  const canView=id===user.id||visibility==="public"||(visibility==="followers"&&isFollowing);
+  const displayName=person.display_name||person.username||"کاربر";
+  const postsResult=canView?await db.from("posts").select("id,content,media_url,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(30):{data:[],error:null};
+  if(postsResult.error)throw postsResult.error;
+
+  const shell=document.createElement("div");shell.className="public-profile-shell";
+  const card=document.createElement("section");card.className="public-profile-card";
+  const cover=document.createElement("div");cover.className="public-profile-cover";
+  const main=document.createElement("div");main.className="public-profile-main";
+  if(person.avatar_url){
+   const avatar=document.createElement("img");avatar.className="public-avatar-large";avatar.alt="عکس پروفایل";avatar.src=person.avatar_url;avatar.setAttribute("role","button");avatar.tabIndex=0;
+   avatar.addEventListener("click",()=>showAvatarPreview(person.avatar_url));
+   avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showAvatarPreview(person.avatar_url);}});
+   main.append(avatar);
+  }else{
+   const avatar=document.createElement("div");avatar.className="public-avatar-large profile-avatar-placeholder";avatar.textContent=Array.from(displayName)[0]||"؟";main.append(avatar);
+  }
+  const identity=document.createElement("div");identity.className="public-profile-name";
+  const heading=document.createElement("h2");heading.textContent=displayName;
+  const handle=document.createElement("p");handle.textContent="@"+(person.username||"");
+  identity.append(heading,handle);main.append(identity);
+  const bio=document.createElement("p");bio.className="public-profile-bio";
+  bio.textContent=canView?(person.bio||"هنوز معرفی کوتاهی نوشته نشده است."):"این حساب خصوصی است. برای دیدن پست‌ها و جزئیات، ابتدا درخواست دنبال‌کردن بفرستید.";
+  const actions=document.createElement("div");actions.className="public-profile-actions";
+  const addAction=(label,handler,alt=false)=>{
+   const button=document.createElement("button");button.type="button";if(alt)button.className="alt";
+   button.textContent=label;button.addEventListener("click",handler);actions.append(button);
+  };
+  if(id!==user.id){
+   addAction(isFollowing?"لغو دنبال‌کردن":"دنبال‌کردن",()=>follow(id));
+   if(canView){addAction("گفتگو",()=>startMessage(id),true);addAction("مسدودسازی",()=>toggleBlock(id),true);addAction("گزارش",()=>reportUser(id),true);}
+  }else addAction("ویرایش پروفایل",()=>page("profile"),true);
+  card.append(cover,main,bio,actions);
+  if(canView){
+   const stats=document.createElement("div");stats.className="public-profile-stats";
+   const postStat=document.createElement("span");
+   const postNumber=document.createElement("b");postNumber.textContent=Number(totalPosts||0).toLocaleString("fa-AF");
+   const postCaption=document.createElement("small");postCaption.textContent="پست‌ها";postStat.append(postNumber,postCaption);stats.append(postStat);
+   const addPublicStat=(label,value,handler)=>{
+    const button=document.createElement("button");button.type="button";button.addEventListener("click",handler);
+    const number=document.createElement("b");number.textContent=Number(value||0).toLocaleString("fa-AF");
+    const caption=document.createElement("small");caption.textContent=label;button.append(number,caption);stats.append(button);
+   };
+   addPublicStat("دنبال‌کنندگان",followers,()=>showConnections(id,"followers"));
+   addPublicStat("دنبال‌شوندگان",following,()=>showConnections(id,"following"));
+   card.append(stats);
+   const connections=document.createElement("div");connections.id="connectionsList";shell.append(card,connections);
+   const posts=document.createElement("div");posts.className="public-profile-posts";
+   for(const post of postsResult.data||[]){
+    const article=document.createElement("article");article.className="post";
+    const caption=document.createElement("p");caption.textContent=post.content||"";article.append(caption);
+    const mediaNode=createProfileMediaNode(post.media_url);if(mediaNode)article.append(mediaNode);
+    const date=document.createElement("small");date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleDateString("fa-AF"):"";article.append(date);
+    posts.append(article);
+   }
+   if(!posts.children.length){const empty=document.createElement("div");empty.className="profile-empty-state";empty.textContent="هنوز پستی منتشر نشده است.";posts.append(empty);}
+   shell.append(posts);
+  }else shell.append(card);
+  box.replaceChildren(shell);
+ }catch(error){
+  const notice=document.createElement("div");notice.className="profile-empty-state";notice.textContent="بارگذاری پروفایل انجام نشد: "+(error?.message||String(error));box.replaceChildren(notice);
+ }
+}
+async function loadMyPosts(){
+ const box=$("myPosts");if(!box)return;
+ const loading=document.createElement("div");loading.className="profile-empty-state";loading.textContent="در حال دریافت پست‌ها…";box.replaceChildren(loading);
+ try{
+  const result=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(60);
+  if(result.error)throw result.error;
+  box.replaceChildren();
+  for(const post of result.data||[]){
+   const article=document.createElement("article");article.className="profile-post-card";article.id="my-post-"+post.id;
+   const caption=document.createElement("p");caption.textContent=post.content||"";article.append(caption);
+   const mediaNode=createProfileMediaNode(post.media_url);if(mediaNode)article.append(mediaNode);
+   const meta=document.createElement("div");meta.className="profile-post-meta";
+   const time=document.createElement("time");time.textContent=post.created_at?new Date(post.created_at).toLocaleDateString("fa-AF"):"";
+   const brand=document.createElement("span");brand.textContent="DANY SOCIAL";meta.append(time,brand);article.append(meta);
+   const actions=document.createElement("div");actions.className="profile-post-actions";
+   const share=document.createElement("button");share.type="button";share.className="alt";share.textContent="اشتراک‌گذاری";share.addEventListener("click",()=>sharePost(post.id));
+   const remove=document.createElement("button");remove.type="button";remove.className="alt";remove.textContent="حذف";remove.addEventListener("click",()=>deletePost(post.id));
+   actions.append(share,remove);article.append(actions);box.append(article);
+  }
+  if(!box.children.length){const empty=document.createElement("div");empty.className="profile-empty-state";empty.textContent="هنوز پستی منتشر نکرده‌اید. اولین پست خود را منتشر کنید.";box.append(empty);}
+ }catch(error){
+  const notice=document.createElement("div");notice.className="profile-empty-state";notice.textContent="دریافت پست‌ها ناموفق بود: "+(error?.message||String(error));box.replaceChildren(notice);
+ }
+}
 let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null,activeCallConversationId=null;let callSignalChannels={},callSignalReady={};
 function showInbox(){$("chatPanel").classList.add("hidden");$("inboxPanel").classList.remove("hidden");activeChatId=null;if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}if(activeCallRoom)hangupCall(false);$("chatCallPanel")?.classList.add("hidden");loadInbox();}
 async function loadInbox(){const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});if(r.error){$("inboxList").textContent=r.error.message;return;}const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};$("inboxList").innerHTML="";for(const conv of rows){const other=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===other);const b=document.createElement("button");b.className="inbox-contact inbox-contact-text-only";const label=document.createElement("span");label.className="inbox-contact-name";label.textContent=p?.display_name||p?.username||"Conversation";const arrow=document.createElement("span");arrow.className="inbox-arrow";arrow.textContent="›";b.append(label,arrow);b.onclick=()=>openChat(conv.id,p);$("inboxList").append(b);}if(!rows.length)$("inboxList").textContent="هنوز گفتگویی ندارید. از جستجوی کاربران برای شروع گفتگو استفاده کنید.";}
@@ -1131,6 +1489,8 @@ async function startMessage(otherId){if(otherId===user.id)return;const q=await d
 async function openChat(id,p){
  if(!activeChatId)history.pushState({danyPage:"messages",danyChat:true},"",location.pathname+location.search);
  activeChatId=id;activeCallConversationId=id;$("chatCallPanel").classList.add("hidden");$("inboxPanel").classList.add("hidden");$("chatPanel").classList.remove("hidden");
+ const callButtons=[...document.querySelectorAll("#chatPanel .chat-call-actions button")];
+ callButtons.forEach(button=>{button.disabled=true;button.dataset.callReady="0";button.setAttribute("aria-busy","true");});
  $("chatTitle").textContent=p?.display_name||p?.username||"گفتگو";say("messageStatus","در حال اتصال به پیام‌رسان زنده…");
  await loadChat();
  if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
@@ -1143,7 +1503,15 @@ async function openChat(id,p){
    if(status==="SUBSCRIBED")say("messageStatus","اتصال زنده برقرار است؛ پیام‌های تازه خودکار می‌رسند.","success");
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")say("messageStatus","اتصال زنده برقرار نشد؛ گفتگو را دوباره باز کنید. "+(error?.message||""),"error");
   });
- try{await prepareCallRealtimeAuth();callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);}catch(e){say("messageStatus","کانال تماس آماده نشد: "+(e?.message||String(e)),"error");}
+ try{
+  await prepareCallRealtimeAuth();
+  callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);
+  await callSignalReady[chatId];
+  if(activeChatId===chatId)callButtons.forEach(button=>{button.disabled=false;button.dataset.callReady="1";button.removeAttribute("aria-busy");});
+ }catch(e){
+  if(activeChatId===chatId)callButtons.forEach(button=>{button.disabled=false;button.dataset.callReady="retry";button.removeAttribute("aria-busy");});
+  say("messageStatus","آماده‌سازی کانال تماس کامل نشد؛ دکمه تماس با لمس بعدی دوباره تلاش می‌کند: "+(e?.message||String(e)),"error");
+ }
 }
 
 let danyPendingIncomingCall=null,danyRingContext=null,danyRingTimer=null,danyRingOscillators=[];
@@ -2500,7 +2868,7 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
 <div id="dany-glass-dock" class="dany-glass-dock" aria-label="دکمه‌های اصلی">
   <button type="button" onclick="page('home')" aria-label="خانه"><span aria-hidden="true">⌂</span><small>خانه</small></button>
   <button type="button" onclick="page('search')" aria-label="جستجو"><span aria-hidden="true">⌕</span><small>جستجو</small></button>
-  <button type="button" onclick="page('messages')" aria-label="پیام‌ها"><span aria-hidden="true">✉</span><small>پیام‌ها</small></button>
+  <button type="button" onclick="page('messages')" aria-label="گفتگو"><span aria-hidden="true">✉</span><small>گفتگو</small></button>
   <button type="button" class="dock-create" onclick="page('createPost')" aria-label="ایجاد پست"><span aria-hidden="true">＋</span><small>پست</small></button>
   <button type="button" onclick="page('notifications')" aria-label="اعلان‌ها"><span aria-hidden="true">♧</span><small>اعلان‌ها</small></button>
   <button type="button" onclick="page('profile')" aria-label="پروفایل"><span aria-hidden="true">◎</span><small>پروفایل</small></button>
