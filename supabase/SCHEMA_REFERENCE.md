@@ -23,6 +23,10 @@
 - `social_community_members`: community_id, user_id, role (`owner`/`admin`/`moderator`/`editor`/`member`), status (`active`/`pending`/`banned`), joined_at.
 - `social_community_messages`: id, community_id, sender_id, content, media_url, created_at, updated_at.
 - `social_channel_posts`: id, community_id, author_id, content, media_url, created_at, updated_at.
+- `social_communities`: id (uuid, PK); creator_id (uuid); name (text); description (text); kind (text); visibility (text); join_policy (text); avatar_url (text nullable); created_at; updated_at.
+- `social_community_members`: community_id (uuid, PK); user_id (uuid, PK); role (text); status (text); joined_at.
+- `social_community_messages`: id (uuid, PK); community_id (uuid); sender_id (uuid); content (text); media_url (text nullable); created_at; updated_at.
+- `social_channel_posts`: id (uuid, PK); community_id (uuid); author_id (uuid); content (text); media_url (text nullable); created_at; updated_at.
 
 ## Messaging and calling
 
