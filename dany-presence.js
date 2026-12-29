@@ -8,17 +8,31 @@
   let busy = false, channel = null, observer = null, startPromise = null;
   let generation = 0;
 
+  function createSecureSessionId() {
+    const api = window.crypto;
+    if (api && typeof api.randomUUID === "function") return api.randomUUID();
+    if (!api || typeof api.getRandomValues !== "function") {
+      throw new Error("Secure random number generation is unavailable.");
+    }
+    const bytes = new Uint8Array(16);
+    api.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+  }
+
   function getSessionId(id) {
     const key = STORAGE_KEY + ":" + id;
     try {
       let value = localStorage.getItem(key);
       if (!value || value.length < 16) {
-        value = crypto.randomUUID ? crypto.randomUUID() : "ds-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        value = createSecureSessionId();
         localStorage.setItem(key, value);
       }
       return value;
     } catch (_) {
-      return "ds-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      return createSecureSessionId();
     }
   }
 
@@ -148,7 +162,14 @@
     stop();
     const current = generation;
     userId = user.id;
-    sessionId = getSessionId(user.id);
+    try {
+      sessionId = getSessionId(user.id);
+    } catch (error) {
+      userId = null;
+      setStatus("ساخت شناسه امن نشست ممکن نشد؛ مرورگر یا HTTPS را بررسی کنید.");
+      console.warn("Dany presence secure session ID unavailable:", error);
+      return;
+    }
     const run = (async () => {
       await loadPreference();
       if (current !== generation || userId !== user.id) return;
