@@ -143,7 +143,7 @@
     if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("مخاطب اکنون در تماس دیگری است.","error");}
    }).on("broadcast",{event:"end"},({payload})=>{
     if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);stopDanyRingtone();danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("تماس توسط مخاطب پایان یافت.");}
-   }).on("broadcast",{event:"rtc-offer"},({payload})=>receiveSignal(id,"rtc-offer",payload).catch(e=>status("دریافت Offer ناموفق بود: "+e.message,"error")))
+   }).on("broadcast",{event:"rtc-offer"},({payload})=>receiveSignal(id,"rtc-offer",payload).catch(e=>status("دریافت اطلاعات تماس ناموفق بود: "+e.message,"error")))
     .on("broadcast",{event:"rtc-answer"},({payload})=>receiveSignal(id,"rtc-answer",payload).catch(e=>status("دریافت Answer ناموفق بود: "+e.message,"error")))
     .on("broadcast",{event:"rtc-ice"},({payload})=>receiveSignal(id,"rtc-ice",payload).catch(e=>console.warn("ICE candidate error",e)));
    channel.subscribe((s,error)=>{if(s==="SUBSCRIBED")finish();else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s))finish(Error("خطای Supabase Realtime تماس: "+s+(error?.message?" — "+error.message:"")));});
