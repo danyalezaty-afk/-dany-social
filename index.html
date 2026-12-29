@@ -1131,6 +1131,8 @@ async function startMessage(otherId){if(otherId===user.id)return;const q=await d
 async function openChat(id,p){
  if(!activeChatId)history.pushState({danyPage:"messages",danyChat:true},"",location.pathname+location.search);
  activeChatId=id;activeCallConversationId=id;$("chatCallPanel").classList.add("hidden");$("inboxPanel").classList.add("hidden");$("chatPanel").classList.remove("hidden");
+ const callButtons=[...document.querySelectorAll("#chatPanel .chat-call-actions button")];
+ callButtons.forEach(button=>{button.disabled=true;button.dataset.callReady="0";button.setAttribute("aria-busy","true");});
  $("chatTitle").textContent=p?.display_name||p?.username||"گفتگو";say("messageStatus","در حال اتصال به پیام‌رسان زنده…");
  await loadChat();
  if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
@@ -1143,7 +1145,15 @@ async function openChat(id,p){
    if(status==="SUBSCRIBED")say("messageStatus","اتصال زنده برقرار است؛ پیام‌های تازه خودکار می‌رسند.","success");
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")say("messageStatus","اتصال زنده برقرار نشد؛ گفتگو را دوباره باز کنید. "+(error?.message||""),"error");
   });
- try{await prepareCallRealtimeAuth();callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);}catch(e){say("messageStatus","کانال تماس آماده نشد: "+(e?.message||String(e)),"error");}
+ try{
+  await prepareCallRealtimeAuth();
+  callSignalChannel=callSignalChannels[chatId]||subscribeCallChannel(chatId);
+  await callSignalReady[chatId];
+  if(activeChatId===chatId)callButtons.forEach(button=>{button.disabled=false;button.dataset.callReady="1";button.removeAttribute("aria-busy");});
+ }catch(e){
+  if(activeChatId===chatId)callButtons.forEach(button=>{button.disabled=false;button.dataset.callReady="retry";button.removeAttribute("aria-busy");});
+  say("messageStatus","آماده‌سازی کانال تماس کامل نشد؛ دکمه تماس با لمس بعدی دوباره تلاش می‌کند: "+(e?.message||String(e)),"error");
+ }
 }
 
 let danyPendingIncomingCall=null,danyRingContext=null,danyRingTimer=null,danyRingOscillators=[];
