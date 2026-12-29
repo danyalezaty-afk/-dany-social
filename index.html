@@ -3081,6 +3081,7 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
 
 
 
+<style id="dany-communities-ui">#communities{max-width:920px;margin:0 auto}.community-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.community-card,.community-message{padding:13px;margin:9px 0;border:1px solid var(--dany-border);border-radius:14px;background:var(--dany-input);overflow-wrap:anywhere}.community-card h4{margin:0}.community-card p{color:var(--dany-muted)}.community-detail-head{display:flex;align-items:center;gap:12px}.community-detail-head h3,.community-detail-head p{margin:0}.community-message small{display:block;color:var(--dany-muted);margin-bottom:5px}.community-directory-grid,.community-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.community-compose{display:flex;gap:8px;margin-top:10px}.community-compose textarea{flex:1;min-width:0}@media(max-width:620px){.community-directory-grid,.community-form-grid{grid-template-columns:1fr}.community-compose{flex-direction:column}}</style>
 <script id="dany-social-communities-controller">
 let activeSocialCommunity=null;
 function showCommunityCreate(){$("communityCreate").classList.remove("hidden");}
@@ -3143,6 +3144,7 @@ async function publishChannelPost(){const f=$("communityChannelText"),content=f.
 <div id="dany-glass-dock" class="dany-glass-dock" aria-label="دکمه‌های اصلی">
   <button type="button" onclick="page('home')" aria-label="خانه"><span aria-hidden="true">⌂</span><small>خانه</small></button>
   <button type="button" onclick="page('search')" aria-label="جستجو"><span aria-hidden="true">⌕</span><small>جستجو</small></button>
+  <button type="button" onclick="page('communities')" aria-label="جوامع"><span aria-hidden="true">♧</span><small>جوامع</small></button>
   <button type="button" onclick="page('messages')" aria-label="گفتگو"><span aria-hidden="true">✉</span><small>گفتگو</small></button>
   <button type="button" class="dock-create" onclick="page('createPost')" aria-label="ایجاد پست"><span aria-hidden="true">＋</span><small>پست</small></button>
   <button type="button" onclick="page('notifications')" aria-label="اعلان‌ها"><span aria-hidden="true">♧</span><small>اعلان‌ها</small></button>
