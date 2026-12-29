@@ -107,7 +107,7 @@ if (!serviceWorker.includes("dany-social-shell-v24")) throw new Error("Service-w
 if (!html.includes('id="dany-branded-splash"') || !html.includes('dany-social-icon.svg') || !html.includes('dany-branded-splash-controller')) throw new Error("Branded first-launch splash screen is missing.");
 if (!html.includes("dany-splash-enter") || !html.includes("prefers-reduced-motion:reduce") || !html.includes("setTimeout(hide,2200)")) throw new Error("Splash animation must be lightweight, respect reduced motion, and never block startup.");
 const capacitorConfig = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
-if (!capacitorConfig.plugins?.SplashScreen || capacitorConfig.plugins.SplashScreen.launchAutoHide !== true || capacitorConfig.plugins.SplashScreen.showSpinner !== false) throw new Error("Native Capacitor splash screen is not configured for automatic, spinner-free startup.");
+if (!capacitorConfig.plugins?.SplashScreen || capacitorConfig.plugins.SplashScreen.launchAutoHide !== true || capacitorConfig.plugins.SplashScreen.launchShowDuration !== 1100 || capacitorConfig.plugins.SplashScreen.showSpinner !== false) throw new Error("Native Capacitor splash screen is not configured for automatic, spinner-free startup.");
 const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
 if (!packageJson.dependencies?.["@capacitor/splash-screen"]) throw new Error("Native branded splash-screen plugin dependency is missing.");
 
