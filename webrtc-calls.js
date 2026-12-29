@@ -28,7 +28,7 @@
   const pattern=enabled?/(speaker|loudspeaker|بلندگو)/i:/(earpiece|receiver|گوشی|سماعه)/i;
   const target=outputs.find(device=>pattern.test(device.label||""));
   if(!target)throw Error("خروجی موردنظر در این مرورگر شناسایی نشد.");
-  const nodes=[...document.querySelectorAll("#callVideoGrid audio")];
+  const nodes=[...document.querySelectorAll("#callVideoGrid audio,#callVideoGrid video")];
   await Promise.all(nodes.map(node=>node.setSinkId(target.deviceId)));
   state.audioOutputDeviceId=target.deviceId;state.speakerEnabled=!!enabled;
   if(announce)status(enabled?"بلندگو روشن شد.":"صدای گوشی فعال شد.","success");
@@ -39,7 +39,7 @@
   const nativeRoute=window.Capacitor?.Plugins?.AudioRoute;
   if(nativeRoute?.resetAudioRoute)try{await nativeRoute.resetAudioRoute();}catch(error){console.warn("Audio route reset failed",error);}
   else if(typeof HTMLMediaElement!=="undefined"&&typeof HTMLMediaElement.prototype.setSinkId==="function"){
-   const nodes=[...document.querySelectorAll("#callVideoGrid audio")];
+   const nodes=[...document.querySelectorAll("#callVideoGrid audio,#callVideoGrid video")];
    await Promise.all(nodes.map(node=>node.setSinkId("default").catch(()=>{})));
   }
  }
@@ -67,7 +67,7 @@
    if(node)node.replaceWith(replacement);else grid.append(replacement);
    node=replacement;
   }else if(node.srcObject!==stream)node.srcObject=stream;
-  if(node.tagName==="AUDIO"&&state.audioOutputDeviceId&&typeof node.setSinkId==="function")node.setSinkId(state.audioOutputDeviceId).catch(error=>console.warn("Audio output selection failed",error));
+  if(state.audioOutputDeviceId&&typeof node.setSinkId==="function")node.setSinkId(state.audioOutputDeviceId).catch(error=>console.warn("Audio output selection failed",error));
   const playRemote=()=>{const result=node.play();if(result?.catch)result.catch(()=>status("برای نمایش تصویر یا پخش صدا، صفحه تماس را لمس کنید.","error"));};
   track.addEventListener?.("unmute",playRemote,{once:true});
   playRemote();
@@ -144,7 +144,7 @@
    }).on("broadcast",{event:"end"},({payload})=>{
     if(payload?.from!==user?.id&&activeCallConversationId===id){removePeer(id);stopDanyRingtone();danyCallMicEnabled=false;danyCallCameraEnabled=false;if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";syncCallControls();status("تماس توسط مخاطب پایان یافت.");}
    }).on("broadcast",{event:"rtc-offer"},({payload})=>receiveSignal(id,"rtc-offer",payload).catch(e=>status("دریافت اطلاعات تماس ناموفق بود: "+e.message,"error")))
-    .on("broadcast",{event:"rtc-answer"},({payload})=>receiveSignal(id,"rtc-answer",payload).catch(e=>status("دریافت Answer ناموفق بود: "+e.message,"error")))
+    .on("broadcast",{event:"rtc-answer"},({payload})=>receiveSignal(id,"rtc-answer",payload).catch(e=>status("دریافت پاسخ تماس ناموفق بود: "+e.message,"error")))
     .on("broadcast",{event:"rtc-ice"},({payload})=>receiveSignal(id,"rtc-ice",payload).catch(e=>console.warn("ICE candidate error",e)));
    channel.subscribe((s,error)=>{if(s==="SUBSCRIBED")finish();else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s))finish(Error("خطای Supabase Realtime تماس: "+s+(error?.message?" — "+error.message:"")));});
   });
@@ -172,7 +172,7 @@
   pc.ontrack=e=>appendRemote(id,e.track,e.streams?.[0]||null);
   pc.onconnectionstatechange=()=>{
    if(pc.connectionState==="connected")status("تماس برقرار شد؛ صدا و تصویر در حال انتقال است.","success");
-   else if(pc.connectionState==="failed")status("اتصال مستقیم برقرار نشد؛ این شبکه احتمالاً به TURN Server نیاز دارد.","error");
+   else if(pc.connectionState==="failed")status("اتصال مستقیم برقرار نشد؛ کیفیت اتصال این شبکه برای تماس مستقیم کافی نیست؛ اتصال اینترنت را بررسی کنید.","error");
    else if(pc.connectionState==="disconnected")status("اتصال شبکه قطع شد؛ در حال تلاش برای بازیابی…","error");
   };
   if(isCaller){
