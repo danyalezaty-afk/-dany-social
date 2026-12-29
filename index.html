@@ -1359,12 +1359,25 @@ async function loadAdminAudit(){
 }
 async function loadAdminReports(){
  const box=$("adminReports");box.textContent="در حال دریافت گزارش‌ها…";
- const check=await db.rpc("is_dany_admin");
- if(check.error||check.data!==true){box.textContent="دسترسی مدیر تأیید نشد.";return}
- const r=await db.from("user_reports").select("id,reporter_id,reported_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100);
- if(r.error){box.textContent="خطا در دریافت گزارش‌ها: "+r.error.message;return}
- if(!r.data?.length){box.textContent="گزارش بازی وجود ندارد.";return}
- box.innerHTML=r.data.map(x=>'<article class="post"><b>گزارش: '+esc(x.id)+'</b><p>گزارش‌دهنده: '+esc(x.reporter_id)+'</p><p>کاربر گزارش‌شده: '+esc(x.reported_id)+'</p><p>دلیل: '+esc(x.reason)+'</p><p>وضعیت: '+esc(x.status)+'</p><p class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</p><button class="alt" onclick="setReportStatus(\''+esc(x.id)+'\',\'reviewing\')">در حال بررسی</button><button class="alt" onclick="setReportStatus(\''+esc(x.id)+'\',\'resolved\')">رسیدگی شد</button><button class="alt" onclick="setReportStatus(\''+esc(x.id)+'\',\'dismissed\')">رد گزارش</button></article>').join("");
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
+ const result=await db.from("user_reports").select("id,reporter_id,reported_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100);
+ if(result.error){box.textContent="خطا در دریافت گزارش‌ها: "+result.error.message;return;}
+ box.replaceChildren();
+ for(const report of result.data||[]){
+  const article=document.createElement("article");article.className="post";
+  const title=document.createElement("b");title.textContent="گزارش: "+report.id;
+  const reporter=document.createElement("p");reporter.textContent="گزارش‌دهنده: "+report.reporter_id;
+  const reported=document.createElement("p");reported.textContent="کاربر گزارش‌شده: "+report.reported_id;
+  const reason=document.createElement("p");reason.textContent="دلیل: "+(report.reason||"—");
+  const status=document.createElement("p");status.textContent="وضعیت: "+(report.status||"—");
+  const date=document.createElement("p");date.className="muted";date.textContent=new Date(report.created_at).toLocaleString();
+  const actions=document.createElement("div");actions.className="owner-user-actions";
+  for(const [label,value] of [["در حال بررسی","reviewing"],["رسیدگی شد","resolved"],["رد گزارش","dismissed"]]){
+   const button=document.createElement("button");button.type="button";button.className="alt";button.textContent=label;button.addEventListener("click",()=>setReportStatus(report.id,value));actions.append(button);
+  }
+  article.append(title,reporter,reported,reason,status,date,actions);box.append(article);
+ }
+ if(!box.children.length)box.textContent="گزارش بازی وجود ندارد.";
 }
 async function setReportStatus(id,status){
  const allowed=["reviewing","resolved","dismissed"];
