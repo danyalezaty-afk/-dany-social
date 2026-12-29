@@ -1264,36 +1264,44 @@ async function adminAllowed(){const r=await db.rpc("is_dany_owner");return !r.er
 async function loadAdminUsers(recent=false,direction=0){
  const box=$("adminUsers"),stats=$("adminUserStats");if(!box||!stats)return;
  box.textContent="در حال دریافت فهرست کاربران…";
- if(!await adminAllowed()){box.textContent="دسترسی مالک تأیید نشد.";return}
- const input=$("adminUserQuery");
- const q=(input?.value||"").trim().replace(/[,%()_*]/g,"");
+ if(!await adminAllowed()){box.textContent="دسترسی مالک تأیید نشد.";return;}
+ const input=$("adminUserQuery"),q=(input?.value||"").trim().replace(/[,%()_*]/g,"");
  if(direction===0){
-  if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return}
-  adminUsersSearch=recent?null:q;
-  adminUsersOffset=0;
- }else{
-  adminUsersOffset=Math.max(0,adminUsersOffset+(direction*50));
- }
+  if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return;}
+  adminUsersSearch=recent?null:q;adminUsersOffset=0;
+ }else adminUsersOffset=Math.max(0,adminUsersOffset+(direction*50));
  try{
-  const r=await db.rpc("admin_list_users",{p_search:adminUsersSearch,p_limit:50,p_offset:adminUsersOffset});
-  if(r.error)throw r.error;
-  const rows=r.data||[];
-  const total=rows.length?Number(rows[0].total_count):0;
-  if(total>0&&adminUsersOffset>=total){adminUsersOffset=Math.max(0,Math.floor((total-1)/50)*50);return loadAdminUsers(true,0)}
-  const first=rows.length?adminUsersOffset+1:0;
-  const last=adminUsersOffset+rows.length;
+  const result=await db.rpc("admin_list_users",{p_search:adminUsersSearch,p_limit:50,p_offset:adminUsersOffset});
+  if(result.error)throw result.error;
+  const rows=result.data||[],total=rows.length?Number(rows[0].total_count):0;
+  if(total>0&&adminUsersOffset>=total){adminUsersOffset=Math.max(0,Math.floor((total-1)/50)*50);return loadAdminUsers(true,0);}
+  const first=rows.length?adminUsersOffset+1:0,last=adminUsersOffset+rows.length;
   stats.textContent="کاربران: "+total+" · نمایش "+first+" تا "+last;
-  const cards=rows.map(u=>{
-   const status=u.is_suspended?"تعلیق‌شده":(u.is_online?"آنلاین":(u.last_seen_at?"آخرین بازدید: "+new Date(u.last_seen_at).toLocaleString("fa-AF"):"وضعیت حضور پنهان یا ثبت‌نشده"));
-   const statusClass=u.is_suspended?"owner-status-suspended":(u.is_online?"owner-status-online":"");
-   const privacy=u.profile_visibility==="private"?"خصوصی":(u.profile_visibility==="followers"?"دنبال‌کنندگان":"عمومی");
-   return '<article class="post owner-user-card"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username||"بدون نام کاربری")+' · '+esc(new Date(u.created_at).toLocaleDateString("fa-AF"))+'</p><p class="'+statusClass+'">'+esc(status)+'</p><p class="muted">حریم خصوصی: '+esc(privacy)+' · پست‌ها: '+esc(u.posts_count)+' · گزارش‌ها: '+esc(u.reports_received)+'</p><div class="owner-user-actions"><button type="button" class="alt" onclick="openUser(\''+esc(u.user_id)+'\')">مشاهده پروفایل</button>'+(u.is_suspended?'<button type="button" class="alt" onclick="adminUserControl(\''+esc(u.user_id)+'\',\'restore\')">رفع تعلیق</button>':'<button type="button" onclick="adminUserControl(\''+esc(u.user_id)+'\',\'suspend\')">تعلیق ۲۴ ساعته</button>')+'</div></article>';
-  }).join("");
-  const page=Math.floor(adminUsersOffset/50)+1;
-  const pages=Math.max(1,Math.ceil(total/50));
-  const pagination=total>50?'<div class="owner-user-pagination"><button type="button" class="alt" '+(adminUsersOffset===0?'disabled':'')+' onclick="loadAdminUsers(true,-1)">قبلی</button><span>صفحه '+page+' از '+pages+'</span><button type="button" class="alt" '+(adminUsersOffset+rows.length>=total?'disabled':'')+' onclick="loadAdminUsers(true,1)">بعدی</button></div>':"";
-  box.innerHTML=(cards||"کاربری پیدا نشد.")+pagination;
- }catch(error){box.textContent="دریافت فهرست کاربران ناموفق بود: "+(error?.message||String(error))}
+  box.replaceChildren();
+  for(const account of rows){
+   const article=document.createElement("article");article.className="post owner-user-card";
+   const name=document.createElement("b");name.textContent=account.display_name||"کاربر";
+   const meta=document.createElement("p");meta.className="muted";meta.textContent="@"+(account.username||"بدون نام کاربری")+" · "+new Date(account.created_at).toLocaleDateString("fa-AF");
+   const status=document.createElement("p");status.className=account.is_suspended?"owner-status-suspended":(account.is_online?"owner-status-online":"");
+   status.textContent=account.is_suspended?"تعلیق‌شده":(account.is_online?"آنلاین":(account.last_seen_at?"آخرین بازدید: "+new Date(account.last_seen_at).toLocaleString("fa-AF"):"وضعیت حضور پنهان یا ثبت‌نشده"));
+   const privacy=document.createElement("p");privacy.className="muted";
+   const privacyLabel=account.profile_visibility==="private"?"خصوصی":(account.profile_visibility==="followers"?"دنبال‌کنندگان":"عمومی");
+   privacy.textContent="حریم خصوصی: "+privacyLabel+" · پست‌ها: "+Number(account.posts_count||0)+" · گزارش‌ها: "+Number(account.reports_received||0);
+   const actions=document.createElement("div");actions.className="owner-user-actions";
+   const view=document.createElement("button");view.type="button";view.className="alt";view.textContent="مشاهده پروفایل";view.addEventListener("click",()=>openUser(account.user_id));
+   const control=document.createElement("button");control.type="button";control.className=account.is_suspended?"alt":"";control.textContent=account.is_suspended?"رفع تعلیق":"تعلیق ۲۴ ساعته";
+   control.addEventListener("click",()=>adminUserControl(account.user_id,account.is_suspended?"restore":"suspend"));
+   actions.append(view,control);article.append(name,meta,status,privacy,actions);box.append(article);
+  }
+  if(!rows.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="کاربری پیدا نشد.";box.append(empty);}
+  if(total>50){
+   const pagination=document.createElement("div");pagination.className="owner-user-pagination";
+   const previous=document.createElement("button");previous.type="button";previous.className="alt";previous.textContent="قبلی";previous.disabled=adminUsersOffset===0;previous.addEventListener("click",()=>loadAdminUsers(true,-1));
+   const page=document.createElement("span");page.textContent="صفحه "+(Math.floor(adminUsersOffset/50)+1)+" از "+Math.max(1,Math.ceil(total/50));
+   const next=document.createElement("button");next.type="button";next.className="alt";next.textContent="بعدی";next.disabled=adminUsersOffset+rows.length>=total;next.addEventListener("click",()=>loadAdminUsers(true,1));
+   pagination.append(previous,page,next);box.append(pagination);
+  }
+ }catch(error){box.textContent="دریافت فهرست کاربران ناموفق بود: "+(error?.message||String(error));}
 }
 async function adminUserControl(userId,action){
  if(!await adminAllowed())return alert("دسترسی مدیر تأیید نشد.");
