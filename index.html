@@ -1361,26 +1361,29 @@ async function loadAdminAudit(){
  if(!logs.length)box.textContent="هنوز اقدامی ثبت نشده است.";
 }
 async function loadAdminReports(){
- const box=$("adminReports");box.textContent="در حال دریافت گزارش‌ها…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
+ const box=$("adminReports");if(!box)return;box.textContent="در حال دریافت گزارش‌ها…";
+ if(!await adminAllowed()){box.textContent="دسترسی مالک تأیید نشد.";return;}
  const result=await db.from("user_reports").select("id,reporter_id,reported_id,reason,status,created_at").order("created_at",{ascending:false}).limit(100);
  if(result.error){box.textContent="خطا در دریافت گزارش‌ها: "+result.error.message;return;}
  box.replaceChildren();
+ const statusLabels={pending:"در انتظار بررسی",reviewing:"در حال بررسی",resolved:"رسیدگی شد",dismissed:"رد شده"};
  for(const report of result.data||[]){
-  const article=document.createElement("article");article.className="post";
-  const title=document.createElement("b");title.textContent="گزارش: "+report.id;
-  const reporter=document.createElement("p");reporter.textContent="گزارش‌دهنده: "+report.reporter_id;
-  const reported=document.createElement("p");reported.textContent="کاربر گزارش‌شده: "+report.reported_id;
-  const reason=document.createElement("p");reason.textContent="دلیل: "+(report.reason||"—");
-  const status=document.createElement("p");status.textContent="وضعیت: "+(report.status||"—");
-  const date=document.createElement("p");date.className="muted";date.textContent=new Date(report.created_at).toLocaleString();
+  const article=document.createElement("article");article.className="post owner-report-card";
+  const title=document.createElement("h4");title.textContent="گزارش کاربر";
+  const reporter=document.createElement("p");reporter.textContent="شناسه گزارش‌دهنده: "+report.reporter_id;
+  const reported=document.createElement("p");reported.textContent="شناسه کاربر گزارش‌شده: "+report.reported_id;
+  const bodyLabel=document.createElement("b");bodyLabel.textContent="متن گزارش";
+  const reason=document.createElement("div");reason.className="owner-report-body";reason.textContent=(report.reason||"متنی برای این گزارش ثبت نشده است.");
+  reason.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;direction:rtl;text-align:right;font-size:15px;line-height:2;padding:14px;margin:8px 0 12px;border:1px solid var(--dany-border,var(--dany-line,#ddd));border-radius:12px;background:var(--dany-card,#fff);";
+  const status=document.createElement("p");status.textContent="وضعیت: "+(statusLabels[report.status]||report.status||"نامشخص");
+  const date=document.createElement("p");date.className="muted";date.textContent="تاریخ ثبت: "+(report.created_at?new Date(report.created_at).toLocaleString("fa-AF"):"نامشخص");
   const actions=document.createElement("div");actions.className="owner-user-actions";
   for(const [label,value] of [["در حال بررسی","reviewing"],["رسیدگی شد","resolved"],["رد گزارش","dismissed"]]){
    const button=document.createElement("button");button.type="button";button.className="alt";button.textContent=label;button.addEventListener("click",()=>setReportStatus(report.id,value));actions.append(button);
   }
-  article.append(title,reporter,reported,reason,status,date,actions);box.append(article);
+  article.append(title,reporter,reported,bodyLabel,reason,status,date,actions);box.append(article);
  }
- if(!box.children.length)box.textContent="گزارش بازی وجود ندارد.";
+ if(!box.children.length)box.textContent="گزارش ثبت‌شده‌ای وجود ندارد.";
 }
 async function setReportStatus(id,status){
  const allowed=["reviewing","resolved","dismissed"];
