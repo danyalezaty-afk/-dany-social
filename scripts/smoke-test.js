@@ -9,6 +9,9 @@ const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
 if (!scripts.length) throw new Error("No inline application scripts found.");
 scripts.forEach((s, i) => new vm.Script(s, { filename: "index-inline-" + i + ".js" }));
 new vm.Script(rtc, { filename: "webrtc-calls.js" });
+if (!html.includes("dany-profile-pro-v1") || !html.includes('id="profileUsername"') || !html.includes("previewProfileAvatar(this)") || !html.includes("async function saveProfile") || !html.includes("profile_visibility") || !html.includes("public-profile-posts") || !html.includes("profile-post-grid")) throw new Error("Enhanced profile editor, privacy, public profile, or post layout is incomplete.");
+if (!html.includes("updateProfileBioCount()") || !html.includes("unique constraint") || !html.includes("profiles_username_key")) throw new Error("Profile validation, live bio counter, or username uniqueness handling is missing.");
+if (!html.includes("profileUsername") || !html.includes('toLocaleString("fa-AF")') || !html.includes("loadOwnStats") || !html.includes("loadMyPosts")) throw new Error("Profile statistics and content loading are incomplete.");
 const required = [
  "createClient","flowType:\"pkce\"","persistSession:true","autoRefreshToken:true",
  "async function publish","posts-media","avatars","media_url","async function loadFeed",
@@ -45,7 +48,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v15") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
+if (!serviceWorker.includes("dany-social-shell-v16") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
 if (/nova/i.test(html)) throw new Error("Legacy Nova-prefixed code remains in the application.");
 const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
