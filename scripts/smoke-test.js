@@ -67,4 +67,4 @@ if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Nat
 if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
-if (/box\\.innerHTML=rows\\.map/.test(html) || !html.includes("row.dataset.userId=peer") || !html.includes("audio.addEventListener(\"click\",()=>startCallFromList")) throw new Error("Call contacts must use safe DOM nodes and retain presence identifiers.");
+if (html.includes("box.innerHTML=rows.map") || !html.includes("row.dataset.userId=peer") || !html.includes("audio.addEventListener(\"click\",()=>startCallFromList")) throw new Error("Call contacts must use safe DOM nodes and retain presence identifiers.");
