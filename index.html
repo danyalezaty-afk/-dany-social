@@ -1211,23 +1211,21 @@ async function saveProfile(){
  if(!/^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z0-9._]{3,24}$/.test(username))return say("profileMsg","نام کاربری باید ۳ تا ۲۴ نویسه و شامل حروف انگلیسی کوچک، عدد، نقطه یا زیرخط باشد و با نقطه شروع یا تمام نشود.","error");
  if(Array.from(bio).length>500)return say("profileMsg","معرفی کوتاه نباید بیشتر از ۵۰۰ نویسه باشد.","error");
  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024))return say("profileMsg","فایل عکس معتبر نیست یا حجم آن بیشتر از ۵ مگابایت است.","error");
- button.disabled=true;const original=button.innerHTML;button.textContent="در حال ذخیره…";say("profileMsg","در حال ثبت تغییرات…");
+ button.disabled=true;const originalLabel=button.textContent;button.textContent="در حال ذخیره…";say("profileMsg","در حال ثبت تغییرات…");
  try{
-  let avatar_url=profile?.avatar_url||null;
-  if(file)avatar_url=await upload("avatars",file,5*1024*1024);
-  const result=await db.from("profiles").update({username,display_name:displayName,bio,avatar_url,profile_visibility:$("profileVisibility")?.value||"public",updated_at:new Date().toISOString()}).eq("id",user.id).select().single();
+  let avatarUrl=profile?.avatar_url||null;
+  if(file)avatarUrl=await upload("avatars",file,5*1024*1024);
+  const result=await db.from("profiles").update({username,display_name:displayName,bio,avatar_url:avatarUrl,profile_visibility:$("profileVisibility")?.value||"public",updated_at:new Date().toISOString()}).eq("id",user.id).select().single();
   if(result.error)throw result.error;
   profile=result.data;
   if(profileAvatarPreviewUrl){URL.revokeObjectURL(profileAvatarPreviewUrl);profileAvatarPreviewUrl=null;}
-  $("avatarFile").value="";syncProfileEditor();
-  if(avatar_url){const img=document.createElement("img");img.className="avatar";img.alt="عکس پروفایل";img.src=avatar_url;$("avatarView").replaceChildren(img);}
-  else $("avatarView").innerHTML='<div class="profile-avatar-placeholder" aria-label="عکس پروفایل تنظیم نشده"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>';
+  $("avatarFile").value="";syncProfileEditor();renderAvatarView(avatarUrl);
   $("profileHeading").textContent=profile.display_name||"پروفایل من";$("profileHandle").textContent="@"+profile.username;
   say("profileMsg","تغییرات پروفایل با موفقیت ذخیره شد.","success");
  }catch(error){
   const message=error?.message||String(error);
   say("profileMsg",/duplicate key|profiles_username_key|unique constraint/i.test(message)?"این نام کاربری قبلاً ثبت شده است؛ نام دیگری انتخاب کنید.":message,"error");
- }finally{button.disabled=false;button.innerHTML=original;}
+ }finally{button.disabled=false;button.textContent=originalLabel;}
 }
 async function searchUsers(){
  const input=$("query"),box=$("users");
