@@ -103,6 +103,14 @@ for (const marker of ["--dany-brand:#06b6d4","--dany-card:var(--dany-bg)","--dan
 if (!html.includes('<meta name="theme-color" content="#0f172a">')) throw new Error("PWA browser theme color is not synchronized with Dany Social background.");
 if (!serviceWorker.includes("dany-social-shell-v24")) throw new Error("Service-worker cache was not bumped for the unified brand theme.");
 
+
+if (!html.includes('id="dany-branded-splash"') || !html.includes('dany-social-icon.svg') || !html.includes('dany-branded-splash-controller')) throw new Error("Branded first-launch splash screen is missing.");
+if (!html.includes("dany-splash-enter") || !html.includes("prefers-reduced-motion:reduce") || !html.includes("setTimeout(hide,2200)")) throw new Error("Splash animation must be lightweight, respect reduced motion, and never block startup.");
+const capacitorConfig = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+if (!capacitorConfig.plugins?.SplashScreen || capacitorConfig.plugins.SplashScreen.launchAutoHide !== true || capacitorConfig.plugins.SplashScreen.showSpinner !== false) throw new Error("Native Capacitor splash screen is not configured for automatic, spinner-free startup.");
+const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
+if (!packageJson.dependencies?.["@capacitor/splash-screen"]) throw new Error("Native branded splash-screen plugin dependency is missing.");
+
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
 const voiceExpiry = fs.readFileSync("supabase/migrations/20261229120000_voice_message_auto_expiry.sql", "utf8");
