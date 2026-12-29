@@ -1319,13 +1319,22 @@ async function adminDeletePost(id){
 }
 async function loadAdminAudit(){
  const box=$("adminAudit");if(!box)return;box.textContent="در حال دریافت تاریخچه…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
- const r=await db.functions.invoke("admin-user-control",{body:{action:"audit_list"}});
- if(r.error){let detail=r.error.message;try{const b=await r.error.context.json();if(b?.error)detail=b.error}catch{}box.textContent="خطا در دریافت تاریخچه: "+detail;return}
- if(r.data?.error){box.textContent="خطا: "+r.data.error;return}
- const logs=r.data?.logs||[];if(!logs.length){box.textContent="هنوز اقدامی ثبت نشده است.";return}
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
+ const result=await db.functions.invoke("admin-user-control",{body:{action:"audit_list"}});
+ if(result.error){let detail=result.error.message;try{const body=await result.error.context.json();if(body?.error)detail=body.error;}catch{}box.textContent="خطا در دریافت تاریخچه: "+detail;return;}
+ if(result.data?.error){box.textContent="خطا: "+result.data.error;return;}
+ const logs=result.data?.logs||[];box.replaceChildren();
  const labels={user_suspended:"تعلیق کاربر برای ۲۴ ساعت",user_restored:"رفع تعلیق کاربر",post_deleted:"حذف پست",admin_login:"ورود مدیر",admin_logout:"خروج مدیر",admin_access_denied:"تلاش ناموفق برای دسترسی به پنل مدیریت"};
- box.innerHTML=logs.map(x=>'<article class="post"><b>'+esc(labels[x.action]||x.action)+'</b><p>مدیر: '+esc(x.actor_id)+'</p><p>کاربر هدف: '+esc(x.target_user_id||"—")+'</p><p>شناسه پست: '+esc(x.target_post_id||"—")+'</p><p class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</p></article>').join("");
+ for(const log of logs){
+  const article=document.createElement("article");article.className="post";
+  const title=document.createElement("b");title.textContent=labels[log.action]||log.action;
+  const actor=document.createElement("p");actor.textContent="مدیر: "+(log.actor_id||"—");
+  const target=document.createElement("p");target.textContent="کاربر هدف: "+(log.target_user_id||"—");
+  const post=document.createElement("p");post.textContent="شناسه پست: "+(log.target_post_id||"—");
+  const date=document.createElement("p");date.className="muted";date.textContent=new Date(log.created_at).toLocaleString();
+  article.append(title,actor,target,post,date);box.append(article);
+ }
+ if(!logs.length)box.textContent="هنوز اقدامی ثبت نشده است.";
 }
 async function loadAdminReports(){
  const box=$("adminReports");box.textContent="در حال دریافت گزارش‌ها…";
