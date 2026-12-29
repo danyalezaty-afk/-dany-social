@@ -1,8 +1,11 @@
-const CACHE_NAME = 'dany-social-shell-v16';
+const CACHE_NAME = 'dany-social-shell-v19';
 const APP_SHELL = [
   './',
   './index.html',
   './webrtc-calls.js',
+  './dany-presence.js',
+  './dany-owner.js',
+  './dany-governance.js',
   './manifest.json',
   './dany-social-icon.svg'
 ];
