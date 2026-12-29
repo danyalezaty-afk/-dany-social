@@ -187,7 +187,7 @@
    const peer=pending.peer||{id:pending.from,display_name:"گفتگو"};
    page("messages");await openChat(pending.conversationId,peer);
    el("chatCallPanel")?.classList.remove("hidden");
-   if(el("callVideoGrid"))el("callVideoGrid").innerHTML="<div class=\\"dany-call-placeholder\\"><div class=\\"dany-call-avatar\\">DS</div><h2>در حال اتصال به تماس ورودی…</h2></div>";
+   if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال اتصال به تماس ورودی…</h2></div>';
    activeCallConversationId=pending.conversationId;callSignalChannel=callSignalChannels[pending.conversationId]||pending.channel;
    await signal(callSignalChannel,"accept",{mode:pending.mode});
    await joinCall(pending.mode,pending.conversationId,false);
