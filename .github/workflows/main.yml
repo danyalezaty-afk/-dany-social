@@ -3,7 +3,7 @@ name: Dany Social Android APK + Owner Console
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, fix/webrtc-video-track-rendering, feat/dany-brand-theme]
+    branches: [main, fix/webrtc-video-track-rendering, feat/dany-brand-theme, fix/post-webm-picker-regression]
     paths:
       - "index.html"
       - "webrtc-calls.js"
