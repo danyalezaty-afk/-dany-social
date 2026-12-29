@@ -155,3 +155,9 @@ for (const item of ["community-realtime-invites-media-v1", "subscribeCommunityRe
  if (!html.includes(item)) throw new Error("Community realtime/invite/media UI missing: " + item);
 }
 if (!html.includes('from("posts-media").upload(path,file')) throw new Error("Community media must use the existing secured posts-media bucket.");
+
+
+const callPush = fs.readFileSync("supabase/functions/send-call-push/index.ts", "utf8");
+for (const marker of ['notification: { title: "تماس ورودی Dany Social"', 'type: "incoming_call"', 'conversation_id: conversationId', 'priority: "high"', 'ttl: "30s"', 'channel_id: "dany_calls"', 'sound: "default"', 'FCM_SERVICE_ACCOUNT_JSON_INVALID']) {
+  if (!callPush.includes(marker)) throw new Error("Background incoming-call FCM notification configuration missing: " + marker);
+}
