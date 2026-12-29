@@ -3080,6 +3080,65 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
 
 
 
+
+<script id="dany-social-communities-controller">
+let activeSocialCommunity=null;
+function showCommunityCreate(){$("communityCreate").classList.remove("hidden");}
+async function loadCommunities(){
+ if(!user)return;
+ const g=$("communityGroups"),c=$("communityChannels");g.textContent="در حال بارگذاری…";c.textContent="در حال بارگذاری…";
+ try{
+  const r=await db.from("social_communities").select("id,name,description,kind,visibility,join_policy").order("created_at",{ascending:false}).limit(100);
+  if(r.error)throw r.error;
+  const rows=r.data||[],ids=rows.map(x=>x.id);let ms=[];
+  if(ids.length){const m=await db.from("social_community_members").select("community_id,role,status").eq("user_id",user.id).in("community_id",ids);if(m.error)throw m.error;ms=m.data||[];}
+  const map=new Map(ms.map(x=>[x.community_id,x]));
+  function draw(box,list){box.replaceChildren();if(!list.length){box.textContent="موردی ثبت نشده است.";return;}
+   for(const x of list){const a=document.createElement("article"),h=document.createElement("h4"),p=document.createElement("p"),b=document.createElement("button"),meta=document.createElement("small");a.className="community-card";h.textContent=x.name;p.textContent=x.description||"بدون توضیحات";meta.textContent=x.visibility==="public"?"عمومی":"خصوصی";b.textContent="مشاهده";b.onclick=()=>openCommunity(x.id);a.append(h,p,meta,b);box.append(a);}
+  }
+  draw(g,rows.filter(x=>x.kind==="group"));draw(c,rows.filter(x=>x.kind==="channel"));
+ }catch(e){g.textContent="خطا: "+e.message;c.textContent="خطا: "+e.message;}
+}
+async function createCommunity(){
+ const name=$("communityName").value.trim(),description=$("communityDescription").value.trim(),kind=$("communityKind").value,visibility=$("communityVisibility").value;
+ if(name.length<2){$("communityCreateMsg").textContent="نام کوتاه است.";return;}
+ try{const r=await db.from("social_communities").insert({creator_id:user.id,name,description,kind,visibility,join_policy:visibility==="public"?"open":"invite"}).select("id").single();if(r.error)throw r.error;$("communityCreate").classList.add("hidden");await loadCommunities();await openCommunity(r.data.id);}
+ catch(e){$("communityCreateMsg").textContent="ایجاد ناموفق: "+e.message;}
+}
+async function openCommunity(id){
+ try{const r=await db.from("social_communities").select("id,name,description,kind,visibility,join_policy").eq("id",id).single();if(r.error)throw r.error;activeSocialCommunity=r.data;
+ const m=await db.from("social_community_members").select("role,status").eq("community_id",id).eq("user_id",user.id).maybeSingle();if(m.error)throw m.error;const member=m.data;
+ $("communityDirectory").classList.add("hidden");$("communityDetail").classList.remove("hidden");$("communityDetailName").textContent=r.data.name;$("communityDetailMeta").textContent=r.data.kind+" · "+r.data.visibility;$("communityDetailDescription").textContent=r.data.description||"";
+ const actions=$("communityMembershipActions");actions.replaceChildren();
+ if(!member&&r.data.visibility==="public"&&r.data.join_policy!=="invite"){const b=document.createElement("button");b.textContent="عضویت";b.onclick=()=>joinCommunity(id);actions.append(b);}
+ if(member?.status==="active"&&member.role!=="owner"){const b=document.createElement("button");b.className="alt";b.textContent="ترک جامعه";b.onclick=()=>leaveCommunity(id);actions.append(b);}
+ $("communityGroupChat").classList.toggle("hidden",r.data.kind!=="group"||member?.status!=="active");$("communityChannelFeed").classList.toggle("hidden",r.data.kind!=="channel");
+ $("communityChannelComposer").classList.toggle("hidden",!(member?.status==="active"&&["owner","admin","editor"].includes(member.role)));
+ if(r.data.kind==="group"&&member?.status==="active")await loadCommunityMessages(id);if(r.data.kind==="channel")await loadChannelPosts(id);
+ }catch(e){alert("باز کردن ناموفق: "+e.message);}
+}
+function closeCommunityDetail(){activeSocialCommunity=null;$("communityDetail").classList.add("hidden");$("communityDirectory").classList.remove("hidden");loadCommunities();}
+async function joinCommunity(id){try{const r=await db.from("social_community_members").insert({community_id:id,user_id:user.id,role:"member",status:"active"});if(r.error)throw r.error;await openCommunity(id);await loadCommunities();}catch(e){alert("عضویت ناموفق: "+e.message);}}
+async function leaveCommunity(id){if(!confirm("از این جامعه خارج شوید؟"))return;const r=await db.from("social_community_members").delete().eq("community_id",id).eq("user_id",user.id);if(r.error){alert(r.error.message);return;}closeCommunityDetail();}
+async function loadCommunityMessages(id){
+ const box=$("communityMessages");box.textContent="در حال دریافت…";
+ try{const r=await db.from("social_community_messages").select("id,sender_id,content,created_at").eq("community_id",id).order("created_at",{ascending:true}).limit(100);if(r.error)throw r.error;
+ const ids=[...new Set((r.data||[]).map(x=>x.sender_id))],pr=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};if(pr.error)throw pr.error;const pm=new Map((pr.data||[]).map(x=>[x.id,x]));box.replaceChildren();
+ for(const x of r.data||[]){const a=document.createElement("article"),h=document.createElement("small"),v=document.createElement("div"),p=pm.get(x.sender_id);a.className="community-message";h.textContent=(p?.display_name||p?.username||"کاربر")+" · "+new Date(x.created_at).toLocaleString("fa-IR");v.textContent=x.content;a.append(h,v);box.append(a);}
+ if(!r.data?.length)box.textContent="هنوز پیامی نیست.";
+ }catch(e){box.textContent="خطا: "+e.message;}
+}
+async function sendCommunityMessage(e){e.preventDefault();const f=$("communityMessageText"),content=f.value.trim();if(!content||!activeSocialCommunity)return;try{const r=await db.from("social_community_messages").insert({community_id:activeSocialCommunity.id,sender_id:user.id,content});if(r.error)throw r.error;f.value="";await loadCommunityMessages(activeSocialCommunity.id);}catch(x){alert("ارسال پیام ناموفق: "+x.message);}}
+async function loadChannelPosts(id){
+ const box=$("communityChannelPosts");box.textContent="در حال دریافت…";
+ try{const r=await db.from("social_channel_posts").select("id,author_id,content,created_at").eq("community_id",id).order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;
+ const ids=[...new Set((r.data||[]).map(x=>x.author_id))],pr=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};if(pr.error)throw pr.error;const pm=new Map((pr.data||[]).map(x=>[x.id,x]));box.replaceChildren();
+ for(const x of r.data||[]){const a=document.createElement("article"),h=document.createElement("small"),v=document.createElement("div"),p=pm.get(x.author_id);a.className="community-message";h.textContent=(p?.display_name||p?.username||"مدیر")+" · "+new Date(x.created_at).toLocaleString("fa-IR");v.textContent=x.content;a.append(h,v);box.append(a);}
+ if(!r.data?.length)box.textContent="هنوز محتوایی منتشر نشده است.";
+ }catch(e){box.textContent="خطا: "+e.message;}
+}
+async function publishChannelPost(){const f=$("communityChannelText"),content=f.value.trim();if(!content||!activeSocialCommunity)return;try{const r=await db.from("social_channel_posts").insert({community_id:activeSocialCommunity.id,author_id:user.id,content});if(r.error)throw r.error;f.value="";$("communityChannelMsg").textContent="منتشر شد.";await loadChannelPosts(activeSocialCommunity.id);}catch(e){$("communityChannelMsg").textContent="انتشار ناموفق: "+e.message;}}
+</script>
 <!-- DANY SOCIAL — main glass navigation -->
 <div id="dany-glass-dock" class="dany-glass-dock" aria-label="دکمه‌های اصلی">
   <button type="button" onclick="page('home')" aria-label="خانه"><span aria-hidden="true">⌂</span><small>خانه</small></button>
