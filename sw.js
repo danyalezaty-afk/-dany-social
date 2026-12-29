@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dany-social-shell-v13';
+const CACHE_NAME = 'dany-social-shell-v14';
 const APP_SHELL = [
   './',
   './index.html',
