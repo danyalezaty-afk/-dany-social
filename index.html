@@ -899,18 +899,21 @@ function ensureAdminPanel(){
 async function loadExchangeAdminAudit(){
  const box=$("exchangeAdminAudit");if(!box)return;
  box.textContent="در حال دریافت گزارش‌های بازار صرافی…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
- const r=await db.rpc("admin_list_exchange_audit_logs",{p_limit:100});
- if(r.error){box.textContent="خطا در دریافت گزارش‌ها: "+r.error.message;return}
- const logs=r.data||[];
- if(!logs.length){box.textContent="هنوز رویداد ثبت‌شده‌ای وجود ندارد.";return}
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
+ const result=await db.rpc("admin_list_exchange_audit_logs",{p_limit:100});
+ if(result.error){box.textContent="خطا در دریافت گزارش‌ها: "+result.error.message;return;}
+ const logs=result.data||[];box.replaceChildren();
  const labels={exchange_trader_status_changed:"تغییر وضعیت حساب کارمند",exchange_company_status_changed:"تغییر وضعیت شرکت صرافی",exchange_union_license_status_changed:"تغییر وضعیت جواز اتحادیه"};
- box.innerHTML=logs.map(x=>{
-  const d=x.details||{};
-  const oldStatus=esc(d.old_status||"—"),newStatus=esc(d.new_status||"—");
-  const subject=esc(d.company_name||d.union_name||d.account_id||"—");
-  return '<article class="post"><b>'+esc(labels[x.action]||x.action)+'</b><p>شناسه مدیر: '+esc(x.actor_id)+'</p><p>مورد: '+subject+'</p><p>وضعیت قبلی: '+oldStatus+' ← وضعیت جدید: '+newStatus+'</p><p class="muted">'+esc(new Date(x.created_at).toLocaleString("fa-IR"))+'</p></article>';
- }).join("");
+ for(const log of logs){
+  const details=log.details||{},article=document.createElement("article");article.className="post";
+  const title=document.createElement("b");title.textContent=labels[log.action]||log.action;
+  const actor=document.createElement("p");actor.textContent="شناسه مدیر: "+(log.actor_id||"—");
+  const subject=document.createElement("p");subject.textContent="مورد: "+(details.company_name||details.union_name||details.account_id||"—");
+  const status=document.createElement("p");status.textContent="وضعیت قبلی: "+(details.old_status||"—")+" ← وضعیت جدید: "+(details.new_status||"—");
+  const date=document.createElement("p");date.className="muted";date.textContent=new Date(log.created_at).toLocaleString("fa-IR");
+  article.append(title,actor,subject,status,date);box.append(article);
+ }
+ if(!logs.length)box.textContent="هنوز رویداد ثبت‌شده‌ای وجود ندارد.";
 }
 function toggleAppMenu(){const panel=$("navMenuPanel"),button=$("navMenuToggle");if(!panel||!button)return;const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);button.setAttribute("aria-expanded",String(opening));}
 function closeAppMenu(){const panel=$("navMenuPanel"),button=$("navMenuToggle");if(panel)panel.classList.add("hidden");if(button)button.setAttribute("aria-expanded","false");}
