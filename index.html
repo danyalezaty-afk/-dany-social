@@ -1351,13 +1351,25 @@ async function reportUser(id){
 }
 async function loadOwnStats(){
  const box=$("myStats");if(!box)return;
- box.innerHTML='<span class="profile-stat"><b>—</b><span>پست‌ها</span></span><span class="profile-stat"><b>—</b><span>دنبال‌کنندگان</span></span><span class="profile-stat"><b>—</b><span>دنبال‌شوندگان</span></span>';
+ box.replaceChildren();
+ const addStat=(label,value,buttonId,handler)=>{
+  const node=buttonId?document.createElement("button"):document.createElement("span");
+  node.className="profile-stat"+(buttonId?" profile-stat-button":"");
+  if(buttonId){node.type="button";node.id=buttonId;node.addEventListener("click",handler);}
+  const number=document.createElement("b");number.textContent=Number(value||0).toLocaleString("fa-AF");
+  const caption=document.createElement("span");caption.textContent=label;
+  node.append(number,caption);box.append(node);
+ };
  try{
   const [posts,followers,following]=await Promise.all([countRows("posts","user_id",user.id),countRows("follows","following_id",user.id),countRows("follows","follower_id",user.id)]);
-  $("profileHeading").textContent=profile?.display_name||"پروفایل من";$("profileHandle").textContent="@"+(profile?.username||"member");
-  box.innerHTML='<div class="profile-stat"><b>'+Number(posts||0).toLocaleString("fa-AF")+'</b><span>پست‌ها</span></div><button id="ownFollowers" type="button" class="profile-stat profile-stat-button"><b>'+Number(followers||0).toLocaleString("fa-AF")+'</b><span>دنبال‌کنندگان</span></button><button id="ownFollowing" type="button" class="profile-stat profile-stat-button"><b>'+Number(following||0).toLocaleString("fa-AF")+'</b><span>دنبال‌شوندگان</span></button>';
-  $("ownFollowers").onclick=()=>showConnections(user.id,"followers");$("ownFollowing").onclick=()=>showConnections(user.id,"following");
- }catch(error){box.innerHTML='<div class="profile-empty-state">دریافت آمار ممکن نشد: '+esc(error?.message||String(error))+'</div>';}
+  $("profileHeading").textContent=profile?.display_name||"پروفایل من";
+  $("profileHandle").textContent="@"+(profile?.username||"member");
+  addStat("پست‌ها",posts);
+  addStat("دنبال‌کنندگان",followers,"ownFollowers",()=>showConnections(user.id,"followers"));
+  addStat("دنبال‌شوندگان",following,"ownFollowing",()=>showConnections(user.id,"following"));
+ }catch(error){
+  const notice=document.createElement("div");notice.className="profile-empty-state";notice.textContent="دریافت آمار ممکن نشد: "+(error?.message||String(error));box.replaceChildren(notice);
+ }
 }
 async function openUser(id){
  page("publicProfile");const box=$("publicContent");box.innerHTML='<div class="profile-empty-state">در حال بارگذاری پروفایل…</div>';
