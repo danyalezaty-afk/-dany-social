@@ -922,8 +922,36 @@ function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCu
 function toggleDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.toggle("hidden");}
 function closeDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.add("hidden");}
 async function startCallFromList(conversationId,peerId,mode){try{const r=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error("پروفایل مخاطب پیدا نشد.");page("messages");await openChat(conversationId,r.data);await startCall(mode);}catch(e){alert("تماس آغاز نشد: "+(e?.message||String(e)));}}
-async function loadCallsPage(){const box=$("danyCallsList");if(!box||!user)return;box.textContent="در حال دریافت گفتگوها…";try{const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false}).limit(80);if(r.error)throw r.error;const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};if(ps.error)throw ps.error;box.innerHTML=rows.map(conv=>{const peer=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===peer);const name=p?.display_name||p?.username||"کاربر";return '<div class="dany-call-contact"><span class="dany-contact-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span><span class="dany-contact-copy"><b>'+esc(name)+'</b><small>گفتگوی خصوصی</small></span><span class="dany-call-action"><button type="button" aria-label="تماس صوتی" title="تماس صوتی" onclick="startCallFromList(\''+esc(conv.id)+'\',\''+esc(peer)+'\',\'audio\')">☎</button><button type="button" aria-label="تماس تصویری" title="تماس تصویری" onclick="startCallFromList(\''+esc(conv.id)+'\',\''+esc(peer)+'\',\'video\')">▣</button></span></div>';}).join("")||'<div class="dany-coming-soon">هنوز گفتگوی خصوصی ندارید. ابتدا از بخش گفتگوها با یک کاربر گفتگو را آغاز کنید.</div>';}catch(e){box.textContent="دریافت فهرست تماس‌ها ناموفق بود: "+(e?.message||String(e));}}
-window.addEventListener("popstate",event=>{if(document.getElementById("danyStoryViewer")){window.closeDanyStoryViewer?.(true);return;}if(activeChatId){showInbox();return;}const target=event.state?.danyPage||"home";page(target,{fromPop:true});if(target==="home")history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);});
+async function loadCallsPage(){
+ const box=$("danyCallsList");if(!box||!user)return;
+ box.textContent="در حال دریافت گفتگوها…";
+ try{
+  const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false}).limit(80);
+  if(r.error)throw r.error;
+  const rows=r.data||[],ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];
+  const ps=ids.length?await db.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};
+  if(ps.error)throw ps.error;
+  box.replaceChildren();
+  for(const conv of rows){
+   const peer=conv.user_one===user.id?conv.user_two:conv.user_one;
+   const profile=(ps.data||[]).find(item=>item.id===peer);
+   const name=profile?.display_name||profile?.username||"کاربر";
+   const row=document.createElement("div");row.className="dany-call-contact";row.dataset.userId=peer;
+   const avatar=document.createElement("span");avatar.className="dany-contact-avatar";avatar.textContent=Array.from(name.trim())[0]||"؟";
+   const copy=document.createElement("span");copy.className="dany-contact-copy";
+   const title=document.createElement("b");title.textContent=name;
+   const subtitle=document.createElement("small");subtitle.textContent="گفتگوی خصوصی";
+   copy.append(title,subtitle);
+   const actions=document.createElement("span");actions.className="dany-call-action";
+   const audio=document.createElement("button");audio.type="button";audio.setAttribute("aria-label","تماس صوتی");audio.title="تماس صوتی";audio.textContent="☎";
+   audio.addEventListener("click",()=>startCallFromList(conv.id,peer,"audio"));
+   const video=document.createElement("button");video.type="button";video.setAttribute("aria-label","تماس تصویری");video.title="تماس تصویری";video.textContent="▣";
+   video.addEventListener("click",()=>startCallFromList(conv.id,peer,"video"));
+   actions.append(audio,video);row.append(avatar,copy,actions);box.append(row);
+  }
+  if(!rows.length)box.textContent="هنوز گفتگوی خصوصی ندارید. ابتدا از بخش گفتگوها با یک کاربر گفتگو را آغاز کنید.";
+ }catch(e){box.textContent="دریافت فهرست تماس‌ها ناموفق بود: "+(e?.message||String(e));}
+}
 function visible(on){$("auth").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
 function closePrivacyPolicy(){const p=$("privacyPolicy");if(p)p.classList.add("hidden");if(user){visible(true);page("home")}else{visible(false);$("auth").classList.remove("hidden")}}
 function exitIndependentExchange(){$("app").classList.remove("exchange-only");visible(false);}
