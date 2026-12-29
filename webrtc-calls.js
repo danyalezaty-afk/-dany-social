@@ -228,7 +228,13 @@
    activeCallConversationId=pending.conversationId;callSignalChannel=callSignalChannels[pending.conversationId]||pending.channel;
    await signal(callSignalChannel,"accept",{mode:pending.mode});
    await joinCall(pending.mode,pending.conversationId,false);
-  }catch(error){status("پاسخ به تماس ناموفق بود: "+(error?.message||String(error)),"error");}
+  }catch(error){
+   removePeer(pending.conversationId);
+   danyCallMicEnabled=false;danyCallCameraEnabled=false;
+   if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";
+   syncCallControls();
+   status("پاسخ به تماس ناموفق بود: "+(error?.message||String(error)),"error");
+  }
  };
  window.declineIncomingCall=async function(missed=false){
   const pending=danyPendingIncomingCall;if(!pending)return;
