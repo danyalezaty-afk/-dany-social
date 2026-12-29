@@ -664,8 +664,23 @@ button svg,button .icon,svg.icon{color:var(--dany-brand)}
 </style>
 
 <style id="dany-layout-stability-v1">html{min-width:320px;overflow-x:hidden;overscroll-behavior-x:none}body{min-width:320px;max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:border-box}img,video,canvas,svg{max-width:100%}main,#app,.chat-call-panel,.dany-call-video-grid,.chat-message-list,.post,.profile-card{min-width:0}#chatCallPanel.dany-call-fullscreen{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#chatCallPanel.dany-call-fullscreen .chat-call-panel-controls{padding-bottom:calc(12px + env(safe-area-inset-bottom))}#chatCallPanel .dany-call-control{flex:0 0 auto;touch-action:manipulation}</style>
+
+<style id="dany-branded-splash-v1">
+#dany-branded-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 38%,rgba(6,182,212,.16),transparent 42%),#0b1120;color:#f8fafc;opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease}
+#dany-branded-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#dany-branded-splash .dany-splash-content{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+#dany-branded-splash img{width:116px;height:116px;filter:drop-shadow(0 12px 28px rgba(6,182,212,.2));animation:dany-splash-enter .72s cubic-bezier(.2,.8,.2,1) both}
+#dany-branded-splash strong{font-size:25px;font-weight:850;letter-spacing:.2px;animation:dany-splash-text .65s .12s ease both}
+#dany-branded-splash span{color:#94a3b8;font-size:12px;letter-spacing:2px;animation:dany-splash-text .65s .2s ease both}
+@keyframes dany-splash-enter{from{opacity:0;transform:translateY(13px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dany-splash-text{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#dany-branded-splash,#dany-branded-splash *{animation:none!important;transition:none!important}}
+</style>
+
 </head>
-<body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
+<body><div id="dany-branded-splash" role="status" aria-live="polite" aria-label="Dany Social در حال آماده‌سازی">
+ <div class="dany-splash-content"><img src="./dany-social-icon.svg" alt="" width="116" height="116"><strong>Dany Social</strong><span>CONNECT · SHARE · DISCOVER</span></div>
+</div><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
  <div id="pwa-ios-guide">برای نصب در آیفون: دکمه <b>Share</b> را بزنید، سپس <b>Add to Home Screen</b> را انتخاب کنید.</div>
 </div><div id="danyPullRefresh" class="dany-pull-refresh"><span class="dany-pull-spinner"></span><span>در حال تازه‌سازی پست‌ها…</span></div><main><header class="dany-brand-header"><h1 class="dany-title">Dany Social</h1><div class="dany-header-actions"><button type="button" onclick="page('search')" aria-label="جستجو" title="جستجو"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button type="button" onclick="page('profile')" aria-label="پروفایل" title="پروفایل"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button><button type="button" onclick="toggleDanyHeaderMenu()" aria-label="منو" title="منو"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div><div id="danyHeaderMenu" class="dany-header-menu hidden"><button type="button" onclick="closeDanyHeaderMenu();page('profile')">پروفایل</button><button type="button" onclick="closeDanyHeaderMenu();page('notifications')">اعلان‌ها</button><button type="button" onclick="closeDanyHeaderMenu();page('generalSettings')">تنظیمات</button><button type="button" onclick="closeDanyHeaderMenu();page('security')">امنیت و حریم خصوصی</button></div></header><div id="danyDigitalClock" class="hidden" aria-hidden="true">--:--</div>
@@ -3341,5 +3356,18 @@ publishChannelPost=async function(){
  catch(e){msg.textContent="انتشار ناموفق: "+e.message;}
 };
 </script>
+
+<script id="dany-branded-splash-controller">
+(function(){
+ const splash=document.getElementById("dany-branded-splash");
+ if(!splash)return;
+ let hidden=false;
+ const hide=()=>{if(hidden)return;hidden=true;splash.classList.add("is-hidden");window.setTimeout(()=>splash.remove(),420);};
+ const begin=()=>window.setTimeout(hide,950);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",begin,{once:true});else begin();
+ window.setTimeout(hide,2200);
+})();
+</script>
+
 </body></html>
 <!-- Rebuild Android APK with compact story layout, 2026-12-28 -->
