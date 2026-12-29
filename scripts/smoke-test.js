@@ -87,6 +87,9 @@ if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Nat
 if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
+const presenceSource = fs.readFileSync("dany-presence.js", "utf8");
+if (presenceSource.includes("Math.random") || !presenceSource.includes("getRandomValues") || !presenceSource.includes("randomUUID")) throw new Error("Presence session IDs must use cryptographically secure randomness.");
+
 const voiceExpiry = fs.readFileSync("supabase/migrations/20261229120000_voice_message_auto_expiry.sql", "utf8");
 if (!html.includes("markingPlayback=true") || !html.includes("audio.pause()") || !html.includes("scheduleAudioExpiry") || !html.includes("مهلت پخش این پیام صوتی پایان یافته")) throw new Error("Voice playback must register the five-minute expiry before playback and stop at expiry.");
 if (!html.includes("first_played_at,delete_after")) throw new Error("Chat must load voice first-play and expiry timestamps.");
