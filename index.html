@@ -1715,7 +1715,47 @@ async function loadChat(){
     const url=signed.data.signedUrl,type=message.message_type||"document";
     if(type==="image"){const image=document.createElement("img");image.className="chat-attachment-image";image.src=url;image.alt=message.attachment_name||"تصویر";image.loading="lazy";body.append(image);}
     else if(type==="video"){const video=document.createElement("video");video.className="chat-attachment-video";video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url;body.append(video);}
-    else if(type==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=url;audio.setAttribute("aria-label","پیام صوتی");let playMarked=own||!!message.first_played_at;audio.addEventListener("play",async()=>{if(playMarked)return;playMarked=true;const marked=await db.rpc("mark_audio_message_played",{p_message_id:message.id});if(marked.error){playMarked=false;audio.pause();say("messageStatus","ثبت زمان پخش پیام صوتی ناموفق بود؛ دوباره تلاش کنید.","error");return;}audio.title="این پیام صوتی پنج دقیقه پس از نخستین پخش حذف می‌شود.";say("messageStatus","زمان حذف پیام صوتی از نخستین پخش محاسبه شد: پنج دقیقه.","success");});body.append(audio);if(!own&&message.first_played_at){const notice=document.createElement("small");notice.className="muted";notice.textContent="این پیام پس از نخستین پخش، پنج دقیقه بعد حذف می‌شود.";body.append(notice);}}
+    else if(type==="audio"){
+    const expiresAt=message.delete_after?new Date(message.delete_after).getTime():0;
+    if(expiresAt&&expiresAt<=Date.now()){
+     const notice=document.createElement("p");notice.className="muted";notice.textContent="مهلت پخش این پیام صوتی پایان یافته و در صف حذف است.";body.append(notice);
+    }else{
+     const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=url;audio.setAttribute("aria-label","پیام صوتی");
+     let playMarked=own||!!message.first_played_at,markingPlayback=false;
+     const scheduleAudioExpiry=deadline=>{
+      const delay=Math.max(0,deadline-Date.now());
+      setTimeout(()=>{
+       if(!audio.isConnected)return;
+       audio.pause();audio.removeAttribute("src");audio.load();audio.controls=false;
+       const notice=document.createElement("small");notice.className="muted";notice.textContent="مهلت پنج‌دقیقه‌ای پایان یافت؛ پیام صوتی حذف می‌شود.";body.append(notice);
+      },delay);
+     };
+     if(expiresAt)scheduleAudioExpiry(expiresAt);
+     audio.addEventListener("play",async()=>{
+      if(playMarked)return;
+      audio.pause();
+      if(markingPlayback)return;
+      markingPlayback=true;
+      try{
+       const marked=await db.rpc("mark_audio_message_played",{p_message_id:message.id});
+       if(marked.error)throw marked.error;
+       playMarked=true;
+       message.first_played_at=new Date().toISOString();
+       message.delete_after=marked.data||new Date(Date.now()+300000).toISOString();
+       audio.title="زمان حذف ثبت شد؛ برای پخش دوباره دکمه پخش را بزنید.";
+       scheduleAudioExpiry(new Date(message.delete_after).getTime());
+       say("messageStatus","زمان‌سنج پنج‌دقیقه‌ای از نخستین پخش آغاز شد؛ برای شنیدن دوباره پخش را بزنید.","success");
+      }catch(error){
+       audio.title="ثبت زمان پخش ناموفق بود؛ دوباره تلاش کنید.";
+       say("messageStatus","ثبت زمان پخش پیام صوتی ناموفق بود: "+(error.message||"خطای نامشخص"),"error");
+      }finally{markingPlayback=false;}
+     });
+     body.append(audio);
+     if(!own&&message.first_played_at){
+      const notice=document.createElement("small");notice.className="muted";notice.textContent="این پیام پنج دقیقه پس از نخستین پخش حذف می‌شود.";body.append(notice);
+     }
+    }
+   }
     else{const link=document.createElement("a");link.className="chat-document-link";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="دریافت سند: "+(message.attachment_name||"فایل پیوست");body.append(link);}
     if(message.attachment_size){const size=document.createElement("small");size.className="muted";size.textContent=(message.attachment_size/1024/1024).toFixed(2)+" MB";body.append(size);}
    }
