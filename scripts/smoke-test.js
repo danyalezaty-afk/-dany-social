@@ -34,6 +34,8 @@ if (!html.includes("function startDanyTone") || !html.includes("AudioContext")) 
 if (!html.includes("pushNotificationReceived")) throw new Error("Foreground incoming call push handler is missing.");
 if (!rtc.includes("state.remoteStreams[id]") || !rtc.includes("stream.addTrack(item)") || !rtc.includes("appendRemote(id,e.track,e.streams?.[0]||null)") || !rtc.includes("replacement.playsInline=true") || !rtc.includes("node.play()")) throw new Error("WebRTC remote audio/video track aggregation or playback is missing.");
 if (!rtc.includes("facingMode:{ideal:\"user\"}") || !rtc.includes("frameRate:{ideal:24,max:30}")) throw new Error("Mobile camera constraints are missing.");
+if (!rtc.includes("state.starting[id]") || !rtc.includes("Call push is a best-effort background notification") || !rtc.includes("await callSignalReady[id]")) throw new Error("First-tap call startup guard or non-blocking push flow is missing.");
+if (!rtc.includes("el(\"chatCallPanel\")?.classList.remove(\"hidden\")")) throw new Error("Incoming call panel is not restored after opening the chat.");
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
 const profileStart = html.indexOf('<div id="profile"');
