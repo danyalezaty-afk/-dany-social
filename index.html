@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1120"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="./manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Dany Social</title>
+<meta name="theme-color" content="#0f172a"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="./manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Dany Social</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';this.onerror=function(){const m=document.getElementById('authMsg');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا فیلترشکن را بررسی و صفحه را تازه‌سازی کنید.';m.className='error';}}"></script>
 <script>
 window.addEventListener('error',function(e){const m=document.getElementById('authMsg');if(m&&e.message){m.textContent='خطای اجرای برنامه: '+e.message;m.className='error';}});
@@ -561,7 +561,104 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 .dany-story-reply button,.dany-story-share{min-height:40px!important}
 #chatCallPanel.dany-call-fullscreen{padding:12px!important;overflow:auto!important}
 @media(max-width:390px){.dany-chat-toolbar{grid-template-columns:50px minmax(0,1fr) auto;gap:5px}.dany-chat-back{min-width:46px!important}#chatPanel .chat-call-actions{gap:4px}#chatPanel .chat-call-actions button{width:54px;min-width:54px;padding:4px 2px!important}.dany-story-viewer-card{height:90dvh}}
-</style></head>
+</style>
+<style id="dany-brand-unified-theme-v1">
+/* Dany Social brand system: one cyan accent and one consistent page surface. */
+:root{
+ --dany-brand:#06b6d4;
+ --dany-brand-strong:#0891b2;
+ --dany-bg:#0f172a;
+ --dany-card:var(--dany-bg);
+ --dany-input:var(--dany-bg);
+ --dany-cyan:var(--dany-brand);
+ --dany-violet:var(--dany-brand);
+ --dany-text:#f8fafc;
+ --dany-muted:#cbd5e1;
+ --dany-border:rgba(6,182,212,.22);
+ --dany-shadow:0 10px 30px rgba(0,0,0,.18);
+ color-scheme:dark;
+}
+body:not(.dark-theme){
+ color-scheme:light;
+ --dany-bg:#f1f5f9;
+ --dany-card:var(--dany-bg);
+ --dany-input:var(--dany-bg);
+ --dany-text:#0f172a;
+ --dany-muted:#475569;
+ --dany-border:rgba(8,145,178,.2);
+ --dany-shadow:0 8px 24px rgba(15,23,42,.05);
+}
+html,body{background:var(--dany-bg)!important;color:var(--dany-text)}
+body{background:var(--dany-bg)!important}
+#auth,#privacyPolicy,#app section,.post,.feed-post,.video-feed-card,
+#users>*,#alerts>*,.inbox-contact,.chat-message-list,.post-more-menu,
+#profile .profile-post-card,#publicContent .public-profile-card,
+#dany-glass-dock,.dany-story-viewer-card,.dany-story-viewer-top,
+.dany-story-interactions,.dany-story-owner-menu-pop,
+#calls .dany-call-page,#calls .dany-call-stage,#calls .dany-call-side,
+#chatCallPanel.dany-call-fullscreen,.dany-incoming-card{
+ background:var(--dany-bg)!important;
+ color:var(--dany-text);
+}
+#app h1,#app h2,#app h3,#app h4,#auth h1,#auth h2,#auth h3,
+#privacyPolicy h1,#privacyPolicy h2,.post-content,.author-name,
+.dany-story-owner-name,.dany-story-viewer-caption{
+ color:var(--dany-text);
+}
+#auth button,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle),
+#privacyPolicy button,#app .dock-create{
+ background:var(--dany-brand)!important;
+ border-color:var(--dany-brand)!important;
+ color:#06202a!important;
+ box-shadow:0 5px 16px rgba(6,182,212,.16)!important;
+}
+#auth button:hover,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):hover,
+#privacyPolicy button:hover{background:var(--dany-brand-strong)!important;filter:none}
+#auth button.alt,#app button.alt,#themeToggle,
+.post-more-button,.media-picker-label,.chat-attach-button,
+.profile-upload-button,.dany-story-close,.dany-story-menu-button{
+ background:var(--dany-bg)!important;
+ color:var(--dany-brand)!important;
+ border-color:var(--dany-brand)!important;
+}
+a,.activity-kicker,.profile-kicker,.profile-badge,.profile-posts-count,
+.profile-edit-icon,.profile-upload-button span,.profile-username-input>span,
+.media-picker-label svg,.post-actions button:hover,
+#dany-glass-dock button:hover,#profile .profile-stat-button:hover{
+ color:var(--dany-brand)!important;
+}
+button svg,button .icon,svg.icon{color:var(--dany-brand)}
+.post-actions button svg{stroke:var(--dany-brand)}
+#dany-glass-dock button{color:var(--dany-brand)!important}
+#dany-glass-dock button span{color:var(--dany-brand)}
+#dany-glass-dock .dock-create,#dany-glass-dock .dock-create span{color:#06202a!important}
+#chatPanel .chat-call-actions button[data-call-mode="audio"],
+#chatPanel .chat-call-actions button[data-call-mode="video"]{
+ background:var(--dany-brand)!important;color:#06202a!important;border-color:var(--dany-brand)!important
+}
+.dany-call-brand .dany-call-logo,.dany-call-avatar,.dany-incoming-avatar{
+ background:var(--dany-brand)!important;color:#06202a!important
+}
+.dany-call-live,.dany-call-quality{border-color:var(--dany-brand)!important;color:var(--dany-brand)!important}
+.dany-call-contacts button,.dany-story-reactions button{
+ background:var(--dany-bg)!important;color:var(--dany-brand)!important;border-color:var(--dany-border)!important
+}
+.dany-story-viewer-card>img,.dany-story-viewer-card>video,
+.dany-call-video-grid,#callVideoGrid video{background:var(--dany-bg)!important}
+#danyAcceptCall{background:var(--dany-brand)!important;color:#06202a!important}
+#danyRejectCall{background:#b91c1c!important;color:#fff!important}
+#app input:not([type=file]),#app textarea,#app select,#auth input{
+ background:var(--dany-bg)!important;color:var(--dany-text)!important;border-color:var(--dany-border)!important
+}
+#app input::placeholder,#app textarea::placeholder,#auth input::placeholder{color:var(--dany-muted)!important}
+#app section,.post,.feed-post,.video-feed-card{border-color:var(--dany-border)!important}
+#profile .profile-cover,#publicContent .public-profile-cover{
+ background:var(--dany-bg)!important;border-bottom:1px solid var(--dany-border)
+}
+@media(prefers-reduced-motion:reduce){#app button{transition:none}}
+</style>
+
+</head>
 <body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
  <div id="pwa-ios-guide">برای نصب در آیفون: دکمه <b>Share</b> را بزنید، سپس <b>Add to Home Screen</b> را انتخاب کنید.</div>
