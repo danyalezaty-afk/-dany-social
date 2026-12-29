@@ -1372,7 +1372,9 @@ async function loadOwnStats(){
  }
 }
 async function openUser(id){
- page("publicProfile");const box=$("publicContent");box.innerHTML='<div class="profile-empty-state">در حال بارگذاری پروفایل…</div>';
+ page("publicProfile");
+ const box=$("publicContent");
+ const loading=document.createElement("div");loading.className="profile-empty-state";loading.textContent="در حال بارگذاری پروفایل…";box.replaceChildren(loading);
  try{
   const result=await db.from("profiles").select("id,username,display_name,bio,avatar_url,profile_visibility").eq("id",id).maybeSingle();
   if(result.error)throw result.error;if(!result.data)throw Error("کاربر پیدا نشد.");
@@ -1385,17 +1387,66 @@ async function openUser(id){
   const isFollowing=!!followState.data,visibility=person.profile_visibility||"public";
   const canView=id===user.id||visibility==="public"||(visibility==="followers"&&isFollowing);
   const displayName=person.display_name||person.username||"کاربر";
-  const avatar=person.avatar_url?'<img class="public-avatar-large" alt="عکس پروفایل" src="'+esc(person.avatar_url)+'" onclick="showAvatarPreview(\''+esc(person.avatar_url)+'\')" role="button" tabindex="0">':'<div class="public-avatar-large profile-avatar-placeholder">'+esc(displayName.slice(0,1).toUpperCase())+'</div>';
-  if(!canView){
-   box.innerHTML='<div class="public-profile-shell"><section class="public-profile-card"><div class="public-profile-cover"></div><div class="public-profile-main">'+avatar+'<div class="public-profile-name"><h2>'+esc(displayName)+'</h2><p>@'+esc(person.username)+'</p></div></div><p class="public-profile-bio">این حساب خصوصی است. برای دیدن پست‌ها و جزئیات، ابتدا درخواست دنبال‌کردن بفرستید.</p><div class="public-profile-actions"><button type="button" onclick="follow(\''+esc(id)+'\')">دنبال‌کردن</button></div></section></div>';
-   return;
-  }
-  const postsResult=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(30);
+  const postsResult=canView?await db.from("posts").select("id,content,media_url,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(30):{data:[],error:null};
   if(postsResult.error)throw postsResult.error;
-  const actions=id!==user.id?'<div class="public-profile-actions"><button type="button" onclick="follow(\''+esc(id)+'\')">'+(isFollowing?"لغو دنبال‌کردن":"دنبال‌کردن")+'</button><button type="button" class="alt" onclick="startMessage(\''+esc(id)+'\')">گفتگو</button><button type="button" class="alt" onclick="toggleBlock(\''+esc(id)+'\')">مسدودسازی</button><button type="button" class="alt" onclick="reportUser(\''+esc(id)+'\')">گزارش</button></div>':'<div class="public-profile-actions"><button type="button" class="alt" onclick="page(\'profile\')">ویرایش پروفایل</button></div>';
-  box.innerHTML='<div class="public-profile-shell"><section class="public-profile-card"><div class="public-profile-cover"></div><div class="public-profile-main">'+avatar+'<div class="public-profile-name"><h2>'+esc(displayName)+'</h2><p>@'+esc(person.username)+'</p></div></div><p class="public-profile-bio">'+esc(person.bio||"هنوز معرفی کوتاهی نوشته نشده است.")+'</p>'+actions+'<div class="public-profile-stats"><span><b>'+Number(totalPosts||0).toLocaleString("fa-AF")+'</b><small>پست‌ها</small></span><button type="button" id="publicFollowers"><b>'+Number(followers||0).toLocaleString("fa-AF")+'</b><small>دنبال‌کنندگان</small></button><button type="button" id="publicFollowing"><b>'+Number(following||0).toLocaleString("fa-AF")+'</b><small>دنبال‌شوندگان</small></button></div></section><div id="connectionsList"></div><div class="public-profile-posts">'+((postsResult.data||[]).map(post=>'<article class="post"><p>'+esc(post.content||"")+'</p>'+media(post.media_url)+'<small class="muted">'+(post.created_at?new Date(post.created_at).toLocaleDateString("fa-AF"):"")+'</small></article>').join("")||'<div class="profile-empty-state">هنوز پستی منتشر نشده است.</div>')+'</div></div>';
-  $("publicFollowers").onclick=()=>showConnections(id,"followers");$("publicFollowing").onclick=()=>showConnections(id,"following");
- }catch(error){box.innerHTML='<div class="profile-empty-state">بارگذاری پروفایل انجام نشد: '+esc(error?.message||String(error))+'</div>';}
+
+  const shell=document.createElement("div");shell.className="public-profile-shell";
+  const card=document.createElement("section");card.className="public-profile-card";
+  const cover=document.createElement("div");cover.className="public-profile-cover";
+  const main=document.createElement("div");main.className="public-profile-main";
+  if(person.avatar_url){
+   const avatar=document.createElement("img");avatar.className="public-avatar-large";avatar.alt="عکس پروفایل";avatar.src=person.avatar_url;avatar.setAttribute("role","button");avatar.tabIndex=0;
+   avatar.addEventListener("click",()=>showAvatarPreview(person.avatar_url));
+   avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showAvatarPreview(person.avatar_url);}});
+   main.append(avatar);
+  }else{
+   const avatar=document.createElement("div");avatar.className="public-avatar-large profile-avatar-placeholder";avatar.textContent=Array.from(displayName)[0]||"؟";main.append(avatar);
+  }
+  const identity=document.createElement("div");identity.className="public-profile-name";
+  const heading=document.createElement("h2");heading.textContent=displayName;
+  const handle=document.createElement("p");handle.textContent="@"+(person.username||"");
+  identity.append(heading,handle);main.append(identity);
+  const bio=document.createElement("p");bio.className="public-profile-bio";
+  bio.textContent=canView?(person.bio||"هنوز معرفی کوتاهی نوشته نشده است."):"این حساب خصوصی است. برای دیدن پست‌ها و جزئیات، ابتدا درخواست دنبال‌کردن بفرستید.";
+  const actions=document.createElement("div");actions.className="public-profile-actions";
+  const addAction=(label,handler,alt=false)=>{
+   const button=document.createElement("button");button.type="button";if(alt)button.className="alt";
+   button.textContent=label;button.addEventListener("click",handler);actions.append(button);
+  };
+  if(id!==user.id){
+   addAction(isFollowing?"لغو دنبال‌کردن":"دنبال‌کردن",()=>follow(id));
+   if(canView){addAction("گفتگو",()=>startMessage(id),true);addAction("مسدودسازی",()=>toggleBlock(id),true);addAction("گزارش",()=>reportUser(id),true);}
+  }else addAction("ویرایش پروفایل",()=>page("profile"),true);
+  card.append(cover,main,bio,actions);
+  if(canView){
+   const stats=document.createElement("div");stats.className="public-profile-stats";
+   const postStat=document.createElement("span");
+   const postNumber=document.createElement("b");postNumber.textContent=Number(totalPosts||0).toLocaleString("fa-AF");
+   const postCaption=document.createElement("small");postCaption.textContent="پست‌ها";postStat.append(postNumber,postCaption);stats.append(postStat);
+   const addPublicStat=(label,value,handler)=>{
+    const button=document.createElement("button");button.type="button";button.addEventListener("click",handler);
+    const number=document.createElement("b");number.textContent=Number(value||0).toLocaleString("fa-AF");
+    const caption=document.createElement("small");caption.textContent=label;button.append(number,caption);stats.append(button);
+   };
+   addPublicStat("دنبال‌کنندگان",followers,()=>showConnections(id,"followers"));
+   addPublicStat("دنبال‌شوندگان",following,()=>showConnections(id,"following"));
+   card.append(stats);
+   const connections=document.createElement("div");connections.id="connectionsList";shell.append(card,connections);
+   const posts=document.createElement("div");posts.className="public-profile-posts";
+   for(const post of postsResult.data||[]){
+    const article=document.createElement("article");article.className="post";
+    const caption=document.createElement("p");caption.textContent=post.content||"";article.append(caption);
+    const mediaNode=createProfileMediaNode(post.media_url);if(mediaNode)article.append(mediaNode);
+    const date=document.createElement("small");date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleDateString("fa-AF"):"";article.append(date);
+    posts.append(article);
+   }
+   if(!posts.children.length){const empty=document.createElement("div");empty.className="profile-empty-state";empty.textContent="هنوز پستی منتشر نشده است.";posts.append(empty);}
+   shell.append(posts);
+  }else shell.append(card);
+  box.replaceChildren(shell);
+ }catch(error){
+  const notice=document.createElement("div");notice.className="profile-empty-state";notice.textContent="بارگذاری پروفایل انجام نشد: "+(error?.message||String(error));box.replaceChildren(notice);
+ }
 }
 async function loadMyPosts(){
  const box=$("myPosts");if(!box)return;box.innerHTML='<div class="profile-empty-state">در حال دریافت پست‌ها…</div>';
