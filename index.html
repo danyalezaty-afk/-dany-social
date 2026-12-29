@@ -436,6 +436,19 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
  .post-media-stage{margin-inline:-13px}
 }
 </style>
+
+<style id="dany-call-fullscreen-v1">
+#chatCallPanel.dany-call-fullscreen{position:fixed!important;inset:0!important;z-index:10050!important;display:flex!important;flex-direction:column!important;gap:12px!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important;overflow:auto!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 15% 0%,rgba(6,182,212,.18),transparent 42%),radial-gradient(ellipse at 90% 8%,rgba(139,92,246,.16),transparent 38%),#020617!important;color:#f8fafc!important;box-shadow:none!important}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-head{flex:0 0 auto;align-items:center;flex-direction:row;padding:8px 4px 14px;border-bottom:1px solid rgba(255,255,255,.14);color:#f8fafc}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-head strong{font-size:18px;color:#f8fafc}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-head #callStatus{color:#cbd5e1}
+#chatCallPanel.dany-call-fullscreen .dany-call-video-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-content:center;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:8px!important;border-radius:18px!important;background:radial-gradient(ellipse at 50% 35%,#1e293b,#020617 78%)!important;overflow:hidden!important}
+#chatCallPanel.dany-call-fullscreen .dany-call-video-grid video{width:100%!important;height:100%!important;min-height:0!important;max-height:calc(100dvh - 190px)!important;object-fit:contain!important;border-radius:14px!important;background:#020617!important}
+#chatCallPanel.dany-call-fullscreen .chat-call-panel-controls{flex:0 0 auto;gap:12px!important;padding:10px 4px calc(8px + env(safe-area-inset-bottom));margin:0!important}
+#chatCallPanel.dany-call-fullscreen .dany-call-control{width:72px!important;height:58px!important;min-height:58px!important}
+#chatCallPanel.dany-call-fullscreen .dany-call-end{min-height:52px!important;padding:12px 22px!important}
+@media(max-width:600px){#chatCallPanel.dany-call-fullscreen .dany-call-video-grid{grid-template-columns:1fr;gap:8px}#chatCallPanel.dany-call-fullscreen .dany-call-video-grid video{max-height:calc((100dvh - 260px)/2)!important;min-height:120px!important}#chatCallPanel.dany-call-fullscreen .chat-call-panel-controls{gap:8px!important}}
+</style>
 </head>
 <body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
@@ -745,7 +758,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 <div id="communities" class="hidden"><div class="dany-page-head"><h2>جوامع</h2><p class="muted">گروه‌ها و فضاهای مشترک</p></div><section class="dany-coming-soon"><h3>جوامع هنوز فعال نشده‌اند</h3><p class="muted">در پایگاه دادهٔ فعلی، جدول و سرویس مدیریت جوامع وجود ندارد. این بخش تا پیاده‌سازی واقعی گروه‌ها، به‌صورت نمایشی فعال نمی‌شود.</p></section></div>
 <div id="calls" class="hidden"><div class="dany-page-head"><h2>تماس‌ها</h2><p class="muted">تماس صوتی و تصویری از گفتگوهای خصوصی</p></div><div id="danyCallsList" aria-live="polite">در حال دریافت گفتگوها…</div></div>
 <div id="messages" class="hidden">
-<section id="inboxPanel"><h3>پیام‌های خصوصی</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
+<section id="inboxPanel"><h3>گفتگوها</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
 <section id="chatPanel" class="hidden">
 <button class="alt" onclick="showInbox()">بازگشت</button><h3 id="chatTitle">گفتگو</h3>
 <div class="chat-call-actions"><button type="button" onclick="startCall('audio')">☎ تماس صوتی</button><button type="button" onclick="startCall('video')">▣ تماس تصویری</button></div>
@@ -2510,7 +2523,7 @@ async function deleteDanyStory(id){const story=danyStoriesCache.find(x=>x.id===i
 <div id="dany-glass-dock" class="dany-glass-dock" aria-label="دکمه‌های اصلی">
   <button type="button" onclick="page('home')" aria-label="خانه"><span aria-hidden="true">⌂</span><small>خانه</small></button>
   <button type="button" onclick="page('search')" aria-label="جستجو"><span aria-hidden="true">⌕</span><small>جستجو</small></button>
-  <button type="button" onclick="page('messages')" aria-label="پیام‌ها"><span aria-hidden="true">✉</span><small>پیام‌ها</small></button>
+  <button type="button" onclick="page('messages')" aria-label="گفتگو"><span aria-hidden="true">✉</span><small>گفتگو</small></button>
   <button type="button" class="dock-create" onclick="page('createPost')" aria-label="ایجاد پست"><span aria-hidden="true">＋</span><small>پست</small></button>
   <button type="button" onclick="page('notifications')" aria-label="اعلان‌ها"><span aria-hidden="true">♧</span><small>اعلان‌ها</small></button>
   <button type="button" onclick="page('profile')" aria-label="پروفایل"><span aria-hidden="true">◎</span><small>پروفایل</small></button>
