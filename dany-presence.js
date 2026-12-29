@@ -8,17 +8,28 @@
   let busy = false, channel = null, observer = null, startPromise = null;
   let generation = 0;
 
+  function createSessionId() {
+    const source = window.crypto;
+    if (source && typeof source.randomUUID === "function") return source.randomUUID();
+    if (source && typeof source.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      source.getRandomValues(bytes);
+      return "ds-" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    throw new Error("Secure random ID generation is unavailable.");
+  }
+
   function getSessionId(id) {
     const key = STORAGE_KEY + ":" + id;
     try {
       let value = localStorage.getItem(key);
       if (!value || value.length < 16) {
-        value = crypto.randomUUID ? crypto.randomUUID() : "ds-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        value = createSessionId();
         localStorage.setItem(key, value);
       }
       return value;
     } catch (_) {
-      return "ds-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      return createSessionId();
     }
   }
 
