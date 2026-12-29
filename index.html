@@ -1161,7 +1161,7 @@ async function saveProfile(){
   say("profileMsg",/duplicate key|profiles_username_key|unique constraint/i.test(message)?"این نام کاربری قبلاً ثبت شده است؛ نام دیگری انتخاب کنید.":message,"error");
  }finally{button.disabled=false;button.innerHTML=original;}
 }
-async function searchUsers(){async function searchUsers(){
+async function searchUsers(){
  const input=$("query"),box=$("users");
  const q=input.value.trim().replace(/[,%()]/g," ").replace(/\s+/g," ");
  if(q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return;}
