@@ -1328,8 +1328,7 @@ function createProfileMediaNode(url){
  }
  return wrap;
 }
-function renderProfileCover(url){const host=$("myProfileCover");if(!host)return;host.style.backgroundImage=url?"url(\\\""+String(url).replace(/[\\\"\\\\]/g,"\\\\function syncProfileEditor(){
- if(!profile)return;")+"\\\")":"";host.classList.toggle("has-image",!!url);}
+function renderProfileCover(url){const host=$("myProfileCover");if(!host)return;host.style.backgroundImage=url?'url("'+String(url).replace(/"/g,"%22")+'")':"";host.classList.toggle("has-image",!!url);}
 function previewProfileCover(input){const file=input?.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){input.value="";say("profileMsg","عکس پشت پروفایل باید JPG، PNG یا WebP و حداکثر ۵ مگابایت باشد.","error");return;}if(profileCoverPreviewUrl)URL.revokeObjectURL(profileCoverPreviewUrl);profileCoverPreviewUrl=URL.createObjectURL(file);profileCoverRemoveRequested=false;renderProfileCover(profileCoverPreviewUrl);say("profileMsg","پیش‌نمایش عکس پشت پروفایل آماده است؛ ذخیره تغییرات را بزنید.","success");}
 function clearProfileCover(){if($("coverImageFile"))$("coverImageFile").value="";if(profileCoverPreviewUrl){URL.revokeObjectURL(profileCoverPreviewUrl);profileCoverPreviewUrl=null;}profileCoverRemoveRequested=true;renderProfileCover(null);say("profileMsg","حذف عکس پشت پروفایل پس از ذخیره تغییرات ثبت می‌شود.","success");}
 function syncProfileEditor(){
@@ -1608,7 +1607,7 @@ async function openUser(id){
   if(postsResult.error)throw postsResult.error;
   const shell=document.createElement("div");shell.className="public-profile-shell";
   const card=document.createElement("section");card.className="public-profile-card";
-  const cover=document.createElement("div");cover.className="public-profile-cover";if(person.cover_image_url){cover.style.backgroundImage="url(\\\""+String(person.cover_image_url).replace(/[\\\"\\\\]/g,"\\\\const cover=document.createElement("div");cover.className="public-profile-cover";")+"\\\")";cover.classList.add("has-image");}
+  const cover=document.createElement("div");cover.className="public-profile-cover";if(person.cover_image_url){cover.style.backgroundImage='url("'+String(person.cover_image_url).replace(/"/g,"%22")+'")';cover.classList.add("has-image");}
   const main=document.createElement("div");main.className="public-profile-main";
   if(person.avatar_url){const avatar=document.createElement("img");avatar.className="public-avatar-large";avatar.alt="عکس پروفایل";avatar.src=person.avatar_url;avatar.setAttribute("role","button");avatar.tabIndex=0;avatar.addEventListener("click",()=>showAvatarPreview(person.avatar_url));avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showAvatarPreview(person.avatar_url);}});main.append(avatar);}
   else{const avatar=document.createElement("div");avatar.className="public-avatar-large profile-avatar-placeholder";avatar.textContent=Array.from(displayName)[0]||"؟";main.append(avatar);}
