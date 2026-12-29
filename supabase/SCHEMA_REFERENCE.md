@@ -1,12 +1,12 @@
 # Dany Social — live Supabase schema reference
 
-> Read-only reference generated from the connected production Supabase project on 2026-12-28. Documentation only; do not execute this file.
+> Read-only reference generated from the connected production Supabase project on 2026-12-29. Documentation only; do not execute this file.
 
 ## Source of truth
 
 - Supabase project: `clnnvujgthwuprbisrpn` (ACTIVE_HEALTHY, PostgreSQL 17).
-- The live database currently contains 46 tables in `public`; names and columns below were read directly from Supabase table metadata.
-- The connected project reports 45 applied migrations. The repository's migration folder is only a partial record of the live migration history.
+- The live database currently contains 47 tables in `public`; names and columns below were read directly from Supabase table metadata.
+- The connected project reports 48 applied migrations. The repository's migration folder is only a partial record of the live migration history.
 - Do not reset, replay, or recreate the production schema from this repository. The live database is authoritative; future DDL must be additive and preserve existing data.
 
 ## Core social tables
@@ -24,11 +24,11 @@
 
 - `conversations`: id, created_by, created_at, user_one, user_two.
 - `conversation_members`: conversation_id, user_id, joined_at.
-- `messages`: id, conversation_id, sender_id, content, created_at, read_at, message_type, attachment_path, attachment_name, attachment_mime, attachment_size.
+- `messages`: id, conversation_id, sender_id, content, created_at, read_at, message_type, attachment_path, attachment_name, attachment_mime, attachment_size, first_played_at, delete_after.
 - `call_rooms`: id, created_by, created_at.
 - `call_room_members`: room_id, user_id, created_at.
 - `device_push_tokens`: id, user_id, token, platform, created_at, updated_at.
-- The active one-to-one LiveKit path authorizes via `conversations.user_one/user_two` and uses the conversation UUID as the LiveKit room. `call_rooms` is a separate legacy schema and is not the current one-to-one call path.
+- Voice messages in private chats start a five-minute expiry on the recipient's first playback; a scheduled Edge Function deletes the Storage object and message row. The public `mark_audio_message_played(uuid)` RPC is SECURITY INVOKER and delegates to a guarded SECURITY DEFINER implementation in the non-exposed `private` schema; only the other conversation participant can start that timer. The active one-to-one WebRTC path uses Supabase Realtime signaling and authorizes via `conversations.user_one/user_two`. `call_rooms` is a separate legacy schema and is not the current one-to-one call path.
 
 ## All live public tables and columns
 
@@ -42,11 +42,11 @@
 - `call_room_members`: room_id (uuid, PK); user_id (uuid, PK); created_at (timestamp with time zone).
 - `conversations`: id (uuid, PK); created_by (uuid); created_at (timestamp with time zone); user_one (uuid); user_two (uuid).
 - `conversation_members`: conversation_id (uuid, PK); user_id (uuid, PK); joined_at (timestamp with time zone).
-- `messages`: id (uuid, PK); conversation_id (uuid); sender_id (uuid); content (text); created_at (timestamp with time zone); read_at (timestamp with time zone nullable); message_type (text); attachment_path (text nullable); attachment_name (text nullable); attachment_mime (text nullable); attachment_size (bigint nullable).
+- `messages`: id (uuid, PK); conversation_id (uuid); sender_id (uuid); content (text); created_at (timestamp with time zone); read_at (timestamp with time zone nullable); message_type (text); attachment_path (text nullable); attachment_name (text nullable); attachment_mime (text nullable); attachment_size (bigint nullable); first_played_at (timestamp with time zone nullable); delete_after (timestamp with time zone nullable).
 - `saved_posts`: user_id (uuid, PK); post_id (uuid, PK); created_at (timestamp with time zone).
 - `user_blocks`: blocker_id (uuid, PK); blocked_id (uuid, PK); created_at (timestamp with time zone).
 - `user_reports`: id (uuid, PK); reporter_id (uuid); reported_id (uuid); reason (text); status (text); created_at (timestamp with time zone).
-- `admin_users`: user_id (uuid, PK); created_at (timestamp with time zone).
+- `admin_users`: user_id (uuid, PK); created_at (timestamp with time zone); role (text: owner/admin/moderator).
 - `admin_audit_logs`: id (uuid, PK); actor_id (uuid); action (text); target_user_id (uuid nullable); target_post_id (uuid nullable); details (jsonb); created_at (timestamp with time zone).
 - `mini_apps`: id (uuid, PK); developer_id (uuid); name (text); slug (text); description (text); category (text); app_url (text); icon_url (text nullable); status (text); review_note (text nullable); created_at (timestamp with time zone); updated_at (timestamp with time zone); approved_at (timestamp with time zone nullable).
 - `mini_app_installs`: user_id (uuid, PK); app_id (uuid, PK); installed_at (timestamp with time zone).
@@ -78,6 +78,7 @@
 - `stories`: id (uuid, PK); user_id (uuid); media_path (text); media_type (text); caption (text); created_at (timestamp with time zone); expires_at (timestamp with time zone).
 - `story_interactions`: id (uuid, PK); story_id (uuid); user_id (uuid); kind (text); content (text); created_at (timestamp with time zone).
 - `device_push_tokens`: id (uuid, PK); user_id (uuid); token (text); platform (text); created_at (timestamp with time zone); updated_at (timestamp with time zone).
+- `user_presence_sessions`: session_id (text, PK); user_id (uuid); last_seen_at (timestamp with time zone); is_visible (boolean); updated_at (timestamp with time zone).
 
 ## Storage buckets
 
@@ -96,7 +97,9 @@
 ## Verification
 
 - RLS is enabled on all listed public tables.
-- Active Edge Functions include `livekit-token`, `send-call-push`, `refresh-exchange-rates`, and `admin-user-control`.
+- `user_presence_sessions` is published to Supabase Realtime and protected by owner-only writes plus visibility-aware reads.
+- `admin_users.role` assigns the single `owner` role to the verified Dany Social owner account. Owner directory access is guarded by `is_dany_owner()` and `private.admin_list_users()`.
+- Active Edge Functions include `livekit-token`, `send-call-push`, `refresh-exchange-rates`, and `admin-user-control`, and `cleanup-expired-voice-messages`.
 - Refresh this snapshot from the live project after future schema changes.
 
 ## Remaining Supabase security-advisor warnings (2026-12-28)

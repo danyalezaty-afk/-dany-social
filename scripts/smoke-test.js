@@ -16,7 +16,7 @@ const required = [
  "createClient","flowType:\"pkce\"","persistSession:true","autoRefreshToken:true",
  "async function publish","posts-media","avatars","media_url","async function loadFeed",
  "async function saveProfile","async function loadNotifications","async function startVoice",
- "async function sendVoice","audio_url","async function loadChat","messages-media",
+ "async function sendVoice","audio_url","async function loadChat","messages-media","mark_audio_message_played","first_played_at","delete_after",
  "initializeCallListeners","id=\"danyIncomingCall\"","async function showIncomingCall",
  "function startDanyTone","pushNotificationReceived","showAvatarPreview","dany-image-viewer",
  "async function loadDanyStories","profile_visibility","device_push_tokens",
@@ -30,6 +30,7 @@ for (const marker of ["RTCPeerConnection","createOffer","createAnswer","setRemot
 }
 if (/livekit-client|livekit-token|LIVEKIT_API_SECRET|LiveKit/i.test(html + rtc)) throw new Error("LiveKit remains in the active app or call client.");
 if (!html.includes('<script src="./webrtc-calls.js"></script>')) throw new Error("WebRTC client script is not loaded.");
+if (!html.includes('<script src="./dany-presence.js"></script>') || !html.includes('<script src="./dany-governance.js"></script>') || !html.includes('<script src="./dany-owner.js"></script>')) throw new Error("Presence, governance and owner clients are not loaded.");
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html + rtc)) throw new Error("Server-only Supabase credential found in browser code.");
 if (html.includes('confirm("تماس "')) throw new Error("Blocking confirm() cannot be used for incoming calls.");
 if (!html.includes('id="danyIncomingCall"') || !html.includes('onclick="acceptIncomingCall()"') || !html.includes('onclick="declineIncomingCall()"')) throw new Error("Incoming call answer/reject UI is incomplete.");
@@ -48,7 +49,27 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v16") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
+if (!serviceWorker.includes("dany-social-shell-v20") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
+const privacyStart = html.indexOf('<section id="privacyPolicy"');
+const privacyEnd = html.indexOf("</section>", privacyStart);
+const privacyText = html.slice(privacyStart, privacyEnd);
+for (const marker of ["نظارت مالک و مدیریت ایمنی","پنل ویژه مالک","محتوای پیام‌های خصوصی در فهرست نظارت مالک نمایش داده نمی‌شود","does not display private message contents"]) if (!privacyText.includes(marker)) throw new Error("Owner moderation privacy disclosure missing: " + marker);
+const owner = fs.readFileSync("dany-owner.js", "utf8");
+new vm.Script(owner, { filename: "dany-owner.js" });
+for (const marker of ["is_dany_owner","danyOwnerEntry","پنل مالک",'window.page("admin")']) if (!owner.includes(marker)) throw new Error("Owner-only entry point missing: " + marker);
+const governance = fs.readFileSync("dany-governance.js", "utf8");
+new vm.Script(governance, { filename: "dany-governance.js" });
+for (const marker of ["شرایط استفاده و معیارهای جامعه","درآمدزایی آینده مالک","پرداخت، کمیسیون، کیف پول و برداشت وجه غیرفعال است","danyMarketplaceRoadmap","danyTermsModal","danyTechnicalSettings","بررسی فنی برنامه"]) if (!governance.includes(marker)) throw new Error("Governance or marketplace roadmap missing: " + marker);
+if (!html.includes("b.dataset.userId=other")) throw new Error("Inbox user rows are not connected to online presence.");
+for (const marker of ["let adminUsersOffset=0","async function loadAdminUsers(recent=false,direction=0)","loadAdminUsers(true,-1)","loadAdminUsers(true,1)","db.rpc(\"admin_list_users\"","async function adminAllowed(){const r=await db.rpc(\"is_dany_owner\")","id=\"adminUsers\"","id=\"adminPosts\""]) if (!html.includes(marker)) throw new Error("Owner dashboard feature missing: " + marker);
+const ownerMigration = fs.readFileSync("supabase/migrations/20261229110000_owner_admin_directory.sql", "utf8");
+for (const marker of ["admin_users_role_check","role = 'owner'","admin_users_read_own_role","is_dany_owner","private.admin_list_users","OWNER_ACCESS_REQUIRED","security invoker","revoke all on function public.admin_list_users","grant execute on function public.admin_list_users(text, integer, integer) to authenticated"]) if (!ownerMigration.includes(marker)) throw new Error("Owner-only database access control missing: " + marker);
+const presence = fs.readFileSync("dany-presence.js", "utf8");
+new vm.Script(presence, { filename: "dany-presence.js" });
+if (presence.includes("Math.random") || !presence.includes("api.getRandomValues")) throw new Error("Presence session IDs must use cryptographically secure randomness.");
+for (const marker of ["user_presence_sessions","HEARTBEAT_MS = 45000","ONLINE_WINDOW_MS = 120000","is_visible","getDanyPresenceStatuses","visibilitychange","pagehide","const key = STORAGE_KEY + \":\" + id","startPromise","queueMicrotask"]) if (!presence.includes(marker)) throw new Error("Online presence feature missing: " + marker);
+const presenceMigration = fs.readFileSync("supabase/migrations/20261229100000_add_user_presence_sessions.sql", "utf8");
+for (const marker of ["user_presence_sessions","enable row level security","(select auth.uid()) = user_id","presence_read_authenticated","supabase_realtime"]) if (!presenceMigration.includes(marker)) throw new Error("Presence migration security or realtime setup missing: " + marker);
 if (/nova/i.test(html)) throw new Error("Legacy Nova-prefixed code remains in the application.");
 const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
@@ -59,7 +80,7 @@ for (const marker of ["call participants can receive broadcasts","call participa
  if (!callMigration.includes(marker)) throw new Error("Call authorization migration missing: " + marker);
 }
 const reference = fs.readFileSync("supabase/SCHEMA_REFERENCE.md", "utf8");
-if (!reference.includes("46 tables") || !reference.includes("Read-only reference")) throw new Error("Live schema reference missing or stale.");
+if (!reference.includes("47 tables") || !reference.includes("Read-only reference")) throw new Error("Live schema reference missing or stale.");
 const legacy = fs.readFileSync("supabase-schema.sql", "utf8");
 if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical schema must warn against replay.");
 if (/danyShareSheet|closeDanyShareSheet|dany-share-backdrop|dany-share-sheet/.test(html)) throw new Error("Legacy custom share sheet remains.");
@@ -67,7 +88,21 @@ if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Nat
 if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
+const voiceExpiry = fs.readFileSync("supabase/migrations/20261229120000_voice_message_auto_expiry.sql", "utf8");
+if (!html.includes("markingPlayback=true") || !html.includes("audio.pause()") || !html.includes("scheduleAudioExpiry") || !html.includes("مهلت پخش این پیام صوتی پایان یافته")) throw new Error("Voice playback must register the five-minute expiry before playback and stop at expiry.");
+if (!html.includes("first_played_at,delete_after")) throw new Error("Chat must load voice first-play and expiry timestamps.");
+for (const marker of ["first_played_at", "delete_after", "interval '5 minutes'", "mark_audio_message_played", "cron.schedule", "cleanup-expired-voice-messages"]) {
+  if (!voiceExpiry.includes(marker)) throw new Error("Voice-message expiry migration missing: " + marker);
+}
+const voiceCleanup = fs.readFileSync("supabase/functions/cleanup-expired-voice-messages/index.ts", "utf8");
+for (const marker of ['from("messages")', 'from("messages-media")', '.lte("delete_after"', '.remove([message.attachment_path])', '.delete()']) {
+  if (!voiceCleanup.includes(marker)) throw new Error("Voice cleanup worker missing: " + marker);
+}
+
 const callContactsStart = html.indexOf("async function loadCallsPage()");
 const callContactsEnd = html.indexOf("\nfunction ", callContactsStart + 1);
 const callContactsCode = html.slice(callContactsStart, callContactsEnd);
 if (callContactsStart < 0 || callContactsEnd < 0 || callContactsCode.includes("innerHTML") || !callContactsCode.includes("row.dataset.userId=peer") || !callContactsCode.includes('audio.addEventListener("click",()=>startCallFromList')) throw new Error("Call contacts must use safe DOM nodes and retain presence identifiers.");
+
+const voiceRpcMigration = fs.readFileSync("supabase/migrations/20261229130000_secure_voice_playback_rpc.sql", "utf8");
+for (const marker of ["private.mark_audio_message_played", "security invoker", "revoke all on function public.mark_audio_message_played", "grant execute on function public.mark_audio_message_played"]) if (!voiceRpcMigration.toLowerCase().includes(marker.toLowerCase())) throw new Error("Voice playback RPC must keep the SECURITY DEFINER implementation in private schema.");
