@@ -360,7 +360,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--dani-secondary);out
  .dany-story-ring{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;min-height:48px!important;max-height:48px!important}
 }
 </style>
-<style id="dany-chat-call-styles">.chat-call-panel{margin:12px 0;padding:12px;border:1px solid var(--dany-border);border-radius:18px;background:var(--dany-card);color:var(--dany-text);box-shadow:var(--dany-shadow)}.chat-call-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}.chat-call-panel-head #callStatus{font-size:12px;color:var(--dany-muted)}#chatCallPanel .dany-call-video-grid{min-height:180px;max-height:42dvh;padding:8px;border-radius:14px}#chatCallPanel .dany-call-video-grid video{max-height:320px;min-height:150px}.chat-call-panel-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}.chat-call-panel-controls .dany-call-control{width:76px;height:54px!important}@media(max-width:480px){.chat-call-panel{padding:9px}.chat-call-panel-head{align-items:flex-start;flex-direction:column}.chat-call-panel-controls{gap:7px}}</style><style id="dany-whatsapp-shell">
+<style id="dany-chat-call-styles">.chat-call-panel{margin:12px 0;padding:12px;border:1px solid var(--dany-border);border-radius:18px;background:var(--dany-card);color:var(--dany-text);box-shadow:var(--dany-shadow)}.chat-call-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}.chat-call-panel-head #callStatus{font-size:12px;color:var(--dany-muted)}#chatCallPanel .dany-call-video-grid{min-height:180px;max-height:42dvh;padding:8px;border-radius:14px}#chatCallPanel .dany-call-video-grid video{max-height:320px;min-height:150px}.chat-call-panel-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}.chat-call-panel-controls .dany-call-control{width:76px;height:54px!important}@media(max-width:480px){.chat-call-panel{padding:9px}.chat-call-panel-head{align-items:flex-start;flex-direction:column}.chat-call-panel-controls{gap:7px}}</style><style id="dany-owner-panel-styles">.owner-user-search,.owner-user-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.owner-user-search input{flex:1;min-width:180px}.owner-user-card{padding:14px!important}.owner-user-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.owner-status-online{color:#059669;font-weight:700}.owner-status-suspended{color:#dc2626;font-weight:700}#admin section{padding:16px;border-bottom:1px solid var(--dany-line)}#admin h2,#admin h3{margin:0 0 10px}#admin .muted{font-size:13px}</style><style id="dany-whatsapp-shell">
 :root{color-scheme:light;--dany-green:#20b66a;--dany-green-soft:#e1f7e8;--dany-page:#fff;--dany-ink:#111b21;--dany-muted:#667781;--dany-line:#e9edef}
 html,body{background:var(--dany-page)!important;color:var(--dany-ink)!important}
 body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
@@ -549,34 +549,37 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
   <ul>
     <li><b>اطلاعات حساب:</b> نشانی ایمیل، شناسه حساب، نام نمایشی، نام کاربری، زبان، تصویر پروفایل و شرحی که خودتان ثبت می‌کنید.</li>
     <li><b>محتوای کاربر:</b> پست‌ها، عکس‌ها و ویدیوهای بارگذاری‌شده، نظرها، پسندها، دنبال‌کردن‌ها، پیام‌ها و اطلاعاتی که در بخش دانی مارکیت وارد می‌کنید.</li>
-    <li><b>اطلاعات فنی:</b> اطلاعات ضروری اتصال و امنیت که ممکن است توسط زیرساخت میزبانی و سرویس‌دهندگان دریافت شود؛ مانند نشانی IP، نوع مرورگر/دستگاه، زمان درخواست و گزارش خطا. دامنه دقیق ثبت این داده‌ها تابع تنظیمات سرویس‌دهنده است.</li>
+    <li><b>اطلاعات فنی و حضور:</b> اطلاعات ضروری اتصال و امنیت مانند نشانی IP، نوع مرورگر/دستگاه، زمان درخواست و گزارش خطا؛ همچنین وضعیت آنلاین و زمان آخرین بازدید، در صورتی که گزینه نمایش حضور را روشن نگه دارید. دامنه دقیق ثبت این داده‌ها تابع تنظیمات سرویس‌دهنده است.</li>
     <li><b>تماس‌ها:</b> برای تماس صوتی/تصویری، داده‌های ارتباطی WebRTC و اطلاعات اتصال شبکه پردازش می‌شود. بسته به مسیر اتصال، نشانی IP ممکن است برای طرف دیگر تماس قابل مشاهده باشد.</li>
   </ul>
   <h3>۲. هدف و مبنای استفاده</h3>
   <p>اطلاعات برای ایجاد و اداره حساب، نمایش پروفایل و محتوای انتخابی شما، پیام‌رسانی و تماس، اعلان‌ها، جستجو، مدیریت دانی مارکیت، جلوگیری از سوءاستفاده، حفظ امنیت، رفع اشکال و رعایت تعهدات قانونی استفاده می‌شود. در مواردی که قانون لازم بداند، پردازش بر پایه رضایت، اجرای قرارداد، منافع مشروع یا تکلیف قانونی انجام می‌شود.</p>
   <h3>۳. محتوای عمومی و خصوصی</h3>
   <p>اطلاعاتی که در پروفایل عمومی، پست عمومی یا پیشنهاد عمومی مارکیت منتشر می‌کنید ممکن است برای سایر کاربران و بازدیدکنندگان قابل مشاهده باشد و توسط دیگران کپی یا بازنشر شود. پیام خصوصی را عمومی فرض نکنید؛ با این حال، گیرنده می‌تواند آن را ذخیره یا بازنشر کند. پیش از نشر، اطلاعات حساس، شماره‌های بانکی، اسناد هویتی یا نشانی دقیق خود را منتشر نکنید.</p>
-  <h3>۴. ارائه‌دهندگان خدمات و انتقال بین‌المللی</h3>
+  <h3>۴. نظارت مالک و مدیریت ایمنی</h3>
+  <p>پنل ویژه مالک برای اداره ایمنی و سلامت جامعه، اطلاعات پایه حساب‌ها، نام کاربری و نام نمایشی، سطح حریم خصوصی، وضعیت حضور در صورت فعال‌بودن، شمار پست‌ها و گزارش‌های ثبت‌شده را نمایش می‌دهد. مالک می‌تواند گزارش‌ها را بررسی کند و در صورت نقض قوانین، حساب را موقتاً تعلیق یا محتوای عمومی ناقض مقررات را حذف کند؛ این اقدامات در تاریخچه مدیریتی ثبت می‌شوند. محتوای پیام‌های خصوصی در فهرست نظارت مالک نمایش داده نمی‌شود. دسترسی مدیریتی باید فقط به حساب مالک مجاز محدود بماند و مطابق قانون و این سیاست استفاده شود.</p>
+  <h3>۵. ارائه‌دهندگان خدمات و انتقال بین‌المللی</h3>
   <p>زیرساخت فعلی برنامه از Supabase برای احراز هویت، پایگاه داده، ذخیره‌سازی و قابلیت‌های بلادرنگ استفاده می‌کند. این ارائه‌دهنده ممکن است داده‌ها را در مراکز داده خارج از کشور شما پردازش کند. اطلاعات فقط در حد لازم برای میزبانی، امنیت، ارائه قابلیت‌های درخواستی یا الزام قانونی با ارائه‌دهندگان و مراجع صلاحیت‌دار شریک می‌شود. فهرست کامل زیرپردازش‌گران، کشور محل میزبانی و سازوکارهای انتقال داده باید پیش از عرضه عمومی در این سیاست تکمیل شود.</p>
-  <h3>۵. کوکی‌ها و ذخیره‌سازی محلی</h3>
+  <h3>۶. کوکی‌ها و ذخیره‌سازی محلی</h3>
   <p>برنامه و سرویس احراز هویت ممکن است از ذخیره‌سازی مرورگر برای حفظ نشست ورود و ترجیحات ضروری استفاده کنند. تنظیمات مرورگر می‌تواند این داده‌ها را پاک کند؛ پاک‌کردن آن‌ها ممکن است شما را از حساب خارج سازد. این نسخه نباید بدون اطلاع‌رسانی جداگانه از کوکی‌های تبلیغاتی یا ردیابی غیرضروری استفاده کند.</p>
-  <h3>۶. نگهداری و حذف اطلاعات</h3>
+  <h3>۷. نگهداری و حذف اطلاعات</h3>
   <p>اطلاعات تا زمانی نگهداری می‌شود که برای ارائه خدمت، امنیت، حل اختلاف یا رعایت قانون لازم باشد. امکان حذف حساب و محتوای وابسته باید از مسیر پشتیبانی رسمی فراهم شود؛ حذف ممکن است از نسخه‌های پشتیبان و سوابقی که نگهداری‌شان قانوناً لازم است فوراً پاک نشود. مدت‌های دقیق نگهداری و روش درخواست حذف باید پیش از انتشار عمومی تعیین و اعلام گردد.</p>
-  <h3>۷. حقوق و انتخاب‌های شما</h3>
+  <h3>۸. حقوق و انتخاب‌های شما</h3>
   <p>با توجه به قانون محل اقامت، ممکن است حق دسترسی، دریافت نسخه، اصلاح، حذف، محدودکردن یا اعتراض به پردازش، انتقال‌پذیری داده و پس‌گرفتن رضایت را داشته باشید. برای درخواست، از راه تماس رسمی مسئول حریم خصوصی استفاده کنید. نشانی تماس رسمی در این نسخه هنوز ثبت نشده و باید پیش از عرضه عمومی درج شود.</p>
-  <h3>۸. امنیت اطلاعات</h3>
+  <h3>۹. امنیت اطلاعات</h3>
   <p>از کنترل‌های فنی و دسترسی برای حفاظت از اطلاعات استفاده می‌شود؛ با این حال، هیچ انتقال یا ذخیره‌سازی اینترنتی کاملاً بدون خطر نیست. رمز عبور خود را محرمانه نگه دارید و از رمز منحصربه‌فرد استفاده کنید. در صورت وقوع رخداد امنیتی، اطلاع‌رسانی مطابق قانون قابل‌اجرا انجام خواهد شد.</p>
-  <h3>۹. کودکان و نوجوانان</h3>
+  <h3>۱۰. کودکان و نوجوانان</h3>
   <p>این خدمت برای کودکان زیر ۱۳ سال طراحی نشده و آگاهانه اطلاعات آنان را جمع‌آوری نمی‌کند. نوجوانان باید فقط در صورتی از خدمت استفاده کنند که قانون محل اقامت اجازه دهد و رضایت والد یا سرپرست در موارد لازم فراهم باشد. سازوکار مستقل تأیید سن و رضایت سرپرست در این نسخه فعال نیست؛ بنابراین این موضوع باید پیش از عرضه عمومی و تبلیغ برای نوجوانان با قوانین هر بازار هماهنگ شود.</p>
-  <h3>۱۰. تغییرات این سیاست</h3>
+  <h3>۱۱. تغییرات این سیاست</h3>
   <p>در صورت تغییر قابلیت‌ها، ارائه‌دهندگان یا الزامات قانونی، این سیاست به‌روزرسانی می‌شود. تاریخ اجرا و نسخه جدید در همین صفحه درج خواهد شد. تغییرات مهم باید به شیوه مناسب به کاربران اطلاع داده شود.</p>
-  <h3>۱۱. تماس و مسئولیت</h3>
+  <h3>۱۲. تماس و مسئولیت</h3>
   <p>نام شخصیت حقوقی اداره‌کننده خدمت، نشانی رسمی، ایمیل مسئول حریم خصوصی و روش ثبت شکایت هنوز در تنظیمات انتشار ثبت نشده است. این اطلاعات باید پیش از عرضه عمومی تکمیل شود؛ تا آن زمان این متن یک پیش‌نویس شفاف‌سازی است و ادعای انطباق قطعی با GDPR، قوانین کالیفرنیا یا تمام قوانین جهان ندارد.</p>
   <hr>
   <h2>Privacy Policy — English Summary</h2>
   <p><b>Effective date:</b> 27 December 2026 · Version 1.0</p>
-  <p>Dany Social processes account details (email, user ID, username, display name, language, avatar and bio), user content (posts, media, comments, likes, follows, messages and Dany Market submissions), and technical data that may be collected by the hosting and security providers (such as IP address, device/browser information, request timestamps and error logs). WebRTC voice/video calls process connection data; depending on network routing, your IP address may be visible to the other participant.</p>
+  <p>Dany Social processes account details (email, user ID, username, display name, language, avatar and bio), user content (posts, media, comments, likes, follows, messages and Dany Market submissions), and technical/presence data (such as IP address, device/browser information, request timestamps, error logs, online status and last-seen timestamps). WebRTC voice/video calls process connection data; depending on network routing, your IP address may be visible to the other participant.</p>
   <p>We use data to operate accounts, profiles, publishing, messaging, calls, notifications, search, Dany Market, security, troubleshooting and legal compliance. Public profiles, posts and public market listings may be visible to other users and visitors. Do not publish sensitive personal, identity or banking information in public areas.</p>
+  <p>The owner-only safety dashboard displays limited account metadata, profile visibility, presence status when enabled, post/report counts and moderation history. It does not display private message contents. Account suspensions and removal of public violating content are restricted to the owner role and are logged.</p>
   <p>The current application uses Supabase for authentication, database, storage and realtime features. Data may be processed in countries outside your country of residence. A complete subprocessor list, hosting locations, international transfer safeguards and exact retention periods must be published before general release.</p>
   <p>Depending on applicable law, you may have rights to access, correct, delete, restrict, object to or obtain a copy of your personal data, and to withdraw consent. Account deletion and privacy requests require a published support contact; that contact has not yet been configured in this release.</p>
   <p>The service is not designed for children under 13 and does not knowingly collect their information. Teen access must comply with local age and parental-consent laws. This release does not include an independent age or guardian-consent verification flow.</p>
@@ -894,7 +897,7 @@ function ensureAdminPanel(){
   panel.className="hidden";
   $("app").appendChild(panel);
  }
- panel.innerHTML='<section><h2>پنل مدیریت</h2><p class="muted">گزارش‌ها و رویدادهای مدیریتی</p><button type="button" class="alt" onclick="loadAdminAudit();loadExchangeAdminAudit();loadAdminReports();loadMiniAppReview()">به‌روزرسانی گزارش‌ها</button></section><section><h3>تاریخچه فعالیت مدیر</h3><div id="adminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>رویدادهای بازار صرافی</h3><div id="exchangeAdminAudit">برای دریافت گزارش‌ها، به‌روزرسانی را بزنید.</div></section><section><h3>گزارش‌های کاربران</h3><div id="adminReports">در انتظار بارگذاری…</div></section><section><h3>بررسی برنامه‌های کوچک</h3><div id="miniAppReview">در انتظار بارگذاری…</div></section>';
+ panel.innerHTML='<section><h2>پنل مالک</h2><p class="muted">مدیریت حساب‌ها، محتوای عمومی و گزارش‌های ایمنی</p><button type="button" class="alt" onclick="loadAdminUsers(true);loadAdminPosts();loadAdminAudit();loadExchangeAdminAudit();loadAdminReports();loadMiniAppReview()">به‌روزرسانی پنل</button></section><section><h3>نظارت کاربران</h3><div class="owner-user-search"><input id="adminUserQuery" type="search" maxlength="48" autocomplete="off" placeholder="جستجو با نام نمایشی یا نام کاربری"><button type="button" class="alt" onclick="loadAdminUsers()">جستجو</button><button type="button" class="alt" onclick="loadAdminUsers(true)">نمایش همه</button></div><p id="adminUserStats" class="muted">در انتظار آمار…</p><div id="adminUsers" aria-live="polite">در حال بارگذاری…</div></section><section><h3>پست‌های عمومی</h3><button type="button" class="alt" onclick="loadAdminPosts()">به‌روزرسانی پست‌ها</button><div id="adminPosts">در انتظار بارگذاری…</div></section><section><h3>گزارش‌های کاربران</h3><div id="adminReports">در انتظار بارگذاری…</div></section><section><h3>تاریخچه فعالیت مالک</h3><div id="adminAudit">در انتظار بارگذاری…</div></section><section><h3>رویدادهای بازار</h3><div id="exchangeAdminAudit">در انتظار بارگذاری…</div></section><section><h3>بررسی برنامه‌های کوچک</h3><div id="miniAppReview">در انتظار بارگذاری…</div></section>';
 }
 async function loadExchangeAdminAudit(){
  const box=$("exchangeAdminAudit");if(!box)return;
@@ -918,7 +921,7 @@ document.addEventListener("click",event=>{const shell=document.querySelector(".n
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAppMenu();});
 function navPage(p){closeAppMenu();page(p)}
 let danyCurrentPage="home";
-function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCurrentPage){history.pushState({danyPage:p},"",location.pathname+location.search);}danyCurrentPage=p;document.querySelectorAll(".dany-bottom-nav [data-page]").forEach(b=>{if(b.dataset.page===p||((p==="home"||p==="messages")&&b.dataset.page==="messages"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});closeDanyHeaderMenu();const storyRail=$("danyStoryRail");if(storyRail)storyRail.classList.toggle("hidden",!["home","updates"].includes(p)||!user);if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","poetryHafez","poetryRumi","myLibrary","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","admin","miniApps","marketplace","exchangeRates","exchangeMarket","updates","communities","calls"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="calls")loadCallsPage();if(p==="poetryHafez")loadPoetry("حافظ","hafezPoems");if(p==="poetryRumi")loadPoetry("مولانا","rumiPoems");if(p==="myLibrary")loadLibraryEntries();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){syncProfileEditor();loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin"){loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
+function page(p,options={}){closeAppMenu();if(user&&!options.fromPop&&p!==danyCurrentPage){history.pushState({danyPage:p},"",location.pathname+location.search);}danyCurrentPage=p;document.querySelectorAll(".dany-bottom-nav [data-page]").forEach(b=>{if(b.dataset.page===p||((p==="home"||p==="messages")&&b.dataset.page==="messages"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});closeDanyHeaderMenu();const storyRail=$("danyStoryRail");if(storyRail)storyRail.classList.toggle("hidden",!["home","updates"].includes(p)||!user);if(p==="admin")ensureAdminPanel();if(p==="privacyPolicy"){$("auth").classList.add("hidden");$("app").classList.add("hidden")}else if(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}const privacy=$("privacyPolicy");if(privacy)privacy.classList.toggle("hidden",p!=="privacyPolicy");["home","createPost","poetryHafez","poetryRumi","myLibrary","videos","generalSettings","security","savedPosts","profile","search","publicProfile","notifications","messages","admin","miniApps","marketplace","exchangeRates","exchangeMarket","updates","communities","calls"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==p);});if(p==="videos")loadVideoFeed();if(p==="calls")loadCallsPage();if(p==="poetryHafez")loadPoetry("حافظ","hafezPoems");if(p==="poetryRumi")loadPoetry("مولانا","rumiPoems");if(p==="myLibrary")loadLibraryEntries();if(p==="security"){loadBlockedUsers();$("securityIdentity").textContent="حساب: "+(user?.email||"");}if(p==="profile"){syncProfileEditor();loadMyPosts();loadOwnStats();}if(p==="savedPosts")loadSavedPosts();if(p==="notifications"){loadNotifications();loadUnreadCount();}if(p==="messages")showInbox();if(p==="admin"){loadAdminUsers(true);loadAdminPosts();loadAdminReports();loadAdminAudit();loadExchangeAdminAudit();loadMiniAppReview();}if(p==="miniApps")loadMiniApps();if(p==="marketplace")loadMarketplace();if(p==="exchangeRates")refreshExchangeRates();if(p==="exchangeMarket"){loadPublicFxRates();loadPublicExchangeOffers();loadVerifiedExchangeDirectory();loadExchangeOffers();initExchangeDesk().then(initDanyMarketModules).catch(e=>console.error(e));}}
 function toggleDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.toggle("hidden");}
 function closeDanyHeaderMenu(){const m=$("danyHeaderMenu");if(m)m.classList.add("hidden");}
 async function startCallFromList(conversationId,peerId,mode){try{const r=await db.from("profiles").select("id,username,display_name").eq("id",peerId).maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error("پروفایل مخاطب پیدا نشد.");page("messages");await openChat(conversationId,r.data);await startCall(mode);}catch(e){alert("تماس آغاز نشد: "+(e?.message||String(e)));}}
@@ -1219,20 +1222,41 @@ async function showConnections(profileId,kind){const box=$(profileId===user.id?"
 async function follow(id){let r=await db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle();if(r.error)return alert(r.error.message);r=r.data?await db.from("follows").delete().eq("follower_id",user.id).eq("following_id",id):await db.from("follows").insert({follower_id:user.id,following_id:id});if(r.error)return alert("عملیات دنبال‌کردن ناموفق بود: "+r.error.message);await openUser(id)}
 async function countRows(table,column,value){const r=await db.from(table).select("*",{count:"exact",head:true}).eq(column,value);if(r.error)throw r.error;return r.count||0}
 
-async function adminAllowed(){const r=await db.rpc("is_dany_admin");return !r.error&&r.data===true}
-async function loadAdminUsers(recent=false){
- const box=$("adminUsers"),stats=$("adminUserStats");box.textContent="در حال دریافت کاربران…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
- const q=$("adminUserQuery").value.trim().replace(/[,%()]/g,"");
- if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return}
- const count=await db.from("profiles").select("id",{count:"exact",head:true});
- if(count.error){box.textContent="خطا در آمار کاربران: "+count.error.message;return}
- stats.textContent="تعداد پروفایل‌های ثبت‌شده: "+(count.count??"نامشخص");
- let query=db.from("profiles").select("id,username,display_name,created_at").order("created_at",{ascending:false}).limit(50);
- if(!recent)query=query.or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%");
- const r=await query;
- if(r.error){box.textContent="خطا در دریافت کاربران: "+r.error.message;return}
- box.innerHTML=(r.data||[]).map(u=>'<article class="post"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username)+' · '+esc(new Date(u.created_at).toLocaleDateString())+'</p><button class="alt" onclick="openUser(\''+esc(u.id)+'\')">مشاهده پروفایل</button><button onclick="adminUserControl(\''+esc(u.id)+'\',\'suspend\')">تعلیق ۲۴ ساعته</button><button class="alt" onclick="adminUserControl(\''+esc(u.id)+'\',\'restore\')">رفع تعلیق</button></article>').join("")||"کاربری پیدا نشد.";
+let adminUsersOffset=0,adminUsersSearch=null;
+async function adminAllowed(){const r=await db.rpc("is_dany_owner");return !r.error&&r.data===true}
+async function loadAdminUsers(recent=false,direction=0){
+ const box=$("adminUsers"),stats=$("adminUserStats");if(!box||!stats)return;
+ box.textContent="در حال دریافت فهرست کاربران…";
+ if(!await adminAllowed()){box.textContent="دسترسی مالک تأیید نشد.";return}
+ const input=$("adminUserQuery");
+ const q=(input?.value||"").trim().replace(/[,%()_*]/g,"");
+ if(direction===0){
+  if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return}
+  adminUsersSearch=recent?null:q;
+  adminUsersOffset=0;
+ }else{
+  adminUsersOffset=Math.max(0,adminUsersOffset+(direction*50));
+ }
+ try{
+  const r=await db.rpc("admin_list_users",{p_search:adminUsersSearch,p_limit:50,p_offset:adminUsersOffset});
+  if(r.error)throw r.error;
+  const rows=r.data||[];
+  const total=rows.length?Number(rows[0].total_count):0;
+  if(total>0&&adminUsersOffset>=total){adminUsersOffset=Math.max(0,Math.floor((total-1)/50)*50);return loadAdminUsers(true,0)}
+  const first=rows.length?adminUsersOffset+1:0;
+  const last=adminUsersOffset+rows.length;
+  stats.textContent="کاربران: "+total+" · نمایش "+first+" تا "+last;
+  const cards=rows.map(u=>{
+   const status=u.is_suspended?"تعلیق‌شده":(u.is_online?"آنلاین":(u.last_seen_at?"آخرین بازدید: "+new Date(u.last_seen_at).toLocaleString("fa-AF"):"وضعیت حضور پنهان یا ثبت‌نشده"));
+   const statusClass=u.is_suspended?"owner-status-suspended":(u.is_online?"owner-status-online":"");
+   const privacy=u.profile_visibility==="private"?"خصوصی":(u.profile_visibility==="followers"?"دنبال‌کنندگان":"عمومی");
+   return '<article class="post owner-user-card"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username||"بدون نام کاربری")+' · '+esc(new Date(u.created_at).toLocaleDateString("fa-AF"))+'</p><p class="'+statusClass+'">'+esc(status)+'</p><p class="muted">حریم خصوصی: '+esc(privacy)+' · پست‌ها: '+esc(u.posts_count)+' · گزارش‌ها: '+esc(u.reports_received)+'</p><div class="owner-user-actions"><button type="button" class="alt" onclick="openUser(\''+esc(u.user_id)+'\')">مشاهده پروفایل</button>'+(u.is_suspended?'<button type="button" class="alt" onclick="adminUserControl(\''+esc(u.user_id)+'\',\'restore\')">رفع تعلیق</button>':'<button type="button" onclick="adminUserControl(\''+esc(u.user_id)+'\',\'suspend\')">تعلیق ۲۴ ساعته</button>')+'</div></article>';
+  }).join("");
+  const page=Math.floor(adminUsersOffset/50)+1;
+  const pages=Math.max(1,Math.ceil(total/50));
+  const pagination=total>50?'<div class="owner-user-pagination"><button type="button" class="alt" '+(adminUsersOffset===0?'disabled':'')+' onclick="loadAdminUsers(true,-1)">قبلی</button><span>صفحه '+page+' از '+pages+'</span><button type="button" class="alt" '+(adminUsersOffset+rows.length>=total?'disabled':'')+' onclick="loadAdminUsers(true,1)">بعدی</button></div>':"";
+  box.innerHTML=(cards||"کاربری پیدا نشد.")+pagination;
+ }catch(error){box.textContent="دریافت فهرست کاربران ناموفق بود: "+(error?.message||String(error))}
 }
 async function adminUserControl(userId,action){
  if(!await adminAllowed())return alert("دسترسی مدیر تأیید نشد.");
@@ -1326,7 +1350,7 @@ async function openUser(id){
  try{
   const result=await db.from("profiles").select("id,username,display_name,bio,avatar_url,profile_visibility").eq("id",id).maybeSingle();
   if(result.error)throw result.error;if(!result.data)throw Error("کاربر پیدا نشد.");
-  const person=result.data;
+  const person=result.data;box.dataset.profileId=id;
   const [followers,following,totalPosts,followState]=await Promise.all([
    countRows("follows","following_id",id),countRows("follows","follower_id",id),countRows("posts","user_id",id),
    id===user.id?Promise.resolve({data:null}):db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle()
@@ -1359,7 +1383,7 @@ async function loadMyPosts(){
 
 let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null,activeCallConversationId=null;let callSignalChannels={},callSignalReady={};
 function showInbox(){$("chatPanel").classList.add("hidden");$("inboxPanel").classList.remove("hidden");activeChatId=null;if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}if(activeCallRoom)hangupCall(false);$("chatCallPanel")?.classList.add("hidden");loadInbox();}
-async function loadInbox(){const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});if(r.error){$("inboxList").textContent=r.error.message;return;}const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};$("inboxList").innerHTML="";for(const conv of rows){const other=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===other);const b=document.createElement("button");b.className="inbox-contact inbox-contact-text-only";const label=document.createElement("span");label.className="inbox-contact-name";label.textContent=p?.display_name||p?.username||"Conversation";const arrow=document.createElement("span");arrow.className="inbox-arrow";arrow.textContent="›";b.append(label,arrow);b.onclick=()=>openChat(conv.id,p);$("inboxList").append(b);}if(!rows.length)$("inboxList").textContent="هنوز گفتگویی ندارید. از جستجوی کاربران برای شروع گفتگو استفاده کنید.";}
+async function loadInbox(){const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});if(r.error){$("inboxList").textContent=r.error.message;return;}const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};$("inboxList").innerHTML="";for(const conv of rows){const other=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===other);const b=document.createElement("button");b.className="inbox-contact inbox-contact-text-only";b.dataset.userId=other;const label=document.createElement("span");label.className="inbox-contact-name";label.textContent=p?.display_name||p?.username||"Conversation";const arrow=document.createElement("span");arrow.className="inbox-arrow";arrow.textContent="›";b.append(label,arrow);b.onclick=()=>openChat(conv.id,p);$("inboxList").append(b);}if(!rows.length)$("inboxList").textContent="هنوز گفتگویی ندارید. از جستجوی کاربران برای شروع گفتگو استفاده کنید.";}
 async function startMessage(otherId){if(otherId===user.id)return;const q=await db.from("conversations").select("id,user_one,user_two").or("and(user_one.eq."+user.id+",user_two.eq."+otherId+"),and(user_one.eq."+otherId+",user_two.eq."+user.id+")").limit(1).maybeSingle();if(q.error)return alert(q.error.message);let conv=q.data;if(!conv){const n=await db.from("conversations").insert({created_by:user.id,user_one:user.id,user_two:otherId}).select("id,user_one,user_two").single();if(n.error)return alert(n.error.message);conv=n.data;}const p=await db.from("profiles").select("id,username,display_name").eq("id",otherId).maybeSingle();openChat(conv.id,p.data);}
 async function openChat(id,p){
  if(!activeChatId)history.pushState({danyPage:"messages",danyChat:true},"",location.pathname+location.search);
@@ -1591,7 +1615,7 @@ async function loadChat(){
  const chatId=activeChatId;
  const mark=await db.from("messages").update({read_at:new Date().toISOString()}).eq("conversation_id",chatId).neq("sender_id",user.id).is("read_at",null);
  if(mark.error)say("messageStatus","ثبت وضعیت خوانده‌شدن ناموفق بود: "+mark.error.message,"error");
- const r=await db.from("messages").select("id,sender_id,content,created_at,read_at,message_type,attachment_path,attachment_name,attachment_mime,attachment_size").eq("conversation_id",chatId).order("created_at").limit(100);
+ const r=await db.from("messages").select("id,sender_id,content,created_at,read_at,message_type,attachment_path,attachment_name,attachment_mime,attachment_size,first_played_at,delete_after").eq("conversation_id",chatId).order("created_at").limit(100);
  if(r.error){$("chatMessages").textContent="خطا در دریافت پیام‌ها: "+r.error.message;return;}
  if(activeChatId!==chatId)return;
  const box=$("chatMessages");box.innerHTML="";
@@ -1609,7 +1633,7 @@ async function loadChat(){
     const url=signed.data.signedUrl,type=message.message_type||"document";
     if(type==="image"){const image=document.createElement("img");image.className="chat-attachment-image";image.src=url;image.alt=message.attachment_name||"تصویر";image.loading="lazy";body.append(image);}
     else if(type==="video"){const video=document.createElement("video");video.className="chat-attachment-video";video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url;body.append(video);}
-    else if(type==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=url;body.append(audio);}
+    else if(type==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=url;audio.setAttribute("aria-label","پیام صوتی");let playMarked=own||!!message.first_played_at;audio.addEventListener("play",async()=>{if(playMarked)return;playMarked=true;const marked=await db.rpc("mark_audio_message_played",{p_message_id:message.id});if(marked.error){playMarked=false;audio.pause();say("messageStatus","ثبت زمان پخش پیام صوتی ناموفق بود؛ دوباره تلاش کنید.","error");return;}audio.title="این پیام صوتی پنج دقیقه پس از نخستین پخش حذف می‌شود.";say("messageStatus","زمان حذف پیام صوتی از نخستین پخش محاسبه شد: پنج دقیقه.","success");});body.append(audio);if(!own&&message.first_played_at){const notice=document.createElement("small");notice.className="muted";notice.textContent="این پیام پس از نخستین پخش، پنج دقیقه بعد حذف می‌شود.";body.append(notice);}}
     else{const link=document.createElement("a");link.className="chat-document-link";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="دریافت سند: "+(message.attachment_name||"فایل پیوست");body.append(link);}
     if(message.attachment_size){const size=document.createElement("small");size.className="muted";size.textContent=(message.attachment_size/1024/1024).toFixed(2)+" MB";body.append(size);}
    }
@@ -2817,6 +2841,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
  else bindDanyLoginButton();
 })();
 </script>
+<script src="./dany-owner.js"></script>
+<script src="./dany-governance.js"></script>
+<script src="./dany-presence.js"></script>
 <script src="./webrtc-calls.js"></script>
 </body></html>
 <!-- Rebuild Android APK with compact story layout, 2026-12-28 -->
