@@ -1260,17 +1260,27 @@ async function countRows(table,column,value){const r=await db.from(table).select
 async function adminAllowed(){const r=await db.rpc("is_dany_admin");return !r.error&&r.data===true}
 async function loadAdminUsers(recent=false){
  const box=$("adminUsers"),stats=$("adminUserStats");box.textContent="در حال دریافت کاربران…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
  const q=$("adminUserQuery").value.trim().replace(/[,%()]/g,"");
- if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return}
+ if(!recent&&q.length<2){box.textContent="برای جستجو حداقل دو نویسه وارد کنید.";return;}
  const count=await db.from("profiles").select("id",{count:"exact",head:true});
- if(count.error){box.textContent="خطا در آمار کاربران: "+count.error.message;return}
+ if(count.error){box.textContent="خطا در آمار کاربران: "+count.error.message;return;}
  stats.textContent="تعداد پروفایل‌های ثبت‌شده: "+(count.count??"نامشخص");
  let query=db.from("profiles").select("id,username,display_name,created_at").order("created_at",{ascending:false}).limit(50);
  if(!recent)query=query.or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%");
- const r=await query;
- if(r.error){box.textContent="خطا در دریافت کاربران: "+r.error.message;return}
- box.innerHTML=(r.data||[]).map(u=>'<article class="post"><b>'+esc(u.display_name||"کاربر")+'</b><p class="muted">@'+esc(u.username)+' · '+esc(new Date(u.created_at).toLocaleDateString())+'</p><button class="alt" onclick="openUser(\''+esc(u.id)+'\')">مشاهده پروفایل</button><button onclick="adminUserControl(\''+esc(u.id)+'\',\'suspend\')">تعلیق ۲۴ ساعته</button><button class="alt" onclick="adminUserControl(\''+esc(u.id)+'\',\'restore\')">رفع تعلیق</button></article>').join("")||"کاربری پیدا نشد.";
+ const result=await query;
+ if(result.error){box.textContent="خطا در دریافت کاربران: "+result.error.message;return;}
+ box.replaceChildren();
+ for(const account of result.data||[]){
+  const article=document.createElement("article");article.className="post";
+  const name=document.createElement("b");name.textContent=account.display_name||"کاربر";
+  const meta=document.createElement("p");meta.className="muted";meta.textContent="@"+(account.username||"")+" · "+new Date(account.created_at).toLocaleDateString();
+  const view=document.createElement("button");view.type="button";view.className="alt";view.textContent="مشاهده پروفایل";view.addEventListener("click",()=>openUser(account.id));
+  const suspend=document.createElement("button");suspend.type="button";suspend.textContent="تعلیق ۲۴ ساعته";suspend.addEventListener("click",()=>adminUserControl(account.id,"suspend"));
+  const restore=document.createElement("button");restore.type="button";restore.className="alt";restore.textContent="رفع تعلیق";restore.addEventListener("click",()=>adminUserControl(account.id,"restore"));
+  article.append(name,meta,view,suspend,restore);box.append(article);
+ }
+ if(!box.children.length)box.textContent="کاربری پیدا نشد.";
 }
 async function adminUserControl(userId,action){
  if(!await adminAllowed())return alert("دسترسی مدیر تأیید نشد.");
