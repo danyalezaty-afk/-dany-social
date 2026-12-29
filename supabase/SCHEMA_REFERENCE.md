@@ -19,6 +19,14 @@
 - `notifications`: id, recipient_id, actor_id, type, post_id, is_read, created_at, order_id.
 - `stories`: id, user_id, media_path, media_type, caption, created_at, expires_at.
 - `story_interactions`: id, story_id, user_id, kind, content, created_at.
+- `social_communities`: id, creator_id, name, description, kind (`group`/`channel`), visibility, join_policy, avatar_url, created_at, updated_at.
+- `social_community_members`: community_id, user_id, role (`owner`/`admin`/`moderator`/`editor`/`member`), status (`active`/`pending`/`banned`), joined_at.
+- `social_community_messages`: id, community_id, sender_id, content, media_url, created_at, updated_at.
+- `social_channel_posts`: id, community_id, author_id, content, media_url, created_at, updated_at.
+- `social_communities`: id (uuid, PK); creator_id (uuid); name (text); description (text); kind (text); visibility (text); join_policy (text); avatar_url (text nullable); created_at; updated_at.
+- `social_community_members`: community_id (uuid, PK); user_id (uuid, PK); role (text); status (text); joined_at.
+- `social_community_messages`: id (uuid, PK); community_id (uuid); sender_id (uuid); content (text); media_url (text nullable); created_at; updated_at.
+- `social_channel_posts`: id (uuid, PK); community_id (uuid); author_id (uuid); content (text); media_url (text nullable); created_at; updated_at.
 
 ## Messaging and calling
 
@@ -29,6 +37,15 @@
 - `call_room_members`: room_id, user_id, created_at.
 - `device_push_tokens`: id, user_id, token, platform, created_at, updated_at.
 - Voice messages in private chats start a five-minute expiry on the recipient's first playback; a scheduled Edge Function deletes the Storage object and message row. The public `mark_audio_message_played(uuid)` RPC is SECURITY INVOKER and delegates to a guarded SECURITY DEFINER implementation in the non-exposed `private` schema; only the other conversation participant can start that timer. The active one-to-one WebRTC path uses Supabase Realtime signaling and authorizes via `conversations.user_one/user_two`. `call_rooms` is a separate legacy schema and is not the current one-to-one call path.
+
+
+## Groups and channels
+
+- Groups support member-only text messaging; channels support public/private publishing feeds.
+- Community creation automatically inserts the creator as the `owner` through a database trigger.
+- Public communities can be discovered by authenticated users. Private communities are visible only to their creator and members.
+- Membership, group messages, and channel publishing are protected by RLS. Only owners/admins manage community metadata and membership; owners/admins/editors publish channel posts.
+- Membership helper functions live in the non-exposed `private` schema and use `auth.uid()`; the browser never receives privileged credentials.
 
 ## All live public tables and columns
 
