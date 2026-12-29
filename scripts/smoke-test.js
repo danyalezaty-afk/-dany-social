@@ -121,3 +121,18 @@ if (callContactsStart < 0 || callContactsEnd < 0 || callContactsCode.includes("i
 
 const voiceRpcMigration = fs.readFileSync("supabase/migrations/20261229130000_secure_voice_playback_rpc.sql", "utf8");
 for (const marker of ["private.mark_audio_message_played", "security invoker", "revoke all on function public.mark_audio_message_played", "grant execute on function public.mark_audio_message_played"]) if (!voiceRpcMigration.toLowerCase().includes(marker.toLowerCase())) throw new Error("Voice playback RPC must keep the SECURITY DEFINER implementation in private schema.");
+
+
+const audioPlugin = fs.readFileSync("native/AudioRoutePlugin.java", "utf8");
+for (const marker of ["@CapacitorPlugin(name = \"AudioRoute\")", "setCommunicationDevice", "TYPE_BUILTIN_SPEAKER", "TYPE_BUILTIN_EARPIECE", "resetAudioRoute"]) {
+  if (!audioPlugin.includes(marker)) throw new Error("Android audio route plugin missing: " + marker);
+}
+if (!rtc.includes("window.toggleCallSpeaker") || !rtc.includes("setCallSpeaker(true,false)") || !rtc.includes("resetCallSpeaker") || !html.includes('id="callSpeakerToggle"')) {
+  throw new Error("Speaker control, automatic speaker routing, or route cleanup is missing.");
+}
+if (rtc.includes("WebRTC") || html.includes("داده‌های ارتباطی WebRTC")) throw new Error("Internal call technology must not be exposed in user-facing text.");
+const androidWorkflow = fs.readFileSync(".github/workflows/main.yml", "utf8");
+for (const marker of ["native/AudioRoutePlugin.java", "registerPlugin(AudioRoutePlugin.class)", "feat/dany-brand-theme"]) {
+  if (!androidWorkflow.includes(marker)) throw new Error("Android audio route build integration missing: " + marker);
+}
+if (!html.includes("dany-layout-stability-v1")) throw new Error("Responsive layout stability rules are missing.");
