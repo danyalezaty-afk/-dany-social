@@ -24,6 +24,8 @@ const required = [
  "async function loadCallsPage","async function startCallFromList","تماس آغاز نشد",
  "feed-load-error","تلاش دوباره","بیش از ۸ ثانیه طول کشید"
 ];
+const postMediaInput = html.match(/<input id="media"[^>]*>/)?.[0] || "";
+if (!postMediaInput.includes("video/mp4") || !postMediaInput.includes("video/webm") || !html.includes('"video/webm":"webm"')) throw new Error("Post media picker must expose every supported video MIME type.");
 for (const marker of required) if (!html.includes(marker)) throw new Error("Missing app feature marker: " + marker);
 for (const marker of ["RTCPeerConnection","createOffer","createAnswer","setRemoteDescription","addIceCandidate","rtc-offer","rtc-answer","rtc-ice","stun:stun.l.google.com:19302","getUserMedia","window.startCall=async function","window.joinCall=async function",'db.channel("call:"+id']) {
  if (!rtc.includes(marker)) throw new Error("WebRTC implementation missing: " + marker);
@@ -49,7 +51,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v23") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
+if (!serviceWorker.includes("dany-social-shell-v24") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
 const privacyStart = html.indexOf('<section id="privacyPolicy"');
 const privacyEnd = html.indexOf("</section>", privacyStart);
 const privacyText = html.slice(privacyStart, privacyEnd);
@@ -99,7 +101,7 @@ for (const marker of ["--dany-brand:#06b6d4","--dany-card:var(--dany-bg)","--dan
  if (!brandStyle.includes(marker)) throw new Error("Unified Dany brand theme missing: " + marker);
 }
 if (!html.includes('<meta name="theme-color" content="#0f172a">')) throw new Error("PWA browser theme color is not synchronized with Dany Social background.");
-if (!serviceWorker.includes("dany-social-shell-v23")) throw new Error("Service-worker cache was not bumped for the unified brand theme.");
+if (!serviceWorker.includes("dany-social-shell-v24")) throw new Error("Service-worker cache was not bumped for the unified brand theme.");
 
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
