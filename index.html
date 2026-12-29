@@ -1449,15 +1449,29 @@ async function openUser(id){
  }
 }
 async function loadMyPosts(){
- const box=$("myPosts");if(!box)return;box.innerHTML='<div class="profile-empty-state">در حال دریافت پست‌ها…</div>';
+ const box=$("myPosts");if(!box)return;
+ const loading=document.createElement("div");loading.className="profile-empty-state";loading.textContent="در حال دریافت پست‌ها…";box.replaceChildren(loading);
  try{
   const result=await db.from("posts").select("id,content,media_url,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(60);
   if(result.error)throw result.error;
-  const rows=result.data||[];
-  box.innerHTML=rows.map(post=>'<article class="profile-post-card" id="my-post-'+esc(post.id)+'"><p>'+esc(post.content||"")+'</p>'+media(post.media_url)+'<div class="profile-post-meta"><time>'+(post.created_at?new Date(post.created_at).toLocaleDateString("fa-AF"):"")+'</time><span>DANY SOCIAL</span></div><div class="profile-post-actions"><button type="button" class="alt" onclick="sharePost(\''+esc(post.id)+'\')">اشتراک‌گذاری</button><button type="button" class="alt" onclick="deletePost(\''+esc(post.id)+'\')">حذف</button></div></article>').join("")||'<div class="profile-empty-state">هنوز پستی منتشر نکرده‌اید. اولین پست خود را منتشر کنید.</div>';
- }catch(error){box.innerHTML='<div class="profile-empty-state">دریافت پست‌ها ناموفق بود: '+esc(error?.message||String(error))+'</div>';}
+  box.replaceChildren();
+  for(const post of result.data||[]){
+   const article=document.createElement("article");article.className="profile-post-card";article.id="my-post-"+post.id;
+   const caption=document.createElement("p");caption.textContent=post.content||"";article.append(caption);
+   const mediaNode=createProfileMediaNode(post.media_url);if(mediaNode)article.append(mediaNode);
+   const meta=document.createElement("div");meta.className="profile-post-meta";
+   const time=document.createElement("time");time.textContent=post.created_at?new Date(post.created_at).toLocaleDateString("fa-AF"):"";
+   const brand=document.createElement("span");brand.textContent="DANY SOCIAL";meta.append(time,brand);article.append(meta);
+   const actions=document.createElement("div");actions.className="profile-post-actions";
+   const share=document.createElement("button");share.type="button";share.className="alt";share.textContent="اشتراک‌گذاری";share.addEventListener("click",()=>sharePost(post.id));
+   const remove=document.createElement("button");remove.type="button";remove.className="alt";remove.textContent="حذف";remove.addEventListener("click",()=>deletePost(post.id));
+   actions.append(share,remove);article.append(actions);box.append(article);
+  }
+  if(!box.children.length){const empty=document.createElement("div");empty.className="profile-empty-state";empty.textContent="هنوز پستی منتشر نکرده‌اید. اولین پست خود را منتشر کنید.";box.append(empty);}
+ }catch(error){
+  const notice=document.createElement("div");notice.className="profile-empty-state";notice.textContent="دریافت پست‌ها ناموفق بود: "+(error?.message||String(error));box.replaceChildren(notice);
+ }
 }
-
 let activeChatId=null,chatChannel=null,callSignalChannel=null,activeCallRoom=null,activeCallConversationId=null;let callSignalChannels={},callSignalReady={};
 function showInbox(){$("chatPanel").classList.add("hidden");$("inboxPanel").classList.remove("hidden");activeChatId=null;if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}if(activeCallRoom)hangupCall(false);$("chatCallPanel")?.classList.add("hidden");loadInbox();}
 async function loadInbox(){const r=await db.from("conversations").select("id,user_one,user_two").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false});if(r.error){$("inboxList").textContent=r.error.message;return;}const rows=r.data||[];const ids=[...new Set(rows.map(x=>x.user_one===user.id?x.user_two:x.user_one))];const ps=ids.length?await db.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};$("inboxList").innerHTML="";for(const conv of rows){const other=conv.user_one===user.id?conv.user_two:conv.user_one;const p=(ps.data||[]).find(x=>x.id===other);const b=document.createElement("button");b.className="inbox-contact inbox-contact-text-only";const label=document.createElement("span");label.className="inbox-contact-name";label.textContent=p?.display_name||p?.username||"Conversation";const arrow=document.createElement("span");arrow.className="inbox-arrow";arrow.textContent="›";b.append(label,arrow);b.onclick=()=>openChat(conv.id,p);$("inboxList").append(b);}if(!rows.length)$("inboxList").textContent="هنوز گفتگویی ندارید. از جستجوی کاربران برای شروع گفتگو استفاده کنید.";}
