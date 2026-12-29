@@ -108,8 +108,8 @@ jobs:
               raise SystemExit("Capacitor MainActivity.java was not generated; refusing to build without native speaker routing.")
           source = activity.read_text()
           if "AudioRoutePlugin.class" not in source:
-              source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\\nimport com.getcapacitor.BridgeActivity;\\nimport com.danysocial.app.AudioRoutePlugin;")
-              source = source.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(AudioRoutePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }")
+              source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\nimport com.danysocial.app.AudioRoutePlugin;")
+              source = source.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(AudioRoutePlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
               activity.write_text(source)
           print("Native speaker routing plugin registered.")
           PY
