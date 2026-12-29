@@ -171,7 +171,7 @@
   pc.onicecandidate=e=>{if(e.candidate)sendIce(id,e.candidate.toJSON()).catch(error=>console.warn("ICE signaling failed",error));};
   pc.ontrack=e=>appendRemote(id,e.track,e.streams?.[0]||null);
   pc.onconnectionstatechange=()=>{
-   if(pc.connectionState==="connected")status("تماس تماس برقرار شد؛ صدا و تصویر در حال انتقال است.","success");
+   if(pc.connectionState==="connected")status("تماس برقرار شد؛ صدا و تصویر در حال انتقال است.","success");
    else if(pc.connectionState==="failed")status("اتصال مستقیم برقرار نشد؛ این شبکه احتمالاً به TURN Server نیاز دارد.","error");
    else if(pc.connectionState==="disconnected")status("اتصال شبکه قطع شد؛ در حال تلاش برای بازیابی…","error");
   };
@@ -179,7 +179,7 @@
    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
    await signal(channel,"rtc-offer",{description:pc.localDescription});
    status("دعوت ارسال شد؛ منتظر پاسخ تماس…","success");
-  }else if(!await processQueuedOffer(id,pc))status("تماس پذیرفته شد؛ منتظر Offer تماس‌گیرنده…");
+  }else if(!await processQueuedOffer(id,pc))status("تماس پذیرفته شد؛ منتظر برقراری تماس از طرف مخاطب…");
   syncCallControls();
  };
  window.startCall=async function(mode){
@@ -191,7 +191,7 @@
    el("chatCallPanel")?.classList.remove("hidden");
    el("chatCallPanel")?.classList.add("dany-call-fullscreen");
    if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال آماده‌سازی تماس…</h2></div>';
-   status("در حال آماده‌سازی تماس رایگان تماس…");
+   status("در حال آماده‌سازی تماس…");
    try{
     if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error("برای تماس باید HTTPS و دسترسی Microphone/Camera فعال باشد.");
     await prepareCallRealtimeAuth();
