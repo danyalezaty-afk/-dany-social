@@ -1314,10 +1314,20 @@ async function adminUserControl(userId,action){
 }
 async function loadAdminPosts(){
  const box=$("adminPosts");box.textContent="در حال دریافت پست‌ها…";
- if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return}
- const r=await db.from("posts").select("id,user_id,content,media_url,created_at,profiles!posts_user_id_fkey(username,display_name)").order("created_at",{ascending:false}).limit(50);
- if(r.error){box.textContent="خطا در دریافت پست‌ها: "+r.error.message;return}
- box.innerHTML=(r.data||[]).map(p=>'<article class="post"><b>'+esc(p.profiles?.display_name||p.profiles?.username||"کاربر")+'</b><p>'+esc(p.content||"")+'</p>'+media(p.media_url)+'<p class="muted">'+esc(new Date(p.created_at).toLocaleString())+'</p><button class="alt" onclick="adminDeletePost(\''+esc(p.id)+'\')">حذف پست</button></article>').join("")||"پستی برای نمایش وجود ندارد.";
+ if(!await adminAllowed()){box.textContent="دسترسی مدیر تأیید نشد.";return;}
+ const result=await db.from("posts").select("id,user_id,content,media_url,created_at,profiles!posts_user_id_fkey(username,display_name)").order("created_at",{ascending:false}).limit(50);
+ if(result.error){box.textContent="خطا در دریافت پست‌ها: "+result.error.message;return;}
+ box.replaceChildren();
+ for(const post of result.data||[]){
+  const article=document.createElement("article");article.className="post";
+  const name=document.createElement("b");name.textContent=post.profiles?.display_name||post.profiles?.username||"کاربر";
+  const content=document.createElement("p");content.textContent=post.content||"";article.append(name,content);
+  const mediaNode=createProfileMediaNode(post.media_url);if(mediaNode)article.append(mediaNode);
+  const date=document.createElement("p");date.className="muted";date.textContent=new Date(post.created_at).toLocaleString();article.append(date);
+  const remove=document.createElement("button");remove.type="button";remove.className="alt";remove.textContent="حذف پست";remove.addEventListener("click",()=>adminDeletePost(post.id));article.append(remove);
+  box.append(article);
+ }
+ if(!box.children.length)box.textContent="پستی برای نمایش وجود ندارد.";
 }
 async function adminDeletePost(id){
  if(!await adminAllowed())return alert("دسترسی مدیر تأیید نشد.");
