@@ -154,6 +154,7 @@
   const run=(async()=>{
    activeCallConversationId=id;
    el("chatCallPanel")?.classList.remove("hidden");
+   el("chatCallPanel")?.classList.add("dany-call-fullscreen");
    if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال آماده‌سازی WebRTC…</h2></div>';
    status("در حال آماده‌سازی تماس رایگان WebRTC…");
    try{
@@ -187,6 +188,7 @@
    const peer=pending.peer||{id:pending.from,display_name:"گفتگو"};
    page("messages");await openChat(pending.conversationId,peer);
    el("chatCallPanel")?.classList.remove("hidden");
+   el("chatCallPanel")?.classList.add("dany-call-fullscreen");
    if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال اتصال به تماس ورودی…</h2></div>';
    activeCallConversationId=pending.conversationId;callSignalChannel=callSignalChannels[pending.conversationId]||pending.channel;
    await signal(callSignalChannel,"accept",{mode:pending.mode});
@@ -217,7 +219,7 @@
   if(notify&&callSignalChannel)try{await signal(callSignalChannel,"end",{});}catch(error){console.warn("Call end signal failed",error);}
   removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;
   if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";
-  syncCallControls();el("chatCallPanel")?.classList.add("hidden");
+  syncCallControls();el("chatCallPanel")?.classList.remove("dany-call-fullscreen");el("chatCallPanel")?.classList.add("hidden");
  };
  window.addEventListener("beforeunload",()=>{if(activeCallConversationId)removePeer(activeCallConversationId);});
 })();
