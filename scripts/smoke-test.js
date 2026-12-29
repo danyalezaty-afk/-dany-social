@@ -136,3 +136,12 @@ for (const marker of ["native/AudioRoutePlugin.java", "registerPlugin(AudioRoute
   if (!androidWorkflow.includes(marker)) throw new Error("Android audio route build integration missing: " + marker);
 }
 if (!html.includes("dany-layout-stability-v1")) throw new Error("Responsive layout stability rules are missing.");
+
+const communityPhase = fs.readFileSync("supabase/migrations/20261229200000_community_realtime_invites_media.sql", "utf8");
+for (const item of ["social_community_invites", "private.invite_social_community_member", "public.invite_social_community_member", "social_community_invite_accept_member", "alter publication supabase_realtime add table public.social_community_messages", "alter publication supabase_realtime add table public.social_channel_posts"]) {
+ if (!communityPhase.includes(item)) throw new Error("Community invitation/realtime migration missing: " + item);
+}
+for (const item of ["community-realtime-invites-media-v1", "subscribeCommunityRealtime", "loadCommunityInvites", "respondCommunityInvite", "inviteCommunityMember", "uploadCommunityMedia", "communityMessageMedia", "communityChannelMedia", "social_community_invites"]) {
+ if (!html.includes(item)) throw new Error("Community realtime/invite/media UI missing: " + item);
+}
+if (!html.includes('from("posts-media").upload(path,file')) throw new Error("Community media must use the existing secured posts-media bucket.");
