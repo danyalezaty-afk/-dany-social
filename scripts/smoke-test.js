@@ -36,7 +36,8 @@ if (!rtc.includes("state.remoteStreams[id]") || !rtc.includes("stream.addTrack(i
 if (!rtc.includes("facingMode:{ideal:\"user\"}") || !rtc.includes("frameRate:{ideal:24,max:30}")) throw new Error("Mobile camera constraints are missing.");
 if (!rtc.includes("state.starting[id]") || !rtc.includes("Call push unavailable; Realtime invite remains active:") || !rtc.includes("await callSignalReady[id]")) throw new Error("First-tap call startup guard or non-blocking push flow is missing.");
 if (!html.includes('callButtons.forEach(button=>{button.disabled=true;button.dataset.callReady="0";button.setAttribute("aria-busy","true");})') || !html.includes("await callSignalReady[chatId]") || !html.includes('button.dataset.callReady="1"')) throw new Error("Chat call buttons must wait for private Realtime readiness before accepting the first tap.");
-if (!rtc.includes("el(\"chatCallPanel\")?.classList.remove(\"hidden\")")) throw new Error("Incoming call panel is not restored after opening the chat.");
+if (!rtc.includes("classList.add(\\\"dany-call-fullscreen\\\")") || !rtc.includes("classList.remove(\\\"dany-call-fullscreen\\\")")) throw new Error("Active calls must open full-screen and clean up the full-screen state on hangup.");
+if (!html.includes("dany-call-fullscreen-v1") || !html.includes("<h3>گفتگوها</h3>") || !html.includes("<small>گفتگو</small>") || html.includes("<small>پیام‌ها</small>")) throw new Error("Conversation label or full-screen call UI is missing.");
 const chatStart = html.indexOf('<section id="chatPanel"');
 const chatEnd = html.indexOf("</section>", chatStart);
 const profileStart = html.indexOf('<div id="profile"');
@@ -44,7 +45,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v14") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
+if (!serviceWorker.includes("dany-social-shell-v15") || !serviceWorker.includes("./webrtc-calls.js")) throw new Error("Mobile cache was not updated for WebRTC.");
 if (/nova/i.test(html)) throw new Error("Legacy Nova-prefixed code remains in the application.");
 const migration = fs.readFileSync("supabase/migrations/20261228130000_enforce_profile_visibility.sql", "utf8");
 for (const marker of ["posts_public_read","comments_public_read","comments_insert_own","likes_public_read","likes_insert_own","Stories visible to permitted profile viewers","Users add own interactions to visible stories","profile_visibility","begin;","commit;"]) {
