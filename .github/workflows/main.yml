@@ -3,10 +3,11 @@ name: Dany Social Android APK + Owner Console
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, fix/webrtc-video-track-rendering]
+    branches: [main, fix/webrtc-video-track-rendering, feat/dany-brand-theme]
     paths:
       - "index.html"
       - "webrtc-calls.js"
+      - "native/**"
       - "dany-presence.js"
       - "dany-governance.js"
       - "dany-owner.js"
@@ -26,6 +27,7 @@ on:
     paths:
       - "index.html"
       - "webrtc-calls.js"
+      - "native/**"
       - "manifest.json"
       - "sw.js"
       - "dany-social-icon.svg"
@@ -93,6 +95,24 @@ jobs:
           test -s www/sw.js
       - name: Add Android platform
         run: npx cap add android
+      - name: Install native audio routing plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          package = Path("android/app/src/main/java/com/danysocial/app")
+          package.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile("native/AudioRoutePlugin.java", package / "AudioRoutePlugin.java")
+          activity = package / "MainActivity.java"
+          if not activity.exists():
+              raise SystemExit("Capacitor MainActivity.java was not generated; refusing to build without native speaker routing.")
+          source = activity.read_text()
+          if "AudioRoutePlugin.class" not in source:
+              source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\nimport com.danysocial.app.AudioRoutePlugin;")
+              source = source.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(AudioRoutePlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
+              activity.write_text(source)
+          print("Native speaker routing plugin registered.")
+          PY
       - name: Configure Firebase for Android
         run: |
           test -s google-services.json || { echo "::error::google-services.json is missing"; exit 1; }

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1120"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="./manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Dany Social</title>
+<meta name="theme-color" content="#0f172a"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="./manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Dany Social</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';this.onerror=function(){const m=document.getElementById('authMsg');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا فیلترشکن را بررسی و صفحه را تازه‌سازی کنید.';m.className='error';}}"></script>
 <script>
 window.addEventListener('error',function(e){const m=document.getElementById('authMsg');if(m&&e.message){m.textContent='خطای اجرای برنامه: '+e.message;m.className='error';}});
@@ -561,7 +561,105 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 .dany-story-reply button,.dany-story-share{min-height:40px!important}
 #chatCallPanel.dany-call-fullscreen{padding:12px!important;overflow:auto!important}
 @media(max-width:390px){.dany-chat-toolbar{grid-template-columns:50px minmax(0,1fr) auto;gap:5px}.dany-chat-back{min-width:46px!important}#chatPanel .chat-call-actions{gap:4px}#chatPanel .chat-call-actions button{width:54px;min-width:54px;padding:4px 2px!important}.dany-story-viewer-card{height:90dvh}}
-</style></head>
+</style>
+<style id="dany-brand-unified-theme-v1">
+/* Dany Social brand system: one cyan accent and one consistent page surface. */
+:root{
+ --dany-brand:#06b6d4;
+ --dany-brand-strong:#0891b2;
+ --dany-bg:#0f172a;
+ --dany-card:var(--dany-bg);
+ --dany-input:var(--dany-bg);
+ --dany-cyan:var(--dany-brand);
+ --dany-violet:var(--dany-brand);
+ --dany-text:#f8fafc;
+ --dany-muted:#cbd5e1;
+ --dany-border:rgba(6,182,212,.22);
+ --dany-shadow:0 10px 30px rgba(0,0,0,.18);
+ color-scheme:dark;
+}
+body:not(.dark-theme){
+ color-scheme:light;
+ --dany-bg:#f1f5f9;
+ --dany-card:var(--dany-bg);
+ --dany-input:var(--dany-bg);
+ --dany-text:#0f172a;
+ --dany-muted:#475569;
+ --dany-border:rgba(8,145,178,.2);
+ --dany-shadow:0 8px 24px rgba(15,23,42,.05);
+}
+html,body{background:var(--dany-bg)!important;color:var(--dany-text)}
+body{background:var(--dany-bg)!important}
+#auth,#privacyPolicy,#app section,.post,.feed-post,.video-feed-card,
+#users>*,#alerts>*,.inbox-contact,.chat-message-list,.post-more-menu,
+#profile .profile-post-card,#publicContent .public-profile-card,
+#dany-glass-dock,.dany-story-viewer-card,.dany-story-viewer-top,
+.dany-story-interactions,.dany-story-owner-menu-pop,
+#calls .dany-call-page,#calls .dany-call-stage,#calls .dany-call-side,
+#chatCallPanel.dany-call-fullscreen,.dany-incoming-card{
+ background:var(--dany-bg)!important;
+ color:var(--dany-text);
+}
+#app h1,#app h2,#app h3,#app h4,#auth h1,#auth h2,#auth h3,
+#privacyPolicy h1,#privacyPolicy h2,.post-content,.author-name,
+.dany-story-owner-name,.dany-story-viewer-caption{
+ color:var(--dany-text);
+}
+#auth button,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle),
+#privacyPolicy button,#app .dock-create{
+ background:var(--dany-brand)!important;
+ border-color:var(--dany-brand)!important;
+ color:#06202a!important;
+ box-shadow:0 5px 16px rgba(6,182,212,.16)!important;
+}
+#auth button:hover,#app button:not(.alt):not(.post-more-button):not(.dany-story-tap-zone):not(#themeToggle):hover,
+#privacyPolicy button:hover{background:var(--dany-brand-strong)!important;filter:none}
+#auth button.alt,#app button.alt,#themeToggle,
+.post-more-button,.media-picker-label,.chat-attach-button,
+.profile-upload-button,.dany-story-close,.dany-story-menu-button{
+ background:var(--dany-bg)!important;
+ color:var(--dany-brand)!important;
+ border-color:var(--dany-brand)!important;
+}
+a,.activity-kicker,.profile-kicker,.profile-badge,.profile-posts-count,
+.profile-edit-icon,.profile-upload-button span,.profile-username-input>span,
+.media-picker-label svg,.post-actions button:hover,
+#dany-glass-dock button:hover,#profile .profile-stat-button:hover{
+ color:var(--dany-brand)!important;
+}
+button svg,button .icon,svg.icon{color:var(--dany-brand)}
+.post-actions button svg{stroke:var(--dany-brand)}
+#dany-glass-dock button{color:var(--dany-brand)!important}
+#dany-glass-dock button span{color:var(--dany-brand)}
+#dany-glass-dock .dock-create,#dany-glass-dock .dock-create span{color:#06202a!important}
+#chatPanel .chat-call-actions button[data-call-mode="audio"],
+#chatPanel .chat-call-actions button[data-call-mode="video"]{
+ background:var(--dany-brand)!important;color:#06202a!important;border-color:var(--dany-brand)!important
+}
+.dany-call-brand .dany-call-logo,.dany-call-avatar,.dany-incoming-avatar{
+ background:var(--dany-brand)!important;color:#06202a!important
+}
+.dany-call-live,.dany-call-quality{border-color:var(--dany-brand)!important;color:var(--dany-brand)!important}
+.dany-call-contacts button,.dany-story-reactions button{
+ background:var(--dany-bg)!important;color:var(--dany-brand)!important;border-color:var(--dany-border)!important
+}
+.dany-story-viewer-card>img,.dany-story-viewer-card>video,
+.dany-call-video-grid,#callVideoGrid video{background:var(--dany-bg)!important}
+#danyAcceptCall{background:var(--dany-brand)!important;color:#06202a!important}
+#danyRejectCall{background:#b91c1c!important;color:#fff!important}
+#app input:not([type=file]),#app textarea,#app select,#auth input{
+ background:var(--dany-bg)!important;color:var(--dany-text)!important;border-color:var(--dany-border)!important
+}
+#app input::placeholder,#app textarea::placeholder,#auth input::placeholder{color:var(--dany-muted)!important}
+#app section,.post,.feed-post,.video-feed-card{border-color:var(--dany-border)!important}
+#profile .profile-cover,#publicContent .public-profile-cover{
+ background:var(--dany-bg)!important;border-bottom:1px solid var(--dany-border)
+}
+@media(prefers-reduced-motion:reduce){#app button{transition:none}}
+</style>
+
+<style id="dany-layout-stability-v1">html{min-width:320px;overflow-x:hidden;overscroll-behavior-x:none}body{min-width:320px;max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:border-box}img,video,canvas,svg{max-width:100%}main,#app,.chat-call-panel,.dany-call-video-grid,.chat-message-list,.post,.profile-card{min-width:0}#chatCallPanel.dany-call-fullscreen{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#chatCallPanel.dany-call-fullscreen .chat-call-panel-controls{padding-bottom:calc(12px + env(safe-area-inset-bottom))}#chatCallPanel .dany-call-control{flex:0 0 auto;touch-action:manipulation}</style>
+</head>
 <body><div id="pwa-install-banner" role="region" aria-label="نصب اپلیکیشن Dany Social" aria-live="polite">
  <div class="pwa-install-inner"><span class="pwa-install-title">📲 نسخه اپلیکیشن Dany Social</span><div class="pwa-install-actions"><button type="button" id="pwa-install-btn">نصب برنامه</button><button type="button" id="pwa-close-btn" aria-label="بستن بنر">✕</button></div></div>
  <div id="pwa-ios-guide">برای نصب در آیفون: دکمه <b>Share</b> را بزنید، سپس <b>Add to Home Screen</b> را انتخاب کنید.</div>
@@ -584,7 +682,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
     <li><b>اطلاعات حساب:</b> نشانی ایمیل، شناسه حساب، نام نمایشی، نام کاربری، زبان، تصویر پروفایل و شرحی که خودتان ثبت می‌کنید.</li>
     <li><b>محتوای کاربر:</b> پست‌ها، عکس‌ها و ویدیوهای بارگذاری‌شده، نظرها، پسندها، دنبال‌کردن‌ها، پیام‌ها و اطلاعاتی که در بخش دانی مارکیت وارد می‌کنید.</li>
     <li><b>اطلاعات فنی و حضور:</b> اطلاعات ضروری اتصال و امنیت مانند نشانی IP، نوع مرورگر/دستگاه، زمان درخواست و گزارش خطا؛ همچنین وضعیت آنلاین و زمان آخرین بازدید، در صورتی که گزینه نمایش حضور را روشن نگه دارید. دامنه دقیق ثبت این داده‌ها تابع تنظیمات سرویس‌دهنده است.</li>
-    <li><b>تماس‌ها:</b> برای تماس صوتی/تصویری، داده‌های ارتباطی WebRTC و اطلاعات اتصال شبکه پردازش می‌شود. بسته به مسیر اتصال، نشانی IP ممکن است برای طرف دیگر تماس قابل مشاهده باشد.</li>
+    <li><b>تماس‌ها:</b> برای تماس صوتی/تصویری، داده‌های فنی لازم برای برقراری تماس صوتی و تصویری پردازش می‌شود. بسته به مسیر اتصال، نشانی IP ممکن است برای طرف دیگر تماس قابل مشاهده باشد.</li>
   </ul>
   <h3>۲. هدف و مبنای استفاده</h3>
   <p>اطلاعات برای ایجاد و اداره حساب، نمایش پروفایل و محتوای انتخابی شما، پیام‌رسانی و تماس، اعلان‌ها، جستجو، مدیریت دانی مارکیت، جلوگیری از سوءاستفاده، حفظ امنیت، رفع اشکال و رعایت تعهدات قانونی استفاده می‌شود. در مواردی که قانون لازم بداند، پردازش بر پایه رضایت، اجرای قرارداد، منافع مشروع یا تکلیف قانونی انجام می‌شود.</p>
@@ -611,7 +709,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
   <hr>
   <h2>Privacy Policy — English Summary</h2>
   <p><b>Effective date:</b> 27 December 2026 · Version 1.0</p>
-  <p>Dany Social processes account details (email, user ID, username, display name, language, avatar and bio), user content (posts, media, comments, likes, follows, messages and Dany Market submissions), and technical/presence data (such as IP address, device/browser information, request timestamps, error logs, online status and last-seen timestamps). WebRTC voice/video calls process connection data; depending on network routing, your IP address may be visible to the other participant.</p>
+  <p>Dany Social processes account details (email, user ID, username, display name, language, avatar and bio), user content (posts, media, comments, likes, follows, messages and Dany Market submissions), and technical/presence data (such as IP address, device/browser information, request timestamps, error logs, online status and last-seen timestamps). Voice/video calls process the technical connection data needed to establish the call; depending on network routing, your IP address may be visible to the other participant.</p>
   <p>We use data to operate accounts, profiles, publishing, messaging, calls, notifications, search, Dany Market, security, troubleshooting and legal compliance. Public profiles, posts and public market listings may be visible to other users and visitors. Do not publish sensitive personal, identity or banking information in public areas.</p>
   <p>The owner-only safety dashboard displays limited account metadata, profile visibility, presence status when enabled, post/report counts and moderation history. It does not display private message contents. Account suspensions and removal of public violating content are restricted to the owner role and are logged.</p>
   <p>The current application uses Supabase for authentication, database, storage and realtime features. Data may be processed in countries outside your country of residence. A complete subprocessor list, hosting locations, international transfer safeguards and exact retention periods must be published before general release.</p>
@@ -895,7 +993,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;
 <section id="inboxPanel"><h3>گفتگوها</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
 <section id="chatPanel" class="hidden">
 <div class="dany-chat-toolbar"><button class="alt dany-chat-back" type="button" onclick="showInbox()" aria-label="بازگشت به گفتگوها" title="بازگشت به گفتگوها"><span aria-hidden="true">‹</span><small>گفتگوها</small></button><h3 id="chatTitle">گفتگو</h3><div class="chat-call-actions" role="group" aria-label="تماس با این کاربر"><button type="button" data-call-mode="audio" onclick="startCall('audio')" aria-label="تماس صوتی" title="تماس صوتی"><span aria-hidden="true">☎</span><small>صوتی</small></button><button type="button" data-call-mode="video" onclick="startCall('video')" aria-label="تماس تصویری" title="تماس تصویری"><span aria-hidden="true">▣</span><small>تصویری</small></button></div></div>
-<div id="chatCallPanel" class="chat-call-panel hidden" aria-live="polite"><div class="chat-call-panel-head"><strong>تماس Dany Social</strong><span id="callStatus" role="status">در حال آماده‌سازی…</span></div><div id="callVideoGrid" class="dany-call-video-grid"><div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>تماس در حال اتصال</h2></div></div><div class="chat-call-panel-controls"><button type="button" class="dany-call-control" id="callMicToggle" onclick="toggleCallMicrophone()" disabled><span>🎙️</span><small>میکروفون</small></button><button type="button" class="dany-call-control" id="callCameraToggle" onclick="toggleCallCamera()" disabled><span>📹</span><small>دوربین</small></button><button type="button" class="dany-call-end" id="callHangup" onclick="hangupCall()">پایان تماس</button></div></div>
+<div id="chatCallPanel" class="chat-call-panel hidden" aria-live="polite"><div class="chat-call-panel-head"><strong>تماس Dany Social</strong><span id="callStatus" role="status">در حال آماده‌سازی…</span></div><div id="callVideoGrid" class="dany-call-video-grid"><div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>تماس در حال اتصال</h2></div></div><div class="chat-call-panel-controls"><button type="button" class="dany-call-control" id="callMicToggle" onclick="toggleCallMicrophone()" disabled><span>🎙️</span><small>میکروفون</small></button><button type="button" class="dany-call-control" id="callCameraToggle" onclick="toggleCallCamera()" disabled><span>📹</span><small>دوربین</small></button><button type="button" class="dany-call-control" id="callSpeakerToggle" onclick="toggleCallSpeaker()" disabled aria-label="تغییر خروجی صدا" aria-pressed="false"><span>📢</span><small>بلندگو خاموش</small></button><button type="button" class="dany-call-end" id="callHangup" onclick="hangupCall()">پایان تماس</button></div></div>
 <div id="danyIncomingCall" class="hidden" role="dialog" aria-modal="true" aria-labelledby="danyIncomingTitle">
  <div class="dany-incoming-card"><div class="dany-call-logo" style="margin:auto">DS</div><p id="danyIncomingMode">تماس ورودی</p><div class="dany-incoming-avatar" id="danyIncomingAvatar">DS</div><h2 id="danyIncomingTitle">تماس ورودی Dany Social</h2><p id="danyIncomingName">کاربر Dany Social</p><p id="danyIncomingStatus">در حال زنگ خوردن…</p><div class="dany-incoming-actions"><button id="danyRejectCall" type="button" onclick="declineIncomingCall()" aria-label="رد تماس">✕</button><button id="danyAcceptCall" type="button" onclick="acceptIncomingCall()" aria-label="پاسخ تماس">☎</button></div></div>
 </div>

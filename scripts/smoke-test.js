@@ -49,7 +49,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v20") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
+if (!serviceWorker.includes("dany-social-shell-v23") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
 const privacyStart = html.indexOf('<section id="privacyPolicy"');
 const privacyEnd = html.indexOf("</section>", privacyStart);
 const privacyText = html.slice(privacyStart, privacyEnd);
@@ -93,6 +93,14 @@ if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical sc
 if (/danyShareSheet|closeDanyShareSheet|dany-share-backdrop|dany-share-sheet/.test(html)) throw new Error("Legacy custom share sheet remains.");
 if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Native share flow is missing.");
 if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
+
+const brandStyle = html.slice(html.indexOf('id="dany-brand-unified-theme-v1"'));
+for (const marker of ["--dany-brand:#06b6d4","--dany-card:var(--dany-bg)","--dany-input:var(--dany-bg)","background:var(--dany-brand)!important","color:var(--dany-brand)"]) {
+ if (!brandStyle.includes(marker)) throw new Error("Unified Dany brand theme missing: " + marker);
+}
+if (!html.includes('<meta name="theme-color" content="#0f172a">')) throw new Error("PWA browser theme color is not synchronized with Dany Social background.");
+if (!serviceWorker.includes("dany-social-shell-v23")) throw new Error("Service-worker cache was not bumped for the unified brand theme.");
+
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
 const voiceExpiry = fs.readFileSync("supabase/migrations/20261229120000_voice_message_auto_expiry.sql", "utf8");
@@ -113,3 +121,18 @@ if (callContactsStart < 0 || callContactsEnd < 0 || callContactsCode.includes("i
 
 const voiceRpcMigration = fs.readFileSync("supabase/migrations/20261229130000_secure_voice_playback_rpc.sql", "utf8");
 for (const marker of ["private.mark_audio_message_played", "security invoker", "revoke all on function public.mark_audio_message_played", "grant execute on function public.mark_audio_message_played"]) if (!voiceRpcMigration.toLowerCase().includes(marker.toLowerCase())) throw new Error("Voice playback RPC must keep the SECURITY DEFINER implementation in private schema.");
+
+
+const audioPlugin = fs.readFileSync("native/AudioRoutePlugin.java", "utf8");
+for (const marker of ["@CapacitorPlugin(name = \"AudioRoute\")", "setCommunicationDevice", "TYPE_BUILTIN_SPEAKER", "TYPE_BUILTIN_EARPIECE", "resetAudioRoute"]) {
+  if (!audioPlugin.includes(marker)) throw new Error("Android audio route plugin missing: " + marker);
+}
+if (!rtc.includes("window.toggleCallSpeaker") || !rtc.includes("setCallSpeaker(true,false)") || !rtc.includes("resetCallSpeaker") || !html.includes('id="callSpeakerToggle"')) {
+  throw new Error("Speaker control, automatic speaker routing, or route cleanup is missing.");
+}
+if (rtc.includes("WebRTC") || html.includes("داده‌های ارتباطی WebRTC")) throw new Error("Internal call technology must not be exposed in user-facing text.");
+const androidWorkflow = fs.readFileSync(".github/workflows/main.yml", "utf8");
+for (const marker of ["native/AudioRoutePlugin.java", "registerPlugin(AudioRoutePlugin.class)", "feat/dany-brand-theme"]) {
+  if (!androidWorkflow.includes(marker)) throw new Error("Android audio route build integration missing: " + marker);
+}
+if (!html.includes("dany-layout-stability-v1")) throw new Error("Responsive layout stability rules are missing.");
