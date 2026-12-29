@@ -1140,7 +1140,7 @@ async function saveProfile(){
  const bio=$("bio").value.trim();
  const file=$("avatarFile").files?.[0];
  if(!displayName)return say("profileMsg","نام نمایشی نمی‌تواند خالی باشد.","error");
- if(!/^[a-z0-9_]{3,24}$/.test(username))return say("profileMsg","نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف انگلیسی کوچک، عدد و زیرخط باشد.","error");
+ if(!/^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z0-9._]{3,24}$/.test(username))return say("profileMsg","نام کاربری باید ۳ تا ۲۴ نویسه و شامل حروف انگلیسی کوچک، عدد، نقطه یا زیرخط باشد و با نقطه شروع یا تمام نشود.","error");
  if(Array.from(bio).length>500)return say("profileMsg","معرفی کوتاه نباید بیشتر از ۵۰۰ نویسه باشد.","error");
  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024))return say("profileMsg","فایل عکس معتبر نیست یا حجم آن بیشتر از ۵ مگابایت است.","error");
  button.disabled=true;const original=button.innerHTML;button.textContent="در حال ذخیره…";say("profileMsg","در حال ثبت تغییرات…");
