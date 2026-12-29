@@ -114,6 +114,7 @@
  }
  function removePeer(id){
   if(!id)return;
+  if(typeof resetCallSpeaker==="function")resetCallSpeaker().catch(error=>console.warn("Audio route cleanup failed",error));
   const pc=state.peers[id];
   if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.onconnectionstatechange=null;pc.close();}
   delete state.peers[id];
@@ -256,7 +257,7 @@
   const id=activeCallConversationId;stopDanyRingtone();
   if(danyPendingIncomingCall){clearTimeout(danyPendingIncomingCall.timeout);danyPendingIncomingCall=null;el("danyIncomingCall")?.classList.add("hidden");}
   if(notify&&callSignalChannel)try{await signal(callSignalChannel,"end",{});}catch(error){console.warn("Call end signal failed",error);}
-  await resetCallSpeaker();removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;
+  removePeer(id);danyCallMicEnabled=false;danyCallCameraEnabled=false;
   if(el("callVideoGrid"))el("callVideoGrid").innerHTML="";
   syncCallControls();el("chatCallPanel")?.classList.remove("dany-call-fullscreen");el("chatCallPanel")?.classList.add("hidden");
  };
