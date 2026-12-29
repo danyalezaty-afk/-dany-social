@@ -49,7 +49,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v19") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
+if (!serviceWorker.includes("dany-social-shell-v20") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
 const privacyStart = html.indexOf('<section id="privacyPolicy"');
 const privacyEnd = html.indexOf("</section>", privacyStart);
 const privacyText = html.slice(privacyStart, privacyEnd);
