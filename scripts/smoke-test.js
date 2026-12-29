@@ -66,7 +66,7 @@ const ownerMigration = fs.readFileSync("supabase/migrations/20261229110000_owner
 for (const marker of ["admin_users_role_check","role = 'owner'","admin_users_read_own_role","is_dany_owner","private.admin_list_users","OWNER_ACCESS_REQUIRED","security invoker","revoke all on function public.admin_list_users","grant execute on function public.admin_list_users(text, integer, integer) to authenticated"]) if (!ownerMigration.includes(marker)) throw new Error("Owner-only database access control missing: " + marker);
 const presence = fs.readFileSync("dany-presence.js", "utf8");
 new vm.Script(presence, { filename: "dany-presence.js" });
-if (presence.includes("Math.random") || !presence.includes("crypto.getRandomValues")) throw new Error("Presence session IDs must use cryptographically secure randomness.");
+if (presence.includes("Math.random") || !presence.includes("api.getRandomValues")) throw new Error("Presence session IDs must use cryptographically secure randomness.");
 for (const marker of ["user_presence_sessions","HEARTBEAT_MS = 45000","ONLINE_WINDOW_MS = 120000","is_visible","getDanyPresenceStatuses","visibilitychange","pagehide","const key = STORAGE_KEY + \":\" + id","startPromise","queueMicrotask"]) if (!presence.includes(marker)) throw new Error("Online presence feature missing: " + marker);
 const presenceMigration = fs.readFileSync("supabase/migrations/20261229100000_add_user_presence_sessions.sql", "utf8");
 for (const marker of ["user_presence_sessions","enable row level security","(select auth.uid()) = user_id","presence_read_authenticated","supabase_realtime"]) if (!presenceMigration.includes(marker)) throw new Error("Presence migration security or realtime setup missing: " + marker);
