@@ -87,7 +87,12 @@ a:hover{text-decoration:underline}
 #publishBtn{width:100%;min-height:52px!important;font-size:16px}
 #profile{display:grid;gap:15px}
 #profile .profile-hero{padding:0;overflow:hidden}
-.profile-cover{height:125px;background:linear-gradient(120deg,#164e63,#312e81 55%,#4c1d95);position:relative}
+.profile-cover.has-image .profile-cover-mark{display:none}
+.profile-cover-editor{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.profile-cover-editor input[type=file]{max-width:100%;font-size:12px}
+.profile-cover-editor button{min-height:38px!important}
+#publicContent .public-profile-cover.has-image{background-size:cover;background-position:center}
+.profile-cover{height:125px;background:linear-gradient(120deg,#164e63,#312e81 55%,#4c1d95);background-size:cover;background-position:center;position:relative}
 .profile-cover-mark{position:absolute;inset-inline-end:20px;bottom:12px;color:#e0f2fe;font-size:12px;font-weight:850;letter-spacing:2px}
 .profile-identity{display:flex;align-items:end;gap:14px;padding:0 22px 14px;margin-top:-38px;position:relative}
 .profile-avatar-frame{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border:4px solid var(--dany-card);border-radius:50%;background:var(--dany-input);overflow:hidden}
@@ -727,7 +732,7 @@ button svg,button .icon,svg.icon{color:var(--dany-brand)}
 <div id="myLibrary" class="hidden"><section><h2>کتابخانهٔ شخصی و دفتر یادگار</h2><p class="muted">یادداشت‌ها و اندیشه‌های شما خصوصی می‌مانند و تاریخ ایجاد و ویرایش هر نوشته ثبت می‌شود. تاریخچهٔ ساخت و همکاری‌های توسعه نیز در <a href="https://github.com/danyalezaty-afk/-dany-social/commits/main/" target="_blank" rel="noopener">سوابق پروژه</a> نگهداری می‌شود.</p><label for="libraryTitle">عنوان</label><input id="libraryTitle" maxlength="140" placeholder="عنوان نوشته"><label for="libraryType">نوع نوشته</label><select id="libraryType"><option value="note">یادداشت</option><option value="poem">شعر</option><option value="story">داستان</option><option value="memory">خاطره</option><option value="idea">ایده</option></select><label for="libraryContent">متن</label><textarea id="libraryContent" maxlength="30000" rows="8" placeholder="هر آنچه می‌خواهید نگهداری کنید، اینجا بنویسید…"></textarea><input id="libraryEditId" type="hidden"><button onclick="saveLibraryEntry()">ذخیره در کتابخانه</button><button class="alt" onclick="resetLibraryForm()">نوشتهٔ تازه</button><p id="libraryMsg" class="muted"></p></section><section><h3>نوشته‌های من</h3><div id="libraryEntries">در حال بارگذاری…</div></section></div>
 <div id="videos" class="hidden"><section class="video-page-heading"><h2>Videos</h2><p class="muted">Videos shared by the community</p></section><div id="videoFeed">Loading videos…</div></div><div id="profile" class="hidden profile-page">
 <section class="profile-hero">
- <div class="profile-cover"><span class="profile-cover-orbit profile-cover-orbit-one"></span><span class="profile-cover-orbit profile-cover-orbit-two"></span><span class="profile-cover-mark">DANY SOCIAL <i>•</i> YOUR SPACE</span></div>
+ <div id="myProfileCover" class="profile-cover"><span class="profile-cover-orbit profile-cover-orbit-one"></span><span class="profile-cover-orbit profile-cover-orbit-two"></span><span class="profile-cover-mark">DANY SOCIAL <i>•</i> YOUR SPACE</span></div>
  <div class="profile-identity"><div id="avatarView" class="profile-avatar-frame"><div class="profile-avatar-placeholder" aria-label="عکس پروفایل تنظیم نشده"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div></div><div class="profile-title"><span class="profile-kicker">PERSONAL PROFILE</span><h2 id="profileHeading">پروفایل من</h2><p class="muted" id="profileHandle">@username</p></div><span class="profile-badge">✦ MEMBER</span></div>
  <div class="profile-stats" id="myStats" aria-live="polite"><span>در حال دریافت آمار…</span></div>
 </section>
@@ -738,6 +743,7 @@ button svg,button .icon,svg.icon{color:var(--dany-brand)}
   <div class="profile-field"><label for="profileUsername">نام کاربری <small>Username</small></label><div class="profile-username-input"><span>@</span><input id="profileUsername" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your_username"></div><small class="profile-field-hint">۳ تا ۲۴ حرف انگلیسی کوچک، عدد یا زیرخط</small></div>
   <div class="profile-field profile-field-wide"><label for="bio">معرفی کوتاه <small>Bio</small></label><textarea id="bio" maxlength="500" rows="4" placeholder="کمی درباره خودتان بنویسید…" oninput="updateProfileBioCount()"></textarea><div class="profile-field-footer"><small class="profile-field-hint">حداکثر ۵۰۰ نویسه</small><small id="profileBioCount" class="profile-char-count">۰ / ۵۰۰</small></div></div>
   <div class="profile-field profile-field-wide"><label for="avatarFile">عکس پروفایل <small>Profile photo</small></label><div class="profile-upload-row"><label class="profile-upload-button" for="avatarFile"><span>＋</span> انتخاب عکس</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProfileAvatar(this)"><span class="profile-field-hint">JPG، PNG یا WebP · حداکثر ۵ MB</span></div></div>
+  <div class="profile-field profile-field-wide"><label for="coverImageFile">عکس پشت پروفایل <small>Profile cover image</small></label><div class="profile-cover-editor"><input id="coverImageFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProfileCover(this)"><button type="button" class="alt" onclick="clearProfileCover()">حذف عکس پشت پروفایل</button></div><small class="profile-field-hint">JPG، PNG یا WebP · حداکثر ۵ MB</small></div>
   <div class="profile-field profile-field-wide"><label for="profileVisibility">حریم خصوصی <small>Privacy</small></label><select id="profileVisibility"><option value="public">عمومی — همه کاربران</option><option value="followers">دنبال‌کنندگان من</option><option value="private">خصوصی — فقط خودم</option></select><small class="profile-field-hint">نمایش جزئیات و پست‌ها مطابق این انتخاب محدود می‌شود.</small></div>
  </div>
  <div class="profile-save-row"><button id="profileSaveButton" class="profile-save-button" type="button" onclick="saveProfile()">✓ ذخیره تغییرات</button><p id="profileMsg" role="status" aria-live="polite"></p></div>
@@ -1301,6 +1307,8 @@ async function startVoice(id){try{if(!navigator.mediaDevices?.getUserMedia||!win
 function stopVoice(){if(!activeVoice)return;clearInterval(activeVoice.timer);const a=activeVoice;activeVoice=null;$("voiceStop-"+a.id)?.classList.add("hidden");$("voiceStart-"+a.id)?.classList.remove("hidden");if(a.recorder.state!=="inactive")a.recorder.stop()}
 async function sendVoice(id){const draft=voiceDrafts[id];if(!draft)return alert("ابتدا صدای خود را ضبط کنید.");const btn=$("voiceSend-"+id);btn.disabled=true;try{const ext=draft.type.includes("mp4")?"m4a":draft.type.includes("ogg")?"ogg":"webm";const path=user.id+"/voice-"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("posts-media").upload(path,draft.blob,{contentType:draft.type,upsert:false});if(up.error)throw up.error;const audio_url=db.storage.from("posts-media").getPublicUrl(path).data.publicUrl;const r=await db.from("comments").insert({post_id:id,user_id:user.id,content:"دیدگاه صوتی",audio_url});if(r.error)throw r.error;delete voiceDrafts[id];await comments(id);await loadFeed()}catch(e){alert("ارسال دیدگاه صوتی ناموفق بود: "+e.message)}finally{btn.disabled=false}}
 let profileAvatarPreviewUrl=null;
+let profileCoverPreviewUrl=null;
+let profileCoverRemoveRequested=false;
 function renderAvatarView(url){
  const host=$("avatarView");if(!host)return;
  host.replaceChildren();if(!url)return;
@@ -1320,8 +1328,13 @@ function createProfileMediaNode(url){
  }
  return wrap;
 }
+function renderProfileCover(url){const host=$("myProfileCover");if(!host)return;host.style.backgroundImage=url?"url(\\\""+String(url).replace(/[\\\"\\\\]/g,"\\\\function syncProfileEditor(){
+ if(!profile)return;")+"\\\")":"";host.classList.toggle("has-image",!!url);}
+function previewProfileCover(input){const file=input?.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){input.value="";say("profileMsg","عکس پشت پروفایل باید JPG، PNG یا WebP و حداکثر ۵ مگابایت باشد.","error");return;}if(profileCoverPreviewUrl)URL.revokeObjectURL(profileCoverPreviewUrl);profileCoverPreviewUrl=URL.createObjectURL(file);profileCoverRemoveRequested=false;renderProfileCover(profileCoverPreviewUrl);say("profileMsg","پیش‌نمایش عکس پشت پروفایل آماده است؛ ذخیره تغییرات را بزنید.","success");}
+function clearProfileCover(){if($("coverImageFile"))$("coverImageFile").value="";if(profileCoverPreviewUrl){URL.revokeObjectURL(profileCoverPreviewUrl);profileCoverPreviewUrl=null;}profileCoverRemoveRequested=true;renderProfileCover(null);say("profileMsg","حذف عکس پشت پروفایل پس از ذخیره تغییرات ثبت می‌شود.","success");}
 function syncProfileEditor(){
  if(!profile)return;
+ renderProfileCover(profile.cover_image_url||null);
  if($("displayName"))$("displayName").value=profile.display_name||"";
  if($("profileUsername"))$("profileUsername").value=profile.username||"";
  if($("bio"))$("bio").value=profile.bio||"";
@@ -1350,19 +1363,24 @@ async function saveProfile(){
  const username=$("profileUsername").value.trim().toLowerCase();
  const bio=$("bio").value.trim();
  const file=$("avatarFile").files?.[0];
+ const coverFile=$("coverImageFile")?.files?.[0];
  if(!displayName)return say("profileMsg","نام نمایشی نمی‌تواند خالی باشد.","error");
  if(!/^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z0-9._]{3,24}$/.test(username))return say("profileMsg","نام کاربری باید ۳ تا ۲۴ نویسه و شامل حروف انگلیسی کوچک، عدد، نقطه یا زیرخط باشد و با نقطه شروع یا تمام نشود.","error");
  if(Array.from(bio).length>500)return say("profileMsg","معرفی کوتاه نباید بیشتر از ۵۰۰ نویسه باشد.","error");
  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024))return say("profileMsg","فایل عکس معتبر نیست یا حجم آن بیشتر از ۵ مگابایت است.","error");
+ if(coverFile&&(!["image/jpeg","image/png","image/webp"].includes(coverFile.type)||coverFile.size>5*1024*1024))return say("profileMsg","عکس پشت پروفایل معتبر نیست یا حجم آن بیشتر از ۵ مگابایت است.","error");
  button.disabled=true;const originalLabel=button.textContent;button.textContent="در حال ذخیره…";say("profileMsg","در حال ثبت تغییرات…");
  try{
   let avatarUrl=profile?.avatar_url||null;
+  let coverImageUrl=profile?.cover_image_url||null;
   if(file)avatarUrl=await upload("avatars",file,5*1024*1024);
-  const result=await db.from("profiles").update({username,display_name:displayName,bio,avatar_url:avatarUrl,profile_visibility:$("profileVisibility")?.value||"public",updated_at:new Date().toISOString()}).eq("id",user.id).select().single();
+  if(coverFile)coverImageUrl=await upload("avatars",coverFile,5*1024*1024);
+  if(profileCoverRemoveRequested)coverImageUrl=null;
+  const result=await db.from("profiles").update({username,display_name:displayName,bio,avatar_url:avatarUrl,cover_image_url:coverImageUrl,profile_visibility:$("profileVisibility")?.value||"public",updated_at:new Date().toISOString()}).eq("id",user.id).select().single();
   if(result.error)throw result.error;
   profile=result.data;
   if(profileAvatarPreviewUrl){URL.revokeObjectURL(profileAvatarPreviewUrl);profileAvatarPreviewUrl=null;}
-  $("avatarFile").value="";syncProfileEditor();renderAvatarView(avatarUrl);
+  $("avatarFile").value="";$("coverImageFile").value="";if(profileCoverPreviewUrl){URL.revokeObjectURL(profileCoverPreviewUrl);profileCoverPreviewUrl=null;}profileCoverRemoveRequested=false;syncProfileEditor();renderAvatarView(avatarUrl);
   $("profileHeading").textContent=profile.display_name||"پروفایل من";$("profileHandle").textContent="@"+profile.username;
   say("profileMsg","تغییرات پروفایل با موفقیت ذخیره شد.","success");
  }catch(error){
@@ -1576,7 +1594,7 @@ async function openUser(id){
  page("publicProfile");const box=$("publicContent");
  const loading=document.createElement("div");loading.className="profile-empty-state";loading.textContent="در حال بارگذاری پروفایل…";box.replaceChildren(loading);
  try{
-  const result=await db.from("profiles").select("id,username,display_name,bio,avatar_url,profile_visibility").eq("id",id).maybeSingle();
+  const result=await db.from("profiles").select("id,username,display_name,bio,avatar_url,cover_image_url,profile_visibility").eq("id",id).maybeSingle();
   if(result.error)throw result.error;if(!result.data)throw Error("کاربر پیدا نشد.");
   const person=result.data;
   const [followers,following,totalPosts,followState]=await Promise.all([
@@ -1590,7 +1608,7 @@ async function openUser(id){
   if(postsResult.error)throw postsResult.error;
   const shell=document.createElement("div");shell.className="public-profile-shell";
   const card=document.createElement("section");card.className="public-profile-card";
-  const cover=document.createElement("div");cover.className="public-profile-cover";
+  const cover=document.createElement("div");cover.className="public-profile-cover";if(person.cover_image_url){cover.style.backgroundImage="url(\\\""+String(person.cover_image_url).replace(/[\\\"\\\\]/g,"\\\\const cover=document.createElement("div");cover.className="public-profile-cover";")+"\\\")";cover.classList.add("has-image");}
   const main=document.createElement("div");main.className="public-profile-main";
   if(person.avatar_url){const avatar=document.createElement("img");avatar.className="public-avatar-large";avatar.alt="عکس پروفایل";avatar.src=person.avatar_url;avatar.setAttribute("role","button");avatar.tabIndex=0;avatar.addEventListener("click",()=>showAvatarPreview(person.avatar_url));avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showAvatarPreview(person.avatar_url);}});main.append(avatar);}
   else{const avatar=document.createElement("div");avatar.className="public-avatar-large profile-avatar-placeholder";avatar.textContent=Array.from(displayName)[0]||"؟";main.append(avatar);}
