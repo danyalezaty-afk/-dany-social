@@ -49,7 +49,7 @@ const profileEnd = html.indexOf('<div id="search"', profileStart);
 if (chatStart < 0 || chatEnd < 0 || !html.slice(chatStart, chatEnd).includes("chat-call-actions")) throw new Error("Call controls must remain inside private chat.");
 if (profileStart < 0 || profileEnd < 0 || /startCall|تماس صوتی|تماس تصویری/.test(html.slice(profileStart, profileEnd))) throw new Error("Call controls must not appear on the profile page.");
 const serviceWorker = fs.readFileSync("sw.js", "utf8");
-if (!serviceWorker.includes("dany-social-shell-v20") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
+if (!serviceWorker.includes("dany-social-shell-v22") || !serviceWorker.includes("./webrtc-calls.js") || !serviceWorker.includes("./dany-presence.js") || !serviceWorker.includes("./dany-owner.js")) throw new Error("Mobile cache was not updated for WebRTC, presence and owner panel.");
 const privacyStart = html.indexOf('<section id="privacyPolicy"');
 const privacyEnd = html.indexOf("</section>", privacyStart);
 const privacyText = html.slice(privacyStart, privacyEnd);
@@ -93,6 +93,14 @@ if (!/DEPRECATED[\s\S]*DO NOT RUN/i.test(legacy)) throw new Error("Historical sc
 if (/danyShareSheet|closeDanyShareSheet|dany-share-backdrop|dany-share-sheet/.test(html)) throw new Error("Legacy custom share sheet remains.");
 if (!html.includes('navigator.share({title:"Dany Social"')) throw new Error("Native share flow is missing.");
 if (!html.includes("dany-compact-ui-cleanup-v8")) throw new Error("Compact mobile UI styles are missing.");
+
+const brandStyle = html.slice(html.indexOf('id="dany-brand-unified-theme-v1"'));
+for (const marker of ["--dany-brand:#06b6d4","--dany-card:var(--dany-bg)","--dany-input:var(--dany-bg)","background:var(--dany-brand)!important","color:var(--dany-brand)"]) {
+ if (!brandStyle.includes(marker)) throw new Error("Unified Dany brand theme missing: " + marker);
+}
+if (!html.includes('<meta name="theme-color" content="#0f172a">')) throw new Error("PWA browser theme color is not synchronized with Dany Social background.");
+if (!serviceWorker.includes("dany-social-shell-v22")) throw new Error("Service-worker cache was not bumped for the unified brand theme.");
+
 console.log("Dany Social smoke tests passed: syntax, WebRTC signaling, private call authorization, app integrations, and mobile cache.");
 
 const voiceExpiry = fs.readFileSync("supabase/migrations/20261229120000_voice_message_auto_expiry.sql", "utf8");
