@@ -999,7 +999,25 @@ async function registerDanyPush(){
   console.error("Dany Social push setup failed",error);
  }
 }
-async function start(u){user=u;try{await ensureProfile();registerDanyPush();initializeCallListeners().catch(e=>console.warn("Call listeners could not be initialized",e));history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);danyCurrentPage="home";visible(true);const adminCheck=await db.rpc("is_dany_admin");$("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);if($("displayName"))$("displayName").value=profile.display_name||"";if($("profileUsername"))$("profileUsername").value=profile.username||"";if($("bio"))$("bio").value=profile.bio||"";updateProfileBioCount();if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";if($("avatarView"))$("avatarView").innerHTML=profile.avatar_url?'<img class="avatar" src="'+esc(profile.avatar_url)+'" onclick="showAvatarPreview(\''+esc(profile.avatar_url)+'\')" role="button" tabindex="0">':"";page("home");await loadUnreadCount();await loadFeed();await loadDanyStories()}catch(e){say("authMsg","خطای پروفایل: "+e.message,"error")}}
+async function start(u){
+ user=u;
+ try{
+  await ensureProfile();registerDanyPush();
+  initializeCallListeners().catch(error=>console.warn("Call listeners could not be initialized",error));
+  history.replaceState({danyPage:"home",danyRootBase:true},"",location.pathname+location.search);
+  history.pushState({danyPage:"home",danyRoot:true},"",location.pathname+location.search);
+  danyCurrentPage="home";visible(true);
+  const adminCheck=await db.rpc("is_dany_admin");
+  $("adminNav").classList.toggle("hidden",adminCheck.error||adminCheck.data!==true);
+  if($("displayName"))$("displayName").value=profile.display_name||"";
+  if($("profileUsername"))$("profileUsername").value=profile.username||"";
+  if($("bio"))$("bio").value=profile.bio||"";
+  updateProfileBioCount();
+  if($("profileVisibility"))$("profileVisibility").value=profile.profile_visibility||"public";
+  renderAvatarView(profile.avatar_url);
+  page("home");await loadUnreadCount();await loadFeed();await loadDanyStories();
+ }catch(error){say("authMsg","خطای پروفایل: "+(error?.message||String(error)),"error");}
+}
 function validAuthEmail(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
 async function login(){const btn=$("loginBtn");const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(!password)return say("authMsg","رمز عبور را وارد کنید.","error");btn.disabled=true;say("authMsg","در حال ورود…");try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;const role=await db.rpc("is_dany_admin");if(!role.error&&role.data===true){const audit=await db.functions.invoke("admin-user-control",{body:{action:"admin_login"}});if(audit.error)console.warn("Admin login audit failed",audit.error.message)}await start(r.data.user)}catch(e){say("authMsg","ورود ناموفق: "+(e.message||String(e)),"error")}finally{btn.disabled=false}}
 async function signup(){const btn=document.querySelector('#auth button[onclick="signup()"]');const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!validAuthEmail(email))return say("authMsg","یک ایمیل معتبر وارد کنید.","error");if(password.length<8)return say("authMsg","رمز باید حداقل ۸ نویسه باشد.","error");if(btn)btn.disabled=true;say("authMsg","در حال ساخت حساب…");try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else say("authMsg","حساب ساخته شد؛ برای فعال‌شدن، ایمیل تأیید را باز کنید. پوشه هرزنامه را هم بررسی کنید.","success")}catch(e){say("authMsg","ثبت‌نام ناموفق: "+(e.message||String(e)),"error")}finally{if(btn)btn.disabled=false}}
@@ -1137,6 +1155,28 @@ async function startVoice(id){try{if(!navigator.mediaDevices?.getUserMedia||!win
 function stopVoice(){if(!activeVoice)return;clearInterval(activeVoice.timer);const a=activeVoice;activeVoice=null;$("voiceStop-"+a.id)?.classList.add("hidden");$("voiceStart-"+a.id)?.classList.remove("hidden");if(a.recorder.state!=="inactive")a.recorder.stop()}
 async function sendVoice(id){const draft=voiceDrafts[id];if(!draft)return alert("ابتدا صدای خود را ضبط کنید.");const btn=$("voiceSend-"+id);btn.disabled=true;try{const ext=draft.type.includes("mp4")?"m4a":draft.type.includes("ogg")?"ogg":"webm";const path=user.id+"/voice-"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("posts-media").upload(path,draft.blob,{contentType:draft.type,upsert:false});if(up.error)throw up.error;const audio_url=db.storage.from("posts-media").getPublicUrl(path).data.publicUrl;const r=await db.from("comments").insert({post_id:id,user_id:user.id,content:"دیدگاه صوتی",audio_url});if(r.error)throw r.error;delete voiceDrafts[id];await comments(id);await loadFeed()}catch(e){alert("ارسال دیدگاه صوتی ناموفق بود: "+e.message)}finally{btn.disabled=false}}
 let profileAvatarPreviewUrl=null;
+function renderAvatarView(url){
+ const host=$("avatarView");if(!host)return;
+ host.replaceChildren();
+ if(!url)return;
+ const image=document.createElement("img");
+ image.className="avatar";image.alt="عکس پروفایل";image.src=url;
+ image.setAttribute("role","button");image.tabIndex=0;
+ image.addEventListener("click",()=>showAvatarPreview(url));
+ image.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showAvatarPreview(url);}});
+ host.append(image);
+}
+function createProfileMediaNode(url){
+ if(!url)return null;
+ const wrap=document.createElement("div");wrap.className="dany-media-wrap";
+ if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)){
+  const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=url;wrap.append(video);
+  const download=document.createElement("button");download.type="button";download.className="media-download-icon";download.textContent="دانلود";download.addEventListener("click",()=>downloadDanyMedia(url));wrap.append(download);
+ }else{
+  const image=document.createElement("img");image.loading="lazy";image.alt="رسانه پست";image.src=url;image.addEventListener("click",()=>showAvatarPreview(url));wrap.append(image);
+ }
+ return wrap;
+}
 function syncProfileEditor(){
  if(!profile)return;
  if($("displayName"))$("displayName").value=profile.display_name||"";
