@@ -993,7 +993,15 @@ button svg,button .icon,svg.icon{color:var(--dany-brand)}
 <section class="trade-catalog"><div class="trade-section-title"><div><span class="trade-eyebrow">GLOBAL CATALOG</span><h3>محصولات معرفی‌شده</h3></div><span class="trade-tag">فهرست عمومی</span></div><input id="marketSearch" type="search" placeholder="جستجوی محصول یا مقصد…" oninput="filterTradeProducts()"><div id="marketProducts" class="trade-products">در حال دریافت محصولات…</div></section>
 </div>
 <div id="notifications" class="hidden"><section class="activity-center-head"><div><span class="activity-kicker">DANY SOCIAL</span><h2>مرکز اعلان‌ها</h2><p>تازه‌ترین واکنش‌ها و فعالیت‌های حساب شما</p></div><button type="button" class="activity-refresh" onclick="loadNotifications()">به‌روزرسانی</button></section><div id="alerts" aria-live="polite"></div></div><div id="updates" class="hidden"><div class="dany-page-head"><h2>به‌روزرسانی‌ها</h2><p class="muted">استوری‌های تازهٔ دوستان</p></div><section><h3>استوری من و دوستان</h3><p class="muted">برای افزودن استوری، دکمهٔ + را لمس کنید.</p></section></div>
-<div id="communities" class="hidden"><div class="dany-page-head"><h2>گروه‌ها و کانال‌ها</h2><p class="muted">ایجاد جامعه، عضویت و انتشار محتوا</p></div><section id="communityDirectory"><button type="button" onclick="showCommunityCreate()">＋ ایجاد</button><button type="button" class="alt" onclick="loadCommunities()">تازه‌سازی</button><div id="communityCreate" class="hidden"><h3>ایجاد گروه یا کانال</h3><input id="communityName" maxlength="80" placeholder="نام"><textarea id="communityDescription" maxlength="1000" placeholder="توضیحات"></textarea><select id="communityKind"><option value="group">گروه</option><option value="channel">کانال</option></select><select id="communityVisibility"><option value="public">عمومی</option><option value="private">خصوصی</option></select><button type="button" onclick="createCommunity()">ایجاد</button><p id="communityCreateMsg"></p></div><div class="community-directory-grid"><section><h3>گروه‌ها</h3><div id="communityGroups">در حال بارگذاری…</div></section><section><h3>کانال‌ها</h3><div id="communityChannels">در حال بارگذاری…</div></section></div></section><section id="communityDetail" class="hidden"><button type="button" onclick="closeCommunityDetail()">بازگشت</button><h3 id="communityDetailName"></h3><p id="communityDetailMeta"></p><p id="communityDetailDescription"></p><div id="communityMembershipActions"></div><div id="communityGroupChat" class="hidden"><div id="communityMessages"></div><form onsubmit="sendCommunityMessage(event)"><textarea id="communityMessageText" maxlength="5000" required></textarea><button type="submit">ارسال پیام</button></form></div><div id="communityChannelFeed" class="hidden"><div id="communityChannelComposer"><textarea id="communityChannelText" maxlength="5000"></textarea><button type="button" onclick="publishChannelPost()">انتشار</button><p id="communityChannelMsg"></p></div><div id="communityChannelPosts"></div></div></section></div>
+<div id="communities" class="hidden"><div class="dany-page-head"><h2>گروه‌ها و کانال‌ها</h2><p class="muted">گفتگوی زنده، دعوت خصوصی و انتشار عکس و ویدئو</p></div>
+<section id="communityDirectory"><div class="community-toolbar"><button type="button" onclick="showCommunityCreate()">＋ ایجاد</button><button type="button" class="alt" onclick="loadCommunities()">تازه‌سازی</button></div>
+<div id="communityCreate" class="hidden"><h3>ایجاد گروه یا کانال</h3><input id="communityName" maxlength="80" placeholder="نام"><textarea id="communityDescription" maxlength="1000" placeholder="توضیحات"></textarea><select id="communityKind"><option value="group">گروه</option><option value="channel">کانال</option></select><select id="communityVisibility"><option value="public">عمومی</option><option value="private">خصوصی (با دعوت)</option></select><button type="button" onclick="createCommunity()">ایجاد</button><p id="communityCreateMsg" aria-live="polite"></p></div>
+<section class="community-invites"><h3>دعوت‌های دریافتی</h3><div id="communityInvites" aria-live="polite">در حال دریافت…</div></section>
+<div class="community-directory-grid"><section><h3>گروه‌ها</h3><div id="communityGroups">در حال بارگذاری…</div></section><section><h3>کانال‌ها</h3><div id="communityChannels">در حال بارگذاری…</div></section></div></section>
+<section id="communityDetail" class="hidden"><button type="button" class="alt" onclick="closeCommunityDetail()">بازگشت</button><div class="community-detail-head"><div><h3 id="communityDetailName"></h3><p id="communityDetailMeta"></p></div></div><p id="communityDetailDescription"></p><div id="communityMembershipActions"></div>
+<div id="communityInviteTools" class="hidden community-invite-tools"><h4>دعوت عضو با نام کاربری</h4><div class="community-compose"><input id="communityInviteUsername" maxlength="40" placeholder="username"><button type="button" onclick="inviteCommunityMember()">ارسال دعوت</button></div><p id="communityInviteMsg" aria-live="polite"></p></div>
+<div id="communityGroupChat" class="hidden"><div id="communityMessages" aria-live="polite"></div><form class="community-compose" onsubmit="sendCommunityMessage(event)"><textarea id="communityMessageText" maxlength="5000" placeholder="پیام گروه…" required></textarea><input id="communityMessageMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"><button type="submit">ارسال</button></form></div>
+<div id="communityChannelFeed" class="hidden"><div id="communityChannelComposer"><textarea id="communityChannelText" maxlength="5000" placeholder="نشر در کانال…"></textarea><input id="communityChannelMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"><button type="button" onclick="publishChannelPost()">انتشار</button><p id="communityChannelMsg" aria-live="polite"></p></div><div id="communityChannelPosts" aria-live="polite"></div></div></section></div>
 <div id="calls" class="hidden"><div class="dany-page-head"><h2>تماس‌ها</h2><p class="muted">تماس صوتی و تصویری از گفتگوهای خصوصی</p></div><div id="danyCallsList" aria-live="polite">در حال دریافت گفتگوها…</div></div>
 <div id="messages" class="hidden">
 <section id="inboxPanel"><h3>گفتگوها</h3><button onclick="loadInbox()">به‌روزرسانی</button><div id="inboxList"></div></section>
@@ -3223,5 +3231,115 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <script src="./dany-governance.js"></script>
 <script src="./dany-presence.js"></script>
 <script src="./webrtc-calls.js"></script>
+
+<style id="community-realtime-media-v1">
+.community-invites,.community-invite-tools{padding:12px;margin:12px 0;border:1px solid var(--dany-border);border-radius:14px}
+.community-media{display:block;max-width:min(100%,520px);max-height:360px;object-fit:contain;border-radius:12px;margin-top:8px;background:#000}
+.community-compose input[type=file]{max-width:100%;min-width:0}
+.community-invite-tools input{min-width:0;flex:1}
+</style>
+<script id="community-realtime-invites-media-v1">
+let activeCommunityRealtimeChannel=null;
+function stopCommunityRealtime(){if(activeCommunityRealtimeChannel){db.removeChannel(activeCommunityRealtimeChannel);activeCommunityRealtimeChannel=null;}}
+function subscribeCommunityRealtime(id,kind){
+ stopCommunityRealtime();
+ activeCommunityRealtimeChannel=db.channel("dany-community-"+id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"social_community_messages",filter:"community_id=eq."+id},()=>{if(activeSocialCommunity?.id===id&&kind==="group")loadCommunityMessages(id);})
+  .on("postgres_changes",{event:"*",schema:"public",table:"social_channel_posts",filter:"community_id=eq."+id},()=>{if(activeSocialCommunity?.id===id&&kind==="channel")loadChannelPosts(id);})
+  .subscribe((status,error)=>{if(error)console.warn("Community realtime subscription:",error);});
+}
+function appendCommunityMedia(parent,url){
+ if(!url)return;
+ const video=/\.(mp4|webm)(?:\?|$)/i.test(url);
+ const node=document.createElement(video?"video":"img");
+ node.className="community-media";node.src=url;node.controls=video;node.playsInline=video;
+ if(!video)node.alt="رسانهٔ جامعه";
+ parent.append(node);
+}
+async function uploadCommunityMedia(input){
+ const file=input?.files?.[0];if(!file)return null;
+ const allowed=["image/jpeg","image/png","image/webp","video/mp4","video/webm"];
+ if(!allowed.includes(file.type)||file.size>10*1024*1024)throw new Error("فقط عکس یا ویدئوی مجاز تا ۱۰MB پذیرفته می‌شود.");
+ if(!activeSocialCommunity||!user)throw new Error("جامعه یا حساب کاربری معتبر نیست.");
+ const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"})[file.type];
+ const path=user.id+"/communities/"+activeSocialCommunity.id+"/"+crypto.randomUUID()+"."+ext;
+ const result=await db.storage.from("posts-media").upload(path,file,{contentType:file.type,upsert:false});
+ if(result.error)throw result.error;
+ return db.storage.from("posts-media").getPublicUrl(path).data.publicUrl;
+}
+async function loadCommunityInvites(){
+ const box=$("communityInvites");if(!box||!user)return;
+ box.textContent="در حال دریافت…";
+ try{
+  const r=await db.from("social_community_invites").select("id,community_id,created_at").eq("invited_user_id",user.id).eq("status","pending").order("created_at",{ascending:false}).limit(30);
+  if(r.error)throw r.error;box.replaceChildren();
+  if(!r.data?.length){box.textContent="دعوت تازه‌ای ندارید.";return;}
+  const ids=[...new Set(r.data.map(x=>x.community_id))],cr=await db.from("social_communities").select("id,name,kind").in("id",ids);
+  if(cr.error)throw cr.error;const cm=new Map((cr.data||[]).map(x=>[x.id,x]));
+  for(const invite of r.data){const card=document.createElement("article"),title=document.createElement("strong"),accept=document.createElement("button"),decline=document.createElement("button"),meta=document.createElement("small"),row=document.createElement("div");
+   const community=cm.get(invite.community_id);title.textContent=community?.name||"جامعه خصوصی";meta.textContent=community?.kind==="channel"?"کانال":"گروه";
+   accept.textContent="پذیرش";accept.onclick=()=>respondCommunityInvite(invite.id,true);
+   decline.textContent="رد";decline.className="alt";decline.onclick=()=>respondCommunityInvite(invite.id,false);
+   row.className="community-toolbar";row.append(accept,decline);card.className="community-card";card.append(title,meta,row);box.append(card);
+  }
+ }catch(e){box.textContent="بارگذاری دعوت‌ها ناموفق بود: "+e.message;}
+}
+async function respondCommunityInvite(id,accept){
+ try{const r=await db.from("social_community_invites").update({status:accept?"accepted":"declined",responded_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(r.error)throw r.error;await loadCommunityInvites();await loadCommunities();}
+ catch(e){alert("ثبت پاسخ دعوت ناموفق بود: "+e.message);}
+}
+async function inviteCommunityMember(){
+ const input=$("communityInviteUsername"),msg=$("communityInviteMsg"),username=input.value.trim();
+ if(!activeSocialCommunity||!username){msg.textContent="نام کاربری را وارد کنید.";return;}
+ msg.textContent="در حال ارسال دعوت…";
+ try{const r=await db.rpc("invite_social_community_member",{p_community_id:activeSocialCommunity.id,p_username:username});if(r.error)throw r.error;msg.textContent="دعوت ارسال شد.";input.value="";}
+ catch(e){msg.textContent="دعوت ناموفق: "+e.message;}
+}
+const communityLoadCommunitiesBase=loadCommunities;
+loadCommunities=async function(){
+ await communityLoadCommunitiesBase();
+ await loadCommunityInvites();
+};
+const communityOpenBase=openCommunity;
+openCommunity=async function(id){
+ stopCommunityRealtime();
+ await communityOpenBase(id);
+ if(activeSocialCommunity)subscribeCommunityRealtime(id,activeSocialCommunity.kind);
+ const inviteTools=$("communityInviteTools");
+ const m=await db.from("social_community_members").select("role,status").eq("community_id",id).eq("user_id",user.id).maybeSingle();
+ if(inviteTools)inviteTools.classList.toggle("hidden",!(m.data?.status==="active"&&["owner","admin"].includes(m.data.role)));
+};
+closeCommunityDetail=function(){stopCommunityRealtime();activeSocialCommunity=null;$("communityDetail").classList.add("hidden");$("communityDirectory").classList.remove("hidden");loadCommunities();};
+loadCommunityMessages=async function(id){
+ const box=$("communityMessages");box.textContent="در حال دریافت…";
+ try{const r=await db.from("social_community_messages").select("id,sender_id,content,media_url,created_at").eq("community_id",id).order("created_at",{ascending:true}).limit(100);if(r.error)throw r.error;
+ const ids=[...new Set((r.data||[]).map(x=>x.sender_id))],pr=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};if(pr.error)throw pr.error;
+ const pm=new Map((pr.data||[]).map(x=>[x.id,x]));box.replaceChildren();
+ for(const x of r.data||[]){const card=document.createElement("article"),head=document.createElement("small"),body=document.createElement("div"),profile=pm.get(x.sender_id);card.className="community-message";head.textContent=(profile?.display_name||profile?.username||"کاربر")+" · "+new Date(x.created_at).toLocaleString("fa-IR");body.textContent=x.content||"";card.append(head,body);appendCommunityMedia(card,x.media_url);box.append(card);}
+ if(!r.data?.length)box.textContent="هنوز پیامی نیست.";
+ }catch(e){box.textContent="خطا: "+e.message;}
+};
+sendCommunityMessage=async function(e){
+ e.preventDefault();const input=$("communityMessageText"),media=$("communityMessageMedia"),content=input.value.trim();if(!activeSocialCommunity||(!content&&!media.files?.length))return;
+ const button=e.submitter;if(button)button.disabled=true;
+ try{const mediaUrl=await uploadCommunityMedia(media);const r=await db.from("social_community_messages").insert({community_id:activeSocialCommunity.id,sender_id:user.id,content,media_url:mediaUrl});if(r.error)throw r.error;input.value="";media.value="";await loadCommunityMessages(activeSocialCommunity.id);}
+ catch(x){alert("ارسال پیام ناموفق: "+x.message);}finally{if(button)button.disabled=false;}
+};
+loadChannelPosts=async function(id){
+ const box=$("communityChannelPosts");box.textContent="در حال دریافت…";
+ try{const r=await db.from("social_channel_posts").select("id,author_id,content,media_url,created_at").eq("community_id",id).order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;
+ const ids=[...new Set((r.data||[]).map(x=>x.author_id))],pr=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};if(pr.error)throw pr.error;
+ const pm=new Map((pr.data||[]).map(x=>[x.id,x]));box.replaceChildren();
+ for(const x of r.data||[]){const card=document.createElement("article"),head=document.createElement("small"),body=document.createElement("div"),profile=pm.get(x.author_id);card.className="community-message";head.textContent=(profile?.display_name||profile?.username||"مدیر")+" · "+new Date(x.created_at).toLocaleString("fa-IR");body.textContent=x.content||"";card.append(head,body);appendCommunityMedia(card,x.media_url);box.append(card);}
+ if(!r.data?.length)box.textContent="هنوز محتوایی منتشر نشده است.";
+ }catch(e){box.textContent="خطا: "+e.message;}
+};
+publishChannelPost=async function(){
+ const input=$("communityChannelText"),media=$("communityChannelMedia"),msg=$("communityChannelMsg"),content=input.value.trim();if(!activeSocialCommunity||(!content&&!media.files?.length)){msg.textContent="متن یا رسانه را انتخاب کنید.";return;}
+ msg.textContent="در حال بارگذاری و انتشار…";
+ try{const mediaUrl=await uploadCommunityMedia(media);const r=await db.from("social_channel_posts").insert({community_id:activeSocialCommunity.id,author_id:user.id,content,media_url:mediaUrl});if(r.error)throw r.error;input.value="";media.value="";msg.textContent="منتشر شد.";await loadChannelPosts(activeSocialCommunity.id);}
+ catch(e){msg.textContent="انتشار ناموفق: "+e.message;}
+};
+</script>
 </body></html>
 <!-- Rebuild Android APK with compact story layout, 2026-12-28 -->

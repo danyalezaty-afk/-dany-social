@@ -128,3 +128,12 @@ The live Supabase advisor reported no critical findings. It did report these war
 - **Multiple permissive policies:** the advisor reports policy overlaps on several exchange/marketplace tables, mini-app review, posts deletion, and reports. Some are intentional combinations of owner/admin or reviewer access. They should be consolidated only with role-by-role regression tests.
 
 These are transparent remaining review items, not claims that the dashboard settings have already been changed.
+
+
+## Community invitations and realtime (2026-12-29)
+
+- `social_community_invites`: private community invitations addressed to a profile, with pending/accepted/declined/revoked states. Invite creation is restricted to community owners and admins; recipients can respond to their own pending invitations only.
+- `private.invite_social_community_member(uuid,text)` resolves a username and creates or refreshes a pending invite after verifying the caller's active owner/admin membership. The authenticated RPC wrapper is `public.invite_social_community_member(uuid,text)`.
+- Accepting an invitation adds the recipient as an active member through a database trigger. Existing community membership and community rows remain intact.
+- `social_community_messages`, `social_channel_posts`, `social_community_members`, and `social_community_invites` are included in `supabase_realtime`; row visibility remains governed by their RLS policies.
+- Community image/video uploads reuse the existing public `posts-media` bucket and owner-folder upload policy, with paths under `<auth.uid()>/communities/<community-id>/`. The client validates image/jpeg, image/png, image/webp, video/mp4, and video/webm up to 10 MB.
