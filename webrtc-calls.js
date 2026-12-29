@@ -3,8 +3,8 @@
    Public STUN only; restrictive networks may require a separately hosted TURN relay. */
 (function(){
  "use strict";
- const state=window.__danyRtcState||(window.__danyRtcState={peers:Object.create(null),streams:Object.create(null),remoteStreams:Object.create(null),pending:Object.create(null),remoteCandidates:Object.create(null),localVideo:null});
- state.remoteStreams=state.remoteStreams||Object.create(null);
+ const state=window.__danyRtcState||(window.__danyRtcState={peers:Object.create(null),streams:Object.create(null),remoteStreams:Object.create(null),pending:Object.create(null),remoteCandidates:Object.create(null),starting:Object.create(null),localVideo:null});
+ state.remoteStreams=state.remoteStreams||Object.create(null);state.starting=state.starting||Object.create(null);
  const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
  const el=id=>document.getElementById(id);
  const signal=(channel,event,payload={})=>{
@@ -148,23 +148,37 @@
   syncCallControls();
  };
  window.startCall=async function(mode){
-  if(!activeChatId)return say("messageStatus","برای تماس، ابتدا گفتگوی همان کاربر را باز کنید.","error");
-  if(activeCallRoom)return say("messageStatus","یک تماس از قبل فعال است؛ ابتدا همان تماس را پایان دهید.","error");
-  const id=activeChatId;activeCallConversationId=id;el("chatCallPanel")?.classList.remove("hidden");
-  if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال آماده‌سازی WebRTC…</h2></div>';
-  status("در حال آماده‌سازی تماس رایگان WebRTC…");
-  try{
-   await prepareCallRealtimeAuth();const channel=channelFor(id);await callSignalReady[id];callSignalChannel=channel;
-   try{const push=await db.functions.invoke("send-call-push",{body:{conversation_id:id,mode}});if(push.error)console.warn("Call push unavailable",push.error.message);}catch(error){console.warn("Call push unavailable",error);}
-   const sent=await signal(channel,"invite",{mode:mode==="video"?"video":"audio"});
-   if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد.");
-   startDanyTone("outgoing");
-   await joinCall(mode,id,true);
-  }catch(error){
-   removePeer(id);syncCallControls();const message=error?.name==="NotAllowedError"?"اجازه Microphone یا Camera داده نشده است.":error?.message||String(error);
-   if(el("callVideoGrid"))el("callVideoGrid").textContent="تماس آغاز نشد: "+message;
-   status("شروع تماس ناموفق بود: "+message,"error");
-  }
+  const id=activeChatId;
+  if(!id)return say("messageStatus","برای تماس، ابتدا گفتگوی همان کاربر را باز کنید.","error");
+  if(activeCallRoom||state.starting[id])return;
+  const run=(async()=>{
+   activeCallConversationId=id;
+   el("chatCallPanel")?.classList.remove("hidden");
+   if(el("callVideoGrid"))el("callVideoGrid").innerHTML='<div class="dany-call-placeholder"><div class="dany-call-avatar">DS</div><h2>در حال آماده‌سازی WebRTC…</h2></div>';
+   status("در حال آماده‌سازی تماس رایگان WebRTC…");
+   try{
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error("برای تماس باید HTTPS و دسترسی Microphone/Camera فعال باشد.");
+    await prepareCallRealtimeAuth();
+    const channel=channelFor(id);
+    await callSignalReady[id];
+    callSignalChannel=channel;
+    const sent=await signal(channel,"invite",{mode:mode==="video"?"video":"audio"});
+    if(sent!=="ok"&&sent?.status!=="ok")throw Error("دعوت تماس ارسال نشد.");
+    startDanyTone("outgoing");
+    // Push is a best-effort background notification. It must never block the live Realtime call.
+    Promise.resolve().then(()=>db.functions.invoke("send-call-push",{body:{conversation_id:id,mode}}))
+     .then(result=>{if(result?.error)console.warn("Call push unavailable; Realtime invite remains active:",result.error.message);})
+     .catch(error=>console.warn("Call push unavailable; Realtime invite remains active:",error));
+    await joinCall(mode,id,true);
+   }catch(error){
+    removePeer(id);syncCallControls();
+    const message=error?.name==="NotAllowedError"?"اجازه Microphone یا Camera داده نشده است.":error?.message||String(error);
+    if(el("callVideoGrid"))el("callVideoGrid").textContent="تماس آغاز نشد: "+message;
+    status("شروع تماس ناموفق بود: "+message,"error");
+   }
+  })();
+  state.starting[id]=run;
+  try{await run;}finally{if(state.starting[id]===run)delete state.starting[id];}
  };
  window.acceptIncomingCall=async function(){
   const pending=danyPendingIncomingCall;if(!pending)return;
@@ -172,6 +186,8 @@
   try{
    const peer=pending.peer||{id:pending.from,display_name:"گفتگو"};
    page("messages");await openChat(pending.conversationId,peer);
+   el("chatCallPanel")?.classList.remove("hidden");
+   if(el("callVideoGrid"))el("callVideoGrid").innerHTML="<div class=\\"dany-call-placeholder\\"><div class=\\"dany-call-avatar\\">DS</div><h2>در حال اتصال به تماس ورودی…</h2></div>";
    activeCallConversationId=pending.conversationId;callSignalChannel=callSignalChannels[pending.conversationId]||pending.channel;
    await signal(callSignalChannel,"accept",{mode:pending.mode});
    await joinCall(pending.mode,pending.conversationId,false);
