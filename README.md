@@ -51,6 +51,14 @@ The smoke test checks inline JavaScript syntax, required app integrations, absen
 
 Active development. Successful CI builds do not replace real-device testing of sign-in, uploads, messaging, notifications, and calls.
 
+## Release 5
+
+- Android application version: `1.0.5`
+- Android application version code: `5`
+- Signed release builds are produced by `.github/workflows/release.yml`.
+- Configure these repository secrets before building: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+- The workflow can run manually or from a `v*` tag and uploads an APK plus checksum as release artifacts.
+
 
 ## Free one-to-one audio and video calls
 

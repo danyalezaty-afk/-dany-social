@@ -1,0 +1,225 @@
+name: Dany Social Signed Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build signed Android release
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify release signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configure Android SDK
+        run: |
+          test -n "$ANDROID_HOME"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run smoke tests
+        run: npm test
+
+      - name: Prepare web assets
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html webrtc-calls.js dany-presence.js dany-governance.js dany-owner.js manifest.json sw.js dany-social-icon.svg www/
+
+      - name: Add Android platform
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Install native audio routing plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          package = Path("android/app/src/main/java/com/danysocial/app")
+          package.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile("native/AudioRoutePlugin.java", package / "AudioRoutePlugin.java")
+
+          activity = package / "MainActivity.java"
+          if not activity.exists():
+              raise SystemExit("Capacitor MainActivity.java was not generated")
+
+          source = activity.read_text()
+          if "AudioRoutePlugin.class" not in source:
+              source = source.replace(
+                  "import com.getcapacitor.BridgeActivity;",
+                  "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\nimport com.danysocial.app.AudioRoutePlugin;",
+              )
+              source = source.replace(
+                  "public class MainActivity extends BridgeActivity {",
+                  "public class MainActivity extends BridgeActivity {\n"
+                  "    @Override\n"
+                  "    public void onCreate(Bundle savedInstanceState) {\n"
+                  "        registerPlugin(AudioRoutePlugin.class);\n"
+                  "        super.onCreate(savedInstanceState);\n"
+                  "    }",
+              )
+              activity.write_text(source)
+          PY
+
+      - name: Configure Firebase for Android
+        run: |
+          test -s google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("google-services.json").read_text())
+          clients = config.get("client", [])
+          if not clients or clients[0].get("client_info", {}).get("android_client_info", {}).get("package_name") != "com.danysocial.app":
+              raise SystemExit("Firebase package name must be com.danysocial.app")
+          Path("android/app/google-services.json").write_text(json.dumps(config, indent=2) + "\n")
+
+          root_gradle = Path("android/build.gradle")
+          root_text = root_gradle.read_text()
+          if "com.google.gms:google-services" not in root_text:
+              root_gradle.write_text(
+                  "buildscript {\n"
+                  "    repositories { google(); mavenCentral() }\n"
+                  "    dependencies { classpath 'com.google.gms:google-services:4.4.2' }\n"
+                  "}\n" + root_text
+              )
+
+          app_gradle = Path("android/app/build.gradle")
+          app_text = app_gradle.read_text()
+          import re
+          app_text, version_name_count = re.subn(
+              r'versionName\s+"[^"]+"',
+              'versionName "1.0.5"',
+              app_text,
+              count=1,
+          )
+          app_text, version_code_count = re.subn(
+              r'versionCode\s+\d+',
+              "versionCode 5",
+              app_text,
+              count=1,
+          )
+          if version_name_count != 1 or version_code_count != 1:
+              raise SystemExit("Could not set Android Release 5 version metadata")
+          if "com.google.gms.google-services" not in app_text:
+              app_text += "\napply plugin: 'com.google.gms.google-services'\n"
+          app_gradle.write_text(app_text)
+          PY
+
+      - name: Add Android release permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = path.read_text()
+          permissions = [
+              "android.permission.INTERNET",
+              "android.permission.CAMERA",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.POST_NOTIFICATIONS",
+          ]
+          manifest_start = manifest.find("<manifest")
+          if manifest_start < 0:
+              raise SystemExit("Invalid AndroidManifest.xml: manifest root not found")
+          insert_at = manifest.find(">", manifest_start) + 1
+          additions = [
+              f'    <uses-permission android:name="{permission}" />'
+              for permission in permissions
+              if f'android:name="{permission}"' not in manifest
+          ]
+          if additions:
+              manifest = manifest[:insert_at] + "\n" + "\n".join(additions) + manifest[insert_at:]
+          path.write_text(manifest)
+          PY
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build unsigned release APK
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > dany-social-release.jks
+          test -s dany-social-release.jks
+
+      - name: Sign and verify release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          INPUT="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          OUTPUT="Dany-Social-1.0.5-release.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks dany-social-release.jks \
+            --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --key-pass "pass:$ANDROID_KEY_PASSWORD" \
+            --out "$OUTPUT" \
+            "$INPUT"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$OUTPUT"
+          sha256sum "$OUTPUT" > "$OUTPUT.sha256"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dany-Social-1.0.5-release
+          path: |
+            Dany-Social-1.0.5-release.apk
+            Dany-Social-1.0.5-release.apk.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Dany Social 1.0.5
+          generate_release_notes: true
+          files: |
+            Dany-Social-1.0.5-release.apk
+            Dany-Social-1.0.5-release.apk.sha256

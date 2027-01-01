@@ -1,6 +1,6 @@
 {
   "name": "dany-social",
-  "version": "1.0.1",
+  "version": "1.0.5",
   "private": true,
   "scripts": {
     "build": "mkdir -p www && cp index.html webrtc-calls.js manifest.json sw.js dany-social-icon.svg www/",
